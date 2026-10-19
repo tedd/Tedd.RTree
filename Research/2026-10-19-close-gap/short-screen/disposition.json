@@ -1,0 +1,45 @@
+{
+  "primary_ratio": 0.8588281457577746,
+  "primary_passed": true,
+  "guard_failures": [
+    {
+      "distribution": "uniform",
+      "operation": "build",
+      "baseline": "control",
+      "ratio": 1.7731038854532606,
+      "limit": 1.05
+    },
+    {
+      "distribution": "uniform",
+      "operation": "build",
+      "baseline": "original",
+      "ratio": 1.1063002625661478,
+      "limit": 0.9
+    },
+    {
+      "distribution": "clustered",
+      "operation": "build",
+      "baseline": "control",
+      "ratio": 1.6687335583071454,
+      "limit": 1.05
+    },
+    {
+      "distribution": "clustered",
+      "operation": "build",
+      "baseline": "original",
+      "ratio": 1.2055932728932837,
+      "limit": 0.9
+    }
+  ],
+  "screen_passed": false,
+  "rust_time_reductions": {
+    "uniform-build": -0.6013361105798842,
+    "uniform-queries": 0.10939823483341682,
+    "clustered-build": -0.34160543016653144,
+    "clustered-queries": 0.31117933697372147
+  },
+  "rust_cells_won": 2,
+  "all_rust_margins_at_least_ten_percent": false,
+  "full_matrix_validated": false,
+  "adopted": false
+}

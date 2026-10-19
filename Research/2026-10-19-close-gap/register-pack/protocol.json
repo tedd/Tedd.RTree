@@ -1,0 +1,269 @@
+{
+  "jobs": [
+    [
+      1,
+      1000,
+      "uniform",
+      "short"
+    ],
+    [
+      2,
+      1000,
+      "uniform",
+      "short"
+    ],
+    [
+      2,
+      1000,
+      "uniform",
+      "shortreg"
+    ],
+    [
+      0,
+      1000,
+      "uniform",
+      "floatreg"
+    ],
+    [
+      1,
+      1000,
+      "clustered",
+      "short"
+    ],
+    [
+      1,
+      1000,
+      "clustered",
+      "floatreg"
+    ],
+    [
+      0,
+      1000,
+      "clustered",
+      "floatreg"
+    ],
+    [
+      0,
+      1000,
+      "clustered",
+      "rust"
+    ],
+    [
+      0,
+      1000,
+      "clustered",
+      "short"
+    ],
+    [
+      0,
+      1000,
+      "uniform",
+      "float"
+    ],
+    [
+      1,
+      1000,
+      "uniform",
+      "control"
+    ],
+    [
+      1,
+      1000,
+      "uniform",
+      "shortreg"
+    ],
+    [
+      1,
+      1000,
+      "clustered",
+      "shortreg"
+    ],
+    [
+      2,
+      1000,
+      "clustered",
+      "float"
+    ],
+    [
+      1,
+      1000,
+      "uniform",
+      "floatreg"
+    ],
+    [
+      0,
+      1000,
+      "clustered",
+      "control"
+    ],
+    [
+      0,
+      1000,
+      "clustered",
+      "shortreg"
+    ],
+    [
+      0,
+      1000,
+      "uniform",
+      "control"
+    ],
+    [
+      0,
+      1000,
+      "uniform",
+      "short"
+    ],
+    [
+      0,
+      1000,
+      "clustered",
+      "float"
+    ],
+    [
+      2,
+      1000,
+      "uniform",
+      "rust"
+    ],
+    [
+      2,
+      1000,
+      "clustered",
+      "shortreg"
+    ],
+    [
+      1,
+      1000,
+      "clustered",
+      "float"
+    ],
+    [
+      2,
+      1000,
+      "clustered",
+      "rust"
+    ],
+    [
+      2,
+      1000,
+      "clustered",
+      "control"
+    ],
+    [
+      2,
+      1000,
+      "uniform",
+      "control"
+    ],
+    [
+      0,
+      1000,
+      "uniform",
+      "rust"
+    ],
+    [
+      2,
+      1000,
+      "clustered",
+      "floatreg"
+    ],
+    [
+      1,
+      1000,
+      "uniform",
+      "float"
+    ],
+    [
+      1,
+      1000,
+      "clustered",
+      "rust"
+    ],
+    [
+      2,
+      1000,
+      "clustered",
+      "short"
+    ],
+    [
+      1,
+      1000,
+      "uniform",
+      "rust"
+    ],
+    [
+      0,
+      1000,
+      "uniform",
+      "shortreg"
+    ],
+    [
+      1,
+      1000,
+      "clustered",
+      "control"
+    ],
+    [
+      2,
+      1000,
+      "uniform",
+      "float"
+    ],
+    [
+      2,
+      1000,
+      "uniform",
+      "floatreg"
+    ]
+  ],
+  "seed": 191097,
+  "driver": "c5f9bd99661a3c9cc7f60ee376787e9abfc2e3f6a7447247d472f7566b9ac891",
+  "builds": {
+    "shortreg": {
+      "source": "b902fdf1c202cb98327aa394b69cbc4ad91389d4329ebc96bcbe686ab54947c5",
+      "library": "a07f816bbc5ff41f773c826f60cdf77b2d92bfb0c3ffee216214165dc3021574",
+      "caller": "438e3789eaefae711dbbb8d2b8b9612e6115a1e37c8abb4646a0054ea893c2be"
+    },
+    "floatreg": {
+      "source": "32eb73d3492139bd27ce0347e9f766ddc241ab7ca4b0f5974de762c248031d92",
+      "library": "011b6435e62a4a21a39db4c09e0d9c58d7c420440f8d0fb3304dd3d6fe571b2e",
+      "caller": "438e3789eaefae711dbbb8d2b8b9612e6115a1e37c8abb4646a0054ea893c2be"
+    }
+  },
+  "binaries": {
+    "control": {
+      "caller": "438e3789eaefae711dbbb8d2b8b9612e6115a1e37c8abb4646a0054ea893c2be",
+      "library": "61c300f4e4df743ca93a6db25dfc6e19ed9641ff54922271a262f1b665b113f2"
+    },
+    "short": {
+      "caller": "438e3789eaefae711dbbb8d2b8b9612e6115a1e37c8abb4646a0054ea893c2be",
+      "library": "13c098fe66ed937c0b6cf22c0cb6b6a8cf43ae8d2ff7a141b2c8995366e59014"
+    },
+    "float": {
+      "caller": "438e3789eaefae711dbbb8d2b8b9612e6115a1e37c8abb4646a0054ea893c2be",
+      "library": "353daf288b91c0ec02f9a309e05ccc010a6be2a14ca180c3c3775a5265b53772"
+    },
+    "shortreg": {
+      "caller": "438e3789eaefae711dbbb8d2b8b9612e6115a1e37c8abb4646a0054ea893c2be",
+      "library": "a07f816bbc5ff41f773c826f60cdf77b2d92bfb0c3ffee216214165dc3021574"
+    },
+    "floatreg": {
+      "caller": "438e3789eaefae711dbbb8d2b8b9612e6115a1e37c8abb4646a0054ea893c2be",
+      "library": "011b6435e62a4a21a39db4c09e0d9c58d7c420440f8d0fb3304dd3d6fe571b2e"
+    }
+  },
+  "native": "77a1c66d412bb401477a989e1532975485ebdc805fe97ecb30e405e2ea034cc1",
+  "runtime": "10.0.13",
+  "tiering": true,
+  "pgo": true,
+  "affinity": 4,
+  "observer": "none",
+  "warmup_seconds": 3,
+  "calibration_us": {
+    "managed_build": 1000000,
+    "managed_queries": 100000,
+    "native_all": 100000
+  },
+  "purpose": "prespecified constructor mechanism screen, not full-matrix confirmation"
+}

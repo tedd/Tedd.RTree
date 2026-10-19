@@ -1,0 +1,14 @@
+--- renamed original
+
++++ candidate fallback
+
+@@ -6,7 +6,7 @@
+
+ /// <remarks>Construction copies entries into owned storage. Concurrent searches require separate result lists.
+ /// An optional workspace is exclusive scratch storage during construction and is not retained.</remarks>
+ /// <typeparam name="T">The indexed value type.</typeparam>
+-public sealed class FallbackPackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
++internal sealed class FallbackPackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
+ {
+     private readonly Rectangle[] _boxes;
+     private readonly T[] _values;

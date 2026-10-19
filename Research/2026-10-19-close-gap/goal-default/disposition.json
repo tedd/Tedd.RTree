@@ -1,0 +1,499 @@
+{
+  "phase": "goal-default",
+  "jobs": 90,
+  "complete": true,
+  "original_guards": [
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 24.004339599609377,
+      "candidate_us": 14.72021484375,
+      "original_ratio": 0.613231402708098,
+      "rust_us": 16.89825439453125,
+      "rust_time_reduction": 0.12889139315396536
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 15.428664398193359,
+      "candidate_us": 10.294284057617187,
+      "original_ratio": 0.667218094316875,
+      "rust_us": 11.583761215209961,
+      "rust_time_reduction": 0.11131765698861584
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 23.711300659179688,
+      "candidate_us": 15.770599365234373,
+      "original_ratio": 0.6651089955762878,
+      "rust_us": 20.34503173828125,
+      "rust_time_reduction": 0.22484272484272494
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 7.9442592620849615,
+      "candidate_us": 7.456159973144531,
+      "original_ratio": 0.9385594965071257,
+      "rust_us": 10.428467178344727,
+      "rust_time_reduction": 0.28501860861894945
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 369.60874023437503,
+      "candidate_us": 366.7690673828125,
+      "original_ratio": 0.9923170841421071,
+      "rust_us": 632.684375,
+      "rust_time_reduction": 0.42029694129428674
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 56.48169860839843,
+      "candidate_us": 56.8534439086914,
+      "original_ratio": 1.0065816947693158,
+      "rust_us": 77.2787109375,
+      "rust_time_reduction": 0.2643065183285439
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 438.7953369140625,
+      "candidate_us": 449.454052734375,
+      "original_ratio": 1.0242908593679974,
+      "rust_us": 560.7957031249999,
+      "rust_time_reduction": 0.19854226730016
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 22.659814453124998,
+      "candidate_us": 22.372242736816407,
+      "original_ratio": 0.987309176034805,
+      "rust_us": 66.0389591217041,
+      "rust_time_reduction": 0.6612265996563287
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 3300.016796875,
+      "candidate_us": 3455.8,
+      "original_ratio": 1.0472067909692222,
+      "rust_us": 7686.46875,
+      "rust_time_reduction": 0.5504047290896745
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 381.33509979248043,
+      "candidate_us": 387.6697372436524,
+      "original_ratio": 1.0166117345469095,
+      "rust_us": 1228.4927474975586,
+      "rust_time_reduction": 0.6844346553666384
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 3362.5076171875003,
+      "candidate_us": 3403.8578125,
+      "original_ratio": 1.0122974279972297,
+      "rust_us": 6774.14375,
+      "rust_time_reduction": 0.49752205767703117
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 208.61983528137208,
+      "candidate_us": 210.8129467010498,
+      "original_ratio": 1.0105124779564696,
+      "rust_us": 1276.4003313064577,
+      "rust_time_reduction": 0.8348379097604335
+    }
+  ],
+  "original_guard_failures": [],
+  "original_guards_passed": true,
+  "rust_cells": [
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 24.004339599609377,
+      "candidate_us": 14.72021484375,
+      "original_ratio": 0.613231402708098,
+      "rust_us": 16.89825439453125,
+      "rust_time_reduction": 0.12889139315396536
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 15.428664398193359,
+      "candidate_us": 10.294284057617187,
+      "original_ratio": 0.667218094316875,
+      "rust_us": 11.583761215209961,
+      "rust_time_reduction": 0.11131765698861584
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 23.711300659179688,
+      "candidate_us": 15.770599365234373,
+      "original_ratio": 0.6651089955762878,
+      "rust_us": 20.34503173828125,
+      "rust_time_reduction": 0.22484272484272494
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 7.9442592620849615,
+      "candidate_us": 7.456159973144531,
+      "original_ratio": 0.9385594965071257,
+      "rust_us": 10.428467178344727,
+      "rust_time_reduction": 0.28501860861894945
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 369.60874023437503,
+      "candidate_us": 366.7690673828125,
+      "original_ratio": 0.9923170841421071,
+      "rust_us": 632.684375,
+      "rust_time_reduction": 0.42029694129428674
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 56.48169860839843,
+      "candidate_us": 56.8534439086914,
+      "original_ratio": 1.0065816947693158,
+      "rust_us": 77.2787109375,
+      "rust_time_reduction": 0.2643065183285439
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 438.7953369140625,
+      "candidate_us": 449.454052734375,
+      "original_ratio": 1.0242908593679974,
+      "rust_us": 560.7957031249999,
+      "rust_time_reduction": 0.19854226730016
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 22.659814453124998,
+      "candidate_us": 22.372242736816407,
+      "original_ratio": 0.987309176034805,
+      "rust_us": 66.0389591217041,
+      "rust_time_reduction": 0.6612265996563287
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 3300.016796875,
+      "candidate_us": 3455.8,
+      "original_ratio": 1.0472067909692222,
+      "rust_us": 7686.46875,
+      "rust_time_reduction": 0.5504047290896745
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 381.33509979248043,
+      "candidate_us": 387.6697372436524,
+      "original_ratio": 1.0166117345469095,
+      "rust_us": 1228.4927474975586,
+      "rust_time_reduction": 0.6844346553666384
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 3362.5076171875003,
+      "candidate_us": 3403.8578125,
+      "original_ratio": 1.0122974279972297,
+      "rust_us": 6774.14375,
+      "rust_time_reduction": 0.49752205767703117
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 208.61983528137208,
+      "candidate_us": 210.8129467010498,
+      "original_ratio": 1.0105124779564696,
+      "rust_us": 1276.4003313064577,
+      "rust_time_reduction": 0.8348379097604335
+    }
+  ],
+  "rust_cells_won": 12,
+  "all_rust_margins_at_least_ten_percent": true,
+  "subgroups": [
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "original_us": 1.3759208679199217,
+      "candidate_us": 1.2565513610839845,
+      "original_ratio": 0.9132439156792521,
+      "rust_us": 0.6538455963134765,
+      "rust_time_reduction": -0.9217860733003236
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "original_us": 1.4529891967773438,
+      "candidate_us": 1.4482666015625,
+      "original_ratio": 0.9967497382462869,
+      "rust_us": 0.6812847137451171,
+      "rust_time_reduction": -1.1257876073590092
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "original_us": 4.626980590820312,
+      "candidate_us": 2.6638214111328127,
+      "original_ratio": 0.5757148444533559,
+      "rust_us": 2.3158035278320312,
+      "rust_time_reduction": -0.15027953758520396
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "original_us": 8.068572998046875,
+      "candidate_us": 4.948690795898438,
+      "original_ratio": 0.6133291223982662,
+      "rust_us": 7.926544189453125,
+      "rust_time_reduction": 0.37568116979868094
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "original_us": 0.6463111877441406,
+      "candidate_us": 0.8999649047851562,
+      "original_ratio": 1.3924637571668201,
+      "rust_us": 0.18344249725341796,
+      "rust_time_reduction": -3.9059782670854792
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "original_us": 0.7679008483886719,
+      "candidate_us": 1.1092819213867189,
+      "original_ratio": 1.44456400030601,
+      "rust_us": 0.2678043365478516,
+      "rust_time_reduction": -3.142135768546493
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "original_us": 2.887005615234375,
+      "candidate_us": 2.280226135253906,
+      "original_ratio": 0.7898239349523368,
+      "rust_us": 2.5716278076171872,
+      "rust_time_reduction": 0.11331409292594607
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "original_us": 3.682257080078125,
+      "candidate_us": 3.1040496826171875,
+      "original_ratio": 0.842974734005082,
+      "rust_us": 7.414703369140625,
+      "rust_time_reduction": 0.5813656287942708
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "original_us": 2.2527862548828126,
+      "candidate_us": 2.4065231323242187,
+      "original_ratio": 1.068242993363524,
+      "rust_us": 1.3252304077148438,
+      "rust_time_reduction": -0.8159280969668496
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "original_us": 2.7752334594726564,
+      "candidate_us": 2.964033508300781,
+      "original_ratio": 1.0680303302713856,
+      "rust_us": 1.6051116943359374,
+      "rust_time_reduction": -0.8466213402843927
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "original_us": 18.8509521484375,
+      "candidate_us": 18.505297851562503,
+      "original_ratio": 0.9816638282165685,
+      "rust_us": 15.34808349609375,
+      "rust_time_reduction": -0.20570740029348267
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "original_us": 32.7741455078125,
+      "candidate_us": 32.10390625,
+      "original_ratio": 0.9795497564489445,
+      "rust_us": 58.804541015625,
+      "rust_time_reduction": 0.4540573619736331
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "original_us": 0.8676368713378906,
+      "candidate_us": 0.9241462707519531,
+      "original_ratio": 1.0651302420180984,
+      "rust_us": 0.32189159393310546,
+      "rust_time_reduction": -1.8709860343355422
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "original_us": 0.8006378173828125,
+      "candidate_us": 0.8172164916992187,
+      "original_ratio": 1.0207068339222345,
+      "rust_us": 0.25518112182617186,
+      "rust_time_reduction": -2.2024958815562488
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "original_us": 5.1306915283203125,
+      "candidate_us": 5.2672119140625,
+      "original_ratio": 1.0266085741051911,
+      "rust_us": 8.65732421875,
+      "rust_time_reduction": 0.39158892736686557
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "original_us": 16.06077880859375,
+      "candidate_us": 15.4612060546875,
+      "original_ratio": 0.9626685130869599,
+      "rust_us": 56.749267578125,
+      "rust_time_reduction": 0.727552324205726
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "original_us": 2.6475677490234375,
+      "candidate_us": 2.6547561645507813,
+      "original_ratio": 1.0027151016362075,
+      "rust_us": 1.8038619995117187,
+      "rust_time_reduction": -0.47170690732960074
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "original_us": 7.452532958984375,
+      "candidate_us": 7.508563232421875,
+      "original_ratio": 1.0075182858963345,
+      "rust_us": 4.3394409179687505,
+      "rust_time_reduction": -0.7303065934900572
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "original_us": 99.32763671875,
+      "candidate_us": 99.12539062500001,
+      "original_ratio": 0.9979638487290032,
+      "rust_us": 150.240625,
+      "rust_time_reduction": 0.34022245564407094
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "original_us": 271.30507812499997,
+      "candidate_us": 274.67734375000003,
+      "original_ratio": 1.0124297917617537,
+      "rust_us": 1073.73515625,
+      "rust_time_reduction": 0.7441852004647911
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "original_us": 0.4994892120361328,
+      "candidate_us": 0.528155517578125,
+      "original_ratio": 1.057391240593838,
+      "rust_us": 0.2699579238891601,
+      "rust_time_reduction": -0.9564364326456152
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "original_us": 0.5703357696533203,
+      "candidate_us": 0.5696578979492187,
+      "original_ratio": 0.9988114515340435,
+      "rust_us": 0.3069404602050781,
+      "rust_time_reduction": -0.8559231245323915
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "original_us": 57.84208984375,
+      "candidate_us": 57.687841796875,
+      "original_ratio": 0.9973332905624317,
+      "rust_us": 203.29453124999998,
+      "rust_time_reduction": 0.7162351518156
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "original_us": 149.72216796875,
+      "candidate_us": 149.1048828125,
+      "original_ratio": 0.9958771291878512,
+      "rust_us": 1071.6625000000001,
+      "rust_time_reduction": 0.8608658203375597
+    }
+  ],
+  "adopted": false,
+  "full_competitor_matrix_complete": false,
+  "prior_mechanism_twenty_percent_gate_still_failed": true,
+  "regime_gate_passed": true
+}

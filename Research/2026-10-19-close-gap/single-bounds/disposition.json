@@ -1,0 +1,27 @@
+{
+  "primary_ratio": 0.9194345863793054,
+  "primary_passed": false,
+  "guard_failures": [
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "build",
+      "baseline": "control",
+      "limit": 1.1,
+      "ratio": 1.1412145787655263
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "build",
+      "baseline": "control",
+      "limit": 1.1,
+      "ratio": 1.124735854692298
+    }
+  ],
+  "exploratory_gate_passed": false,
+  "static_rust_cells_won": 11,
+  "smallest_rust_time_reduction": -0.026478496874251523,
+  "independently_confirmed": false,
+  "adopted": false
+}

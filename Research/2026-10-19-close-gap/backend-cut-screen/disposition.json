@@ -1,0 +1,116 @@
+{
+  "primary_ratio": 0.7804391158336175,
+  "primary_passed": true,
+  "guards": [
+    {
+      "consumer": "normalized",
+      "distribution": "uniform",
+      "operation": "build",
+      "control": "original",
+      "ratio": 0.9632698379444514,
+      "threshold": 1.1
+    },
+    {
+      "consumer": "normalized",
+      "distribution": "uniform",
+      "operation": "build",
+      "control": "r21",
+      "ratio": 1.020265452424459,
+      "threshold": 1.05
+    },
+    {
+      "consumer": "normalized",
+      "distribution": "uniform",
+      "operation": "queries",
+      "control": "original",
+      "ratio": 0.9870134391248203,
+      "threshold": 1.1
+    },
+    {
+      "consumer": "normalized",
+      "distribution": "uniform",
+      "operation": "queries",
+      "control": "r21",
+      "ratio": 1.04800026618175,
+      "threshold": 1.05
+    },
+    {
+      "consumer": "normalized",
+      "distribution": "clustered",
+      "operation": "build",
+      "control": "original",
+      "ratio": 1.0048023908977963,
+      "threshold": 1.1
+    },
+    {
+      "consumer": "normalized",
+      "distribution": "clustered",
+      "operation": "build",
+      "control": "r21",
+      "ratio": 0.927093619934755,
+      "threshold": 1.05
+    },
+    {
+      "consumer": "normalized",
+      "distribution": "clustered",
+      "operation": "queries",
+      "control": "original",
+      "ratio": 0.9270153669497189,
+      "threshold": 1.1
+    },
+    {
+      "consumer": "normalized",
+      "distribution": "clustered",
+      "operation": "queries",
+      "control": "r21",
+      "ratio": 0.9423835896355917,
+      "threshold": 1.05
+    },
+    {
+      "consumer": "legacy",
+      "distribution": "uniform",
+      "operation": "build",
+      "control": "original",
+      "ratio": 0.9655954063377314,
+      "threshold": 1.1
+    },
+    {
+      "consumer": "legacy",
+      "distribution": "uniform",
+      "operation": "queries",
+      "control": "original",
+      "ratio": 0.3247593105306509,
+      "threshold": 1.1
+    },
+    {
+      "consumer": "legacy",
+      "distribution": "clustered",
+      "operation": "build",
+      "control": "original",
+      "ratio": 0.9796292608378485,
+      "threshold": 1.1
+    },
+    {
+      "consumer": "legacy",
+      "distribution": "clustered",
+      "operation": "queries",
+      "control": "original",
+      "ratio": 4.79118218559814,
+      "threshold": 1.1
+    }
+  ],
+  "guard_failures": [
+    {
+      "consumer": "legacy",
+      "distribution": "clustered",
+      "operation": "queries",
+      "control": "original",
+      "ratio": 4.79118218559814,
+      "threshold": 1.1
+    }
+  ],
+  "screen_passed": false,
+  "adopted": false,
+  "complete_fixture_confirmation": false,
+  "old_legacy_failure_retained": true
+}

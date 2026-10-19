@@ -1,0 +1,306 @@
+{
+  "phase": "goal-fallback",
+  "jobs": 36,
+  "complete": true,
+  "original_guards": [
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 45.59479675292969,
+      "candidate_us": 45.15689392089844,
+      "original_ratio": 0.9903957718157147
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 17.499309539794922,
+      "candidate_us": 16.203719329833984,
+      "original_ratio": 0.9259633526103042
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 43.976611328124996,
+      "candidate_us": 46.1367431640625,
+      "original_ratio": 1.0491200156333103
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 8.331302642822266,
+      "candidate_us": 8.834854125976562,
+      "original_ratio": 1.0604409063915263
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 624.872802734375,
+      "candidate_us": 635.76787109375,
+      "original_ratio": 1.0174356578037953
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 63.943589782714845,
+      "candidate_us": 67.4725814819336,
+      "original_ratio": 1.0551891395401876
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 695.193212890625,
+      "candidate_us": 658.289013671875,
+      "original_ratio": 0.9469151905765856
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 37.287407302856444,
+      "candidate_us": 30.616316986083984,
+      "original_ratio": 0.8210899925921796
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "build",
+      "original_us": 5673.19375,
+      "candidate_us": 5473.070703124999,
+      "original_ratio": 0.9647247995231961
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "original_us": 523.2227722167969,
+      "candidate_us": 508.94032287597656,
+      "original_ratio": 0.9727029286582687
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "build",
+      "original_us": 5874.625390624999,
+      "candidate_us": 5802.9421875,
+      "original_ratio": 0.9877978256725279
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "original_us": 422.1307907104492,
+      "candidate_us": 331.2513370513916,
+      "original_ratio": 0.784712568571208
+    }
+  ],
+  "original_guard_failures": [],
+  "original_guards_passed": true,
+  "rust_cells": [],
+  "rust_cells_won": null,
+  "all_rust_margins_at_least_ten_percent": null,
+  "subgroups": [
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "original_us": 1.2799331665039062,
+      "candidate_us": 1.3168601989746094,
+      "original_ratio": 1.0288507505212698
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "original_us": 1.3607688903808595,
+      "candidate_us": 1.3469413757324218,
+      "original_ratio": 0.9898384547543797
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "original_us": 4.810638427734375,
+      "candidate_us": 4.437692260742187,
+      "original_ratio": 0.9224747042217781
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "original_us": 10.032342529296875,
+      "candidate_us": 9.31453857421875,
+      "original_ratio": 0.9284510120161903
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "original_us": 0.33866767883300786,
+      "candidate_us": 0.4545600891113281,
+      "original_ratio": 1.342200976124046
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "original_us": 0.48769683837890626,
+      "candidate_us": 0.5584579467773437,
+      "original_ratio": 1.1450924074751967
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "original_us": 3.10206298828125,
+      "candidate_us": 3.282086181640625,
+      "original_ratio": 1.0580333778003392
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "original_us": 4.3857269287109375,
+      "candidate_us": 4.6155029296875005,
+      "original_ratio": 1.0523917710134543
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "original_us": 2.032130432128906,
+      "candidate_us": 2.3106002807617188,
+      "original_ratio": 1.137033452297194
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "original_us": 2.59921875,
+      "candidate_us": 3.0200561523437504,
+      "original_ratio": 1.161909189960926
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "original_us": 20.320703124999998,
+      "candidate_us": 21.73681640625,
+      "original_ratio": 1.0696882028411605
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "original_us": 39.459423828125,
+      "candidate_us": 40.5,
+      "original_ratio": 1.0263707898120227
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "original_us": 0.6187767028808593,
+      "candidate_us": 0.7560508728027343,
+      "original_ratio": 1.2218476702221708
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "original_us": 0.47875022888183594,
+      "candidate_us": 0.571234130859375,
+      "original_ratio": 1.1931777707836162
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "original_us": 7.8285156250000005,
+      "candidate_us": 6.738006591796875,
+      "original_ratio": 0.8607004079137767
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "original_us": 27.134985351562502,
+      "candidate_us": 22.6016845703125,
+      "original_ratio": 0.8329352044043405
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "original_us": 2.9675659179687504,
+      "candidate_us": 3.10885009765625,
+      "original_ratio": 1.0476094494926018
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "original_us": 8.774768066406251,
+      "candidate_us": 8.387823486328124,
+      "original_ratio": 0.9559025860114155
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "original_us": 120.366796875,
+      "candidate_us": 118.1181640625,
+      "original_ratio": 0.9813184958736154
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "original_us": 390.60898437500003,
+      "candidate_us": 381.446484375,
+      "original_ratio": 0.9765430382645688
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "original_us": 0.6281238555908203,
+      "candidate_us": 0.551583480834961,
+      "original_ratio": 0.8781444549915007
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "original_us": 0.6545223236083985,
+      "candidate_us": 0.6204570770263672,
+      "original_ratio": 0.94795403402862
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "original_us": 121.01123046875,
+      "candidate_us": 79.270703125,
+      "original_ratio": 0.6550689784570938
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "original_us": 272.05234375,
+      "candidate_us": 249.308984375,
+      "original_ratio": 0.9164007960324732
+    }
+  ],
+  "adopted": false,
+  "full_competitor_matrix_complete": false,
+  "prior_mechanism_twenty_percent_gate_still_failed": true,
+  "regime_gate_passed": true
+}

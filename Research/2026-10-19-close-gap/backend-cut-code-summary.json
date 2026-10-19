@@ -1,0 +1,68 @@
+[
+  {
+    "file": "backend-cut-code-normalized.txt",
+    "line": 832,
+    "method": "Indexes+<>c__DisplayClass3_1:<Prepare>b__2(Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int],Tedd.RTree.Rectangle):long:this (Tier1)",
+    "bytes": 775,
+    "stack_subtractions": [
+      "136"
+    ],
+    "nonvolatile_xmm_saves": [
+      "6"
+    ],
+    "search_calls": [
+      "       call     [Tedd.RTree.FallbackPackedRTree`1[int]:SearchLevel(int,int,int,byref,System.Collections.Generic.List`1[int]):int:this]",
+      "       call     [Tedd.RTree.PackedRTree`1[int]:SearchSmall(Tedd.RTree.Rectangle,System.Collections.Generic.List`1[int]):int:this]",
+      "       call     [r11]Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int]:Search(Tedd.RTree.Rectangle,System.Collections.Generic.List`1[int]):int:this"
+    ]
+  },
+  {
+    "file": "backend-cut-code-legacy.txt",
+    "line": 1115,
+    "method": "Indexes+<>c__DisplayClass3_1:<Prepare>b__2(Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int],Tedd.RTree.Rectangle):long:this (Tier1)",
+    "bytes": 505,
+    "stack_subtractions": [
+      "96"
+    ],
+    "nonvolatile_xmm_saves": [],
+    "search_calls": [
+      "       call     [Tedd.RTree.FallbackPackedRTree`1[int]:SearchLevel(int,int,int,byref,System.Collections.Generic.List`1[int]):int:this]",
+      "       call     [Tedd.RTree.PackedRTree`1[int]:SearchSmall(Tedd.RTree.Rectangle,System.Collections.Generic.List`1[int]):int:this]",
+      "       call     [r11]Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int]:Search(Tedd.RTree.Rectangle,System.Collections.Generic.List`1[int]):int:this"
+    ]
+  },
+  {
+    "file": "legacy-large-diagnostic/original-uniform-tier1.txt",
+    "line": 1318,
+    "method": "Indexes+<>c__DisplayClass3_1:<Prepare>b__2(Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int],Tedd.RTree.Rectangle):long:this (Tier1)",
+    "bytes": 491,
+    "stack_subtractions": [
+      "120"
+    ],
+    "nonvolatile_xmm_saves": [],
+    "search_calls": [
+      "       call     [Tedd.RTree.PackedRTree`1[int]:SearchLevel(int,int,int,byref,System.Collections.Generic.List`1[int]):int:this]",
+      "       call     [r11]Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int]:Search(Tedd.RTree.Rectangle,System.Collections.Generic.List`1[int]):int:this"
+    ]
+  },
+  {
+    "file": "legacy-large-diagnostic/candidate-uniform-tier1.txt",
+    "line": 1523,
+    "method": "Indexes+<>c__DisplayClass3_1:<Prepare>b__2(Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int],Tedd.RTree.Rectangle):long:this (Tier1)",
+    "bytes": 891,
+    "stack_subtractions": [
+      "232"
+    ],
+    "nonvolatile_xmm_saves": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "search_calls": [
+      "       call     [Tedd.RTree.FallbackPackedRTree`1[int]:SearchLevel(int,int,int,byref,System.Collections.Generic.List`1[int]):int:this]",
+      "       call     [Tedd.RTree.PackedRTree`1[int]:SearchCore(Tedd.RTree.Rectangle,System.Collections.Generic.List`1[int]):int:this]",
+      "       call     [r11]Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int]:Search(Tedd.RTree.Rectangle,System.Collections.Generic.List`1[int]):int:this"
+    ]
+  }
+]

@@ -18,6 +18,38 @@ No database, deployment, package publication or website write. New production
 source changes require a concrete validated proposal under the user's write
 rule; experimentation proceeds in the owned workspace.
 
+## Current checkpoint after R22
+
+No new implementation is adopted. Production `src` remains unchanged; research
+is integrated locally on `main`, with the active scratch workspace retained for
+failure localization. No new remote push or website update was performed.
+
+| Regime | Rust aggregate cells won | Original guards | Disposition |
+|---|---:|---|---|
+| R21 ordinary PGO, normalized consumer | 12/12, all >=10% lower time | Pass | Bounded positive confirmation |
+| R21 FullOpts, normalized consumer | 11/12 | Pass | Uniform 1k build 0.24% slower than Rust |
+| R21 disabled intrinsics | Not measured | Pass | Fallback confirmation only |
+| R21 ordinary PGO, legacy scalar consumer | 10/12 | Fail | 10k uniform 2.4065x and clustered 1.1183x original |
+| R22 library boundary cut, targeted 10k | Not measured | Fail | Legacy clustered 4.7912x original despite smaller caller |
+
+See [default](goal-default/RESULTS.md), [FullOpts](goal-fullopts/RESULTS.md),
+[fallback](goal-fallback/RESULTS.md), [legacy](goal-legacy/RESULTS.md), and
+[boundary screen](backend-cut-screen/RESULTS.md). Raw observations, code,
+correctness logs, frozen protocols and failed gates are retained alongside them.
+The original 4.4% deficit is reversed in the new normalized/default epoch, but
+is not causally decomposed and the candidate is not robust across consumer/
+runtime regimes. Complete-operation wins do not eliminate empty/sparse subgroup
+losses. The full new competitor matrix is deferred, not complete.
+
+The verified [exact-source/binary archive](reproduction-20261019-r22.zip) stores
+1,756 paths as 229 unique content blobs, 4,968,586 bytes; SHA-256
+`c191d98ec5b9bc7830ca202022c4e2bc4294bfd1b01ae3eda7a8cb0ed2d7b0f2`.
+[Manifest](reproduction-20261019-r22.manifest.json) includes checked hashes,
+sizes, restoration mapping and exclusions. Every content blob was read back
+and verified. Existing runtime and earlier native source-package provenance
+remain external requirements; this is binary/source research preservation,
+not a claim that Rust was rebuilt or that .NET 10.0.13 qualifies for lab promotion.
+
 ## Prospective hypotheses and protocols
 
 Retained disassembly and per-group timings identify a losing empty/sparse path
@@ -628,3 +660,409 @@ SkipLocalsInit or unsafe compilation flag is proposed without separate evidence.
 These source mechanisms must be measured independently before combination.
 Frozen R15 fallback/legacy phases and the complete external matrix remain
 pending; no source has been promoted and no website result is updated.
+
+## R16 exact-single representation protocol
+
+Previous goal turn: progress, completing fresh-build/tiered/factorial evidence
+and integrating research on main. Resume at main/db682fd, clean; production
+source remains the adopted version. All prior controller sessions are terminal.
+Same active workspace and external CoreCLR 10.0.13 rig; no shared lab changes.
+
+R16 (M06/M07/M21/V03/A09) implements the previously recorded lossless storage
+candidate from R15. A construction prepass compares each four-coordinate box
+against its AVX double->float->double roundtrip. If all coordinates compare
+equal, allocate float columns; otherwise keep the exact existing double path.
+Min/max unions select existing endpoints, so parent coordinates remain exact.
+For stored float endpoint s and arbitrary finite double q: s<=q iff
+s<=floor_float(q), and s>=q iff s>=ceil_float(q). Use these inward query
+thresholds for both intersection and containment; do not reject thin query
+ranges merely because ceil(min)>floor(max). Signed zeros compare identically
+under the public geometry predicates. Padding stays initialized, valid masks
+precede payload access, ownership/descriptor/stack invariants remain unchanged.
+Nondefault capacity, >=2048 entries or unsupported AVX retain the old fallback.
+
+Primary contracts consulted: https://learn.microsoft.com/dotnet/api/system.mathf.bitincrement
+and https://learn.microsoft.com/en-us/dotnet/api/system.runtime.intrinsics.x86.avx?view=net-10.0 .
+The constructor's extra conversion/prepass and query rounding/dispatch/code-size
+cost are explicit falsifiers. Full previous public/held-out checks plus focused
+neighboring-double/float, signed-zero/subnormal, float-overflow, precision-fallback,
+vector-tail, parent-level, prefix/reference-payload and GC oracles run hardware
+on/off before timing. Actual code must show eight-lane float predicates and no
+collection calls in discovery; quantify qualifying fixture dispatch separately.
+
+Freeze original main / exact R15 control / exact-single candidate / retained
+static Rust, three blocks/six fixtures = 72 jobs, seed 191094. Retain the failed
+factorial's unchanged caller with its common independent group checks; no harness
+optimization flag is adopted. Ordinary library tiering/PGO with three-second
+mixed warmup, >=1s managed build blocks and >=100ms query/native blocks, same
+host lock/affinity, no quiet observer/concurrent diagnostics. Primary >=10% lower
+small-uniform full queries than R15; every six-fixture query guard <=1.05x R15,
+every build <=1.10x R15, and every original-relative build/query guard <=1.10x.
+Report all twelve Rust cells and 10% margins; no universal precision/workload/
+hardware claim, no replacement of earlier failures. Fresh independent, tiered/
+fallback/legacy and full external-library evidence are still required for adoption.
+
+R16 source, full public/held-out hardware/fallback tests, all 36 matched-caller
+validations, and focused numerical/prefix/reference/GC checks pass. A supplemental
+focused test adds explicit concurrent non-full-extent compact traversal (the
+older concurrent oracle takes a full-extent copy); it also passes on/off. All
+test/driver identities and prior logs are retained without replacing old tests.
+Actual SearchCore is 720 bytes; FindSingleMatches 999 bytes, with eight-lane
+VCMPLEPS/VCMPGEPS/VMOVMSKPS, initialized padded loads, valid-lane masks and
+VZEROUPPER on return. Four MathF rounding helper calls occur in threshold paths;
+no collection calls occur in discovery. No hardware cache/transition cause is
+asserted. Reflection confirms both 1k fixtures use exact-single bounds, 17,408
+local bounds bytes versus R15's 34,816. Larger fixtures and every hardware-off
+case use fallback; the dispatch report's zero local bytes excludes fallback
+storage and must not be read as zero index memory. Begin the frozen 72 jobs.
+
+## R16 result and prospective conversion/live-state remedies
+
+All 72 R16 jobs completed with exact outputs. Reject under its frozen gates:
+small uniform query ratio 0.91943 (8.06% lower than R15, below 10% primary),
+construction ratios 1.14121 uniform/1.12474 clustered. Uniform single build
+17.211 versus Rust 16.767 us also loses a Rust cell; queries 11.173 versus
+Rust 11.590 us. Eleven of twelve Rust cells won descriptively, not adoption.
+Every query guard passes; the construction prepass is a material regression.
+
+R17 (A11/V05/C18) fuses exactness checking with leaf storage: optimistically
+choose single storage after checking the first input, convert each leaf box
+once as a vector, compare its roundtrip, and store those same four floats. If
+a later box fails, migrate all initialized float slots once to a new double
+buffer, clear the single-buffer field in the constructor, and continue storing
+exact doubles. Padding was initialized and previous endpoints were proved exact;
+no uninitialized read or changed published state. Parent endpoints then select
+validated leaves. Test failure at first/early/middle/last entries, including
+<=16 entries where insertion order proves a genuinely late migration. Bad-
+precision construction may temporarily allocate both buffers: explicit risk.
+
+R18 (C18/C24/V05) reduces query live state. Actual R16 FindSingleMatches saves
+XMM6..10 and has a 168-byte fixed frame plus its DFS stack. Replace four MathF
+rounding-helper calls with finite-input-specialized integer bit steps, retaining
+zero/infinity transitions and all focused boundary oracles. Use low lanes of
+the four broadcast vectors for scalar containment instead of keeping duplicate
+float locals live; fold comparison masks sequentially to reduce temporaries.
+These changes jointly target redundant live state/call constraints; inspect
+actual saves/calls rather than claiming a CPU-time share. Rectangle enforces
+finite query inputs; cast-to-float overflow and signed zero remain covered.
+
+Before observations freeze a small-fixture screening factorial: R15 control,
+R16 base, R17 store, R18 live state, their combination, exact static Rust;
+three blocks/two distributions = 36 processes, seed 191095. Same unchanged
+caller and ordinary library tiering/PGO, warmup/calibration/lock/affinity.
+R17 primary >=10% lower both small build medians than R16 and <=1.05x R15;
+query guards <=1.05x R16. R18 primary >=10% lower uniform queries than R16,
+clustered query <=1.05x R16, both builds <=1.05x R16. Combined must meet both
+constructor/query primary/guards and report all four small Rust cells and 10%
+margins. Full original/held-out/precision/migration/concurrency hardware-on/off
+checks and actual code precede this screen. A screen pass never establishes the
+six-fixture objective: selected source still needs fresh full-matrix guards,
+independent/default/fallback/legacy confirmation and external competitors.
+
+All R17/R18/combined builds pass full original/held-out tests and focused
+precision, early/late migration, reference, GC, concurrent traversal and small
+matched-caller checks with hardware on/off. Actual R18/combined discovery is
+965 bytes, contains no MathF calls and saves no nonvolatile XMM registers,
+versus R16's 999 bytes and XMM6..10 saves. Constructor diagnostic for R17 shows
+one VC VTPD2PS conversion reused for roundtrip validation and VEXTRACTPS stores;
+it is inlined into the actual 4424-byte Tier0-FullOpts constructor. Diagnostic
+timings are excluded. Complete the frozen 36-process small-fixture screen;
+no larger-fixture or adoption claim follows from screening alone.
+
+## Refinement screen rejects R17 and R18
+
+All 36 jobs complete and validate. Reject all source refinements. R17 builds
+20.047/21.887 us versus R16 17.866/19.478 (1.1221/1.1237x), queries 10.652/
+7.919 versus 10.824/7.747. R18 changes no constructor work and builds 17.921/
+19.570; uniform query 10.989 (1.0153x, fails primary), clustered 7.503. Combined
+builds 21.748/22.588, queries 10.484/8.337, failing both constructor and query
+criteria. Smaller emitted live state did not establish the required elapsed
+gain. Do not replace the R16 study's failed primary with the screen's different
+R15/R16 contrast. No refinement is promoted; full-matrix flags remain false.
+
+## R19 exact signed-short specialization protocol
+
+Fixture inspection records exact hashes and coordinate properties separately
+in coordinate-domain.json. Both 1k datasets are entirely integer coordinates
+within signed-short range (uniform 0..1004, clustered 0..909); all 256 query
+coordinates in each fixture are integer too. This is an eligibility observation,
+not a fixture-name dispatch or permission to narrow arbitrary inputs.
+
+R19 (M06/M07/M21/V03/A09): retain R16's checked construction prepass, but test
+double->int32->double exactness plus whole-extent signed-short bounds. For
+qualifying data use sixteen short lanes per AVX2 column; otherwise retain exact
+double storage. No migration/fused-check refinement is included. After the
+independent prepass, convert/pack each stored box once, with no saturation loss
+because the domain was proved. Parent unions choose already-qualified endpoints.
+The double extent rejects any query whose minimum exceeds short.MaxValue or
+maximum is below short.MinValue. In discovery, clamp only the remaining outward
+extremes and ceil/floor query thresholds to exact short integers. Do not reject
+thin noninteger ranges globally. Four signed greater-than rejection vectors
+OR together; their 0/-1 words pack to signed bytes in lane order and a 16-bit
+movemask, then invert/mask only valid children before payload access. Padding
+remains initialized. Requires AVX2; other ISA/capacity/large-count paths fallback.
+Primary API evidence: https://learn.microsoft.com/en-us/dotnet/api/system.runtime.intrinsics.x86.avx2.comparegreaterthan?view=net-10.0
+and the documented Sse2 signed-saturating pack/movemask overloads. These are
+domain-conditional exact representations, not a relaxed numerical contract.
+
+Full original/held-out tests plus focused neighboring/fractional queries at
+short.Min/Max, zero/subnormal-double thresholds, out-of-domain/precision fallback,
+vector tails, reference-prefix/GC/concurrent traversal checks run hardware on/off.
+Validate all six fixture callers and actual 16-lane code before timing. Source
+prepass, conversion/pack, integer thresholds and mask compression are falsifiers.
+Freeze original main / R15 / short / exact static Rust, two small fixtures/three
+blocks = 24 screening processes, seed 191096. Primary >=10% lower uniform full
+queries than R15, clustered query <=1.05x R15; both builds <=1.05x R15 and >=10%
+lower than original. Report all four Rust cells and their 10% margins. A passing
+screen needs full six-fixture/default/independent/fallback/legacy and external-
+library validation; it cannot establish the full goal or justify source adoption.
+
+R19 complete original/held-out and focused signed-short/fractional/neighbor/
+extreme/tail/fallback/reference/prefix/GC/concurrent checks pass hardware on/off,
+as do all twelve six-fixture matched-caller validations. Actual discovery is
+969 bytes with VPCMPGTW, VPACKSSWB and VPMOVMSKB; no collection calls. Owned
+columns have 16 short values each, with initialized padding and valid-child
+masks before access. Input-domain evidence confirms both small fixtures qualify.
+Full build controller 82907 is terminal; begin the frozen 24-job screen. No
+speedup follows from the smaller representation before the timing completes.
+
+## R19 screen result
+
+All 24 jobs complete with exact IDs/checksums. Query primary passes: uniform
+10.318 versus R15 12.014 us (0.85883x), Rust 11.585 us (10.94% lower); clustered
+7.182 versus Rust 10.427 us (31.12% lower). Construction fails decisively:
+26.882/27.457 us versus R15 15.161/16.454 and Rust 16.787/20.466. Reject this
+source under the declared screen; it wins only the two query cells. The small
+representation is not evidence of fast construction. Preserve every observation.
+
+Next diagnostic captures exact R19 constructor, Store and IsExactlyInt32 code
+in a separate locked observer window to localize the substantial construction
+cost before another source intervention. Do not attribute it to conversion,
+packing, register spills, range checks or GC without actual code/intervention
+evidence. This source could inform a separately named query-optimized class,
+as the user previously authorized specialized implementations, but would need
+complete explicit build/query tradeoff reporting and fresh full-matrix evidence;
+no single-object or library-wide dominance claim is established yet.
+
+## R20 constructor vector-formation cut
+
+R19 actual 4149-byte Tier0-FullOpts constructor contains a leaf path with four
+VMOVSD stores to rbp+A8/B0/B8/C0 immediately before VCVTTPD2DQ's 32-byte read
+from rbp+A8. R17's fused float conversion has the same source-level address-
+exposure risk. This is concrete generated-code evidence for M15/M25/C18, not
+PMU evidence of forwarding stalls or a quantified hardware cause. AMD's primary
+Zen3-family guide provides mechanism context, not target measurements:
+https://docs.amd.com/v/u/en-US/56665 . The study does not use obsolete Family15h
+latencies or attribute an assumed cycle count to this Ryzen 5950X.
+
+R20 changes only vector formation at the exactness-check/store sites from
+address-reinterpreting a rectangle temporary to Vector256.Create of its four
+scalar fields. Apply separately to exact-short and R17 fused float sources;
+all geometry, storage, public API, ownership and query logic stay identical to
+their respective controls. Require actual constructor code to remove the
+scalar-store/wide-reload leaf temporary before timing. If the JIT recreates it,
+the intended mechanism is unsupported and must not be assumed. Direct register
+packing could instead add shuffles, register pressure or worse code layout.
+
+Full original/held-out and appropriate short/float/migration/reference/GC/
+concurrent hardware-on/off checks and actual code precede observations. Freeze
+R15 control / R19 short / short register-form / R17 float / float register-form /
+exact static Rust, three blocks/two small fixtures = 36 jobs, seed 191097.
+Primary each new source >=15% lower both construction medians than its own
+control, both builds <=1.05x R15, both queries <=1.05x its own control. Report
+all four Rust cells and 10% margins. Same ordinary library PGO/caller/host lock/
+affinity/warmup/calibration, no quiet observer. A passing screen still needs
+full six-fixture/independent/fallback/legacy/all-competitor evidence and review.
+
+R20 both builds pass full and appropriate focused precision/migration/reference/
+GC/concurrent hardware-on/off oracles and small matched callers. Actual short
+constructor is 4108 bytes; the hot leaf conversion is formed with VUNPCKLPD /
+VINSERTF128 directly from coordinate registers before VCVTTPD2DQ, replacing the
+four scalar temporary stores and wide reload. The float register variant also
+emits direct register formation. This establishes the intended code change,
+not its hardware-event or wall-time contribution. Build controller 14363 is
+terminal; begin the frozen 36-process observer-free screening window.
+
+## R20 result and native finite-bound reduction candidate
+
+All 36 jobs complete. Short register formation reduces construction by 30.81%
+uniform/32.16% clustered, supporting a useful source transformation, not a
+PMU-proved forwarding event. It still fails parity (1.1109/1.1448x R15), plus
+uniform query guard 1.0699x despite identical query source; three Rust cells won.
+Float register formation reduces builds 21.71%/12.38%, fails clustered primary/
+parity and clustered query guard 1.2421x. Reject both under the frozen screen.
+All old observations and source variants remain retained.
+
+R21 (V06/C01/C18/R07) is a distinct native finite-coordinate reduction. Actual
+constructor extent/leaf union loops emit repeated compare/NaN/signed-zero blend
+sequences for each scalar Math.Min/Max. The old rejected R4 used general
+Vector256.Min/Max, two full min/max accumulators, and address-reinterpreted
+rectangle temporaries. Do not rerun R4 unchanged. New source uses direct register
+formation and an AVX-native minimum of [minX,minY,-maxX,-maxY], then unfolds only
+at the extent/leaf/parent reduction boundary. Validated rectangles guarantee
+finite inputs. Native min may select a different sign of equal zero; these
+private enclosing bounds are only used in numerical geometry and key encoding,
+where equal signed zeros have the same behavior. Original payloads/entry bounds
+are untouched. No public Rectangle.Union change or weakened numerical input API.
+Validate zero/subnormal/extreme/fallback and all previous focused/core oracles.
+
+Freeze R15 control / exact R20 short-register source / native bound reductions /
+exact static Rust, three blocks/two small fixtures = 24 processes, seed 191098.
+Primary >=20% lower both builds than R20 short-register, both <=1.05x R15,
+both queries <=1.05x R20. Report all four Rust cells and >=10% margins. Full
+checks and actual VMINPD reduction code precede timing. Same caller, ordinary
+library PGO, warmup/calibration/affinity/host lock, no quiet observer. A passing
+screen still requires the complete six-fixture and external-library audit.
+
+R21 full original/held-out/focused short-boundary/reference/GC/concurrent and
+all six matched-caller validations pass with hardware on/off. Actual constructor
+is 3945 bytes and emits native VMINPD/XOR reductions in all three intended
+regions, rather than rerunning the old general Vector256.Min/Max helper. Build
+session 59317 is terminal. Begin the frozen 24-process quiet screen; no larger
+fixture, universal numerical-bit-pattern or hardware-counter claim is implied.
+
+## R21 result and independent full-objective confirmation
+
+All 24 R21 observations complete. The >=20% mechanism primary fails: builds
+are 17.04%/19.56% lower than short-register, not 20% in both. Keep its screen
+pass false. Parity/query guards pass. Critically, the pre-existing Rust objective
+has a positive small-fixture signal: uniform build/query 14.857/9.889 versus
+Rust 16.759/11.592 us, clustered 15.492/7.595 versus 20.373/10.444. All four Rust
+cells have >=10% lower time (11.35%,14.69%,23.96%,27.29%). R15-relative builds
+are 5.28%/6.85% lower. These are exploratory small-data results, not adoption.
+
+Tentatively freeze this exact source for a different, independently measured
+parent-objective comparison: all six fixtures/all twelve Rust cells, with >=10%
+lower complete-operation medians and every original-main guard <=1.10. This
+does not lower or relabel the failed 20% contrast against a slower prototype;
+it tests the original Rust objective against fresh original-main/native controls
+on previously unused confirmation observations. No old/new cell or favorable-
+run splice. Build all source files afresh and both normalized/legacy matched
+callers, with full public/held-out/focused/hardware-on/off checks before timing.
+
+Freeze goal-default: five shuffled blocks/original+candidate+static Rust/six
+fixtures = 90 processes, seed 191099, ordinary library tiering/PGO, unchanged
+unoptimized benchmark scaffolding, three-second mixed warmup. Subsequent separate
+regimes: goal-fullopts (54 jobs, seed 191100), goal-fallback original/candidate
+(36 jobs, seed 191101), goal-legacy original scalar Tedd consumer with Rust
+(54 jobs, seed 191102, ordinary PGO). Same >=1s managed build / >=100ms queries
+and retained-native blocks, exact fixture/runtime/source/dependency hashes,
+host lock/affinity, no observer/concurrent diagnostics. Report each regime and
+every loss; legacy data must not be replaced by normalized consumer gains.
+All original-relative guards <=1.10; report >=10% Rust margins separately.
+Full remaining-competitor matrix, concrete review/integration and final audit
+remain required before the goal can be marked complete.
+
+All 90 goal-default processes are terminal with exact outputs and group checks.
+Fresh candidate wins all twelve complete-operation static Rust cells with at
+least 10% lower medians; every original-relative build/64-query guard <=1.10.
+Small uniform build/query is 14.720/10.294 us versus Rust 16.898/11.584 us
+(12.89%/11.13% lower). Small clustered is 15.771/7.456 versus 20.345/10.428.
+The earlier 4.4% query deficit is reversed in this new complete-operation epoch,
+not causally decomposed into measured hardware events. Empty/sparse subgroup
+counterexamples remain: native Rust wins many query0/query1 groups even though
+candidate wins every complete 64-window operation. They are retained explicitly
+in goal-default/disposition.json; do not claim every query shape is faster.
+R21's earlier 20% mechanism gate remains failed. Source is not adopted and the
+full competitor matrix is not complete. Continue the previously frozen separate
+FullOpts/fallback/legacy regimes; no default observations are replaced.
+
+All 54 goal-fullopts jobs complete, all output/group checks pass. Eleven of
+twelve static Rust complete-operation cells win; uniform 1k construction is
+16.783 us versus Rust 16.743 us, a 0.24% loss, so the frozen >=10%-every-cell
+gate fails in this regime. All original-relative guards pass. Uniform query
+batch is 9.517 versus 12.791 us. Keep the complete FullOpts failure; do not
+substitute the default 14.720-us build into this table or rerun for a better
+observation. Ordinary-runtime 12/12 remains a separate bounded result. Continue
+the already-frozen fallback and legacy regimes; universal dominance unproved.
+
+All 36 goal-fallback processes complete, exact IDs/timed-group sums pass, and
+all twelve original-main whole-operation guards pass with hardware intrinsics
+disabled. No Rust measurement or SIMD benefit is inferred for this regime.
+Continue goal-legacy using the already-frozen scalar historical Tedd consumer.
+
+All 54 goal-legacy jobs complete with exact IDs/timed-group checks. Two guards
+FAIL: 10k uniform query batches 215.535 versus original 89.564 us (2.4065x),
+and clustered 48.011 versus 42.931 us (1.1183x). Ten of twelve Rust aggregate
+cells win; the normalized/default 12/12 cannot replace these legacy data.
+This is a material adoption blocker despite unchanged large-fixture fallback
+algorithm. Return to failure localization: inspect all observations and actual
+timed caller/fallback tier/code before attributing it to traversal, PGO, GC,
+or measurement load. No candidate adoption or broad ranking claim. Defer the
+new full-competitor matrix until this counterexample has a controlled remedy
+or a concrete explicit implementation tradeoff requiring a user decision.
+
+Inspecting all retained observations, original uniform block2 also has a slow
+query batch (246.2 us), while candidate uniform is slow in all three blocks.
+Candidate clustered block2 is also much slower than its other two blocks.
+This contradicts treating the 2.4065 median ratio as a stable unique algorithm
+cost. It does not invalidate/exclude any observation. New diagnostic budget:
+original/candidate x uniform/clustered x tiered-PGO/FullOpts = eight processes,
+exact existing binaries/fixtures, host lock/affinity/runtime unchanged. Capture
+actual Search/consumer/Prepared/group/calibration versions with JitDisasm.
+All diagnostic stdout timings are excluded from the quiet comparisons. Record
+source equivalence of the renamed original fallback and predictions in the
+diagnostic protocol. Different code may motivate a controlled subsequent cut;
+no repeated benchmark intended to replace the failed legacy phase.
+
+The eight-process diagnostic is terminal and does not reproduce the 2.4065x
+legacy deficit. This limits attribution: exact slow quiet-process code was not
+captured and diagnostic output changes execution. Renamed fallback diff is only
+class visibility. Actual uniform Tier1 scalar consumer is 491 bytes/original
+versus 891/candidate, with candidate saving/restoring XMM6..9 and 232-byte frame
+versus original 120-byte frame/no nonvolatile XMMs. Its scalar ID loop remains
+inlined in both; no imaginary IEnumerator/MoveNext penalty is inferred. Candidate
+consumer inlines both the unused small backend and the large fallback path.
+This establishes code expansion, not the full median regression's cause.
+
+R22 (C09/C18/R03): keep public Search as null-check/fallback dispatch; move only
+the small backend's extent/contained-query checks into private SearchSmall with
+NoInlining|AggressiveOptimization, matching existing SearchCore policy. The
+large fallback, construction, geometry, result consumer and all harness flags
+are unchanged. Predict reduced actual large-caller expansion/nonvolatile saves;
+small-call overhead is a counterprediction requiring fresh full guardrails.
+Before timing, full/focused/all-consumer/all-six-fixture hardware-on/off checks
+and actual normalized/scalar 10k caller code. Screen only the counterexample
+domain: original/R21/cut x normalized/legacy x uniform/clustered x three blocks
+=36 jobs, seed191103, fixed same callers, ordinary PGO/3s warm, >=1s build and
+>=100ms query calibration, same locked host/affinity/runtime/no observer.
+Primary legacy uniform query median <=.95x R21; all cut/original build/query
+guards <=1.10 and all normalized cut/R21 guards <=1.05. All observations stay;
+nonreproduction does not authorize dropping the old failure. A passing screen
+still requires fresh complete fixture/regime confirmation, construction remedy
+for the FullOpts loss, external competitors, source review and integration.
+
+R22 build session87041 is terminal. Full original/ExtraChecks/focused precision
+and all24 consumer x fixture x hardware validations pass. Actual uniform 10k
+scalar Tier1 consumer shrinks from R21 891 to505 bytes, frame232 to96 bytes,
+with no nonvolatile XMM saves (R21 saves XMM6..9). Original is491 bytes/frame120.
+The small branch is now a SearchSmall call while the fallback remains inlined;
+the scalar enumeration loop remains unchanged. Normalized caller is775 bytes,
+frame136/onlyXMM6 save. Intended code cut is established, wall-time benefit and
+legacy-regression cause remain unproved. Begin the frozen36-process screen;
+no diagnostics/builds/scans during its quiet window.
+
+All36 R22 screen processes are terminal, exact checks pass. Primary passes:
+legacy uniform cut76.251/R21 97.702 us, ratio.7804. Frozen screen nevertheless
+FAILS: clustered legacy cut212.150/original44.279 us, ratio4.7912. Reject as a
+performance remedy; no claim that removing nonvolatile saves solved the legacy
+problem. Normalized guards pass (uniform queries1.0480x R21). Original uniform
+legacy is itself234.791 us in this epoch versus89.564 in goal-legacy, while
+R21 is97.702 versus215.535 previously. This repeated cross-arm slow/fast switch
+is contradictory evidence against a stable source-algorithm explanation.
+All observations are retained, not recategorized as invalid. No captured code
+is uniquely bound to the slow quiet interval; tier/OSR, caller optimization,
+ambient load, GC or AVX/SSE penalties are unproved alternatives.
+
+Current gate: failure localization of scalar-consumer performance variability;
+do not continue proliferating source candidates or publish a broad ranking
+until the reproduction/observer limits are addressed. R21 default normalized
+12/12 >=10% result is valid only in its recorded regime. R21 FullOpts1k uniform
+build loses. R21 legacy and R22 targeted remedies fail guards. Production source
+has no edits. Next controlled cut should distinguish scalar-list enumeration,
+scalar-span enumeration and explicitly optimized scalar consumer using matched
+original/R21 binaries, with actual code evidence, CPU-versus-wall block timing
+and a frozen budget before data. Such a cut is caller/runtime research, never
+a library-only speedup claim. Specialized classes returning the original large
+backend directly remain an untested option authorized by the user. Full external
+competitors, integration and cleanup remain outstanding; goal remains active.

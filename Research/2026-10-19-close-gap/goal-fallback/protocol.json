@@ -1,0 +1,331 @@
+{
+  "jobs": [
+    [
+      1,
+      10000,
+      "uniform",
+      "original"
+    ],
+    [
+      1,
+      1000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      1,
+      10000,
+      "clustered",
+      "original"
+    ],
+    [
+      2,
+      1000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      0,
+      100000,
+      "clustered",
+      "original"
+    ],
+    [
+      0,
+      1000,
+      "clustered",
+      "original"
+    ],
+    [
+      1,
+      1000,
+      "clustered",
+      "original"
+    ],
+    [
+      0,
+      100000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      0,
+      10000,
+      "uniform",
+      "original"
+    ],
+    [
+      2,
+      100000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      1,
+      100000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      2,
+      100000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      1,
+      100000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      2,
+      10000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      2,
+      1000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      0,
+      1000,
+      "uniform",
+      "original"
+    ],
+    [
+      1,
+      10000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      1,
+      10000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      2,
+      100000,
+      "clustered",
+      "original"
+    ],
+    [
+      0,
+      10000,
+      "clustered",
+      "original"
+    ],
+    [
+      0,
+      1000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      1,
+      100000,
+      "uniform",
+      "original"
+    ],
+    [
+      1,
+      100000,
+      "clustered",
+      "original"
+    ],
+    [
+      1,
+      1000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      0,
+      1000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      1,
+      1000,
+      "uniform",
+      "original"
+    ],
+    [
+      0,
+      100000,
+      "uniform",
+      "original"
+    ],
+    [
+      2,
+      1000,
+      "uniform",
+      "original"
+    ],
+    [
+      2,
+      10000,
+      "clustered",
+      "original"
+    ],
+    [
+      0,
+      10000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      2,
+      1000,
+      "clustered",
+      "original"
+    ],
+    [
+      0,
+      100000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      2,
+      10000,
+      "uniform",
+      "candidate"
+    ],
+    [
+      2,
+      10000,
+      "uniform",
+      "original"
+    ],
+    [
+      0,
+      10000,
+      "clustered",
+      "candidate"
+    ],
+    [
+      2,
+      100000,
+      "uniform",
+      "original"
+    ]
+  ],
+  "seed": 191101,
+  "driver": "63ec2e927c6da852bc7b37db618a56ba856f380297b839abcfce55fa1bb1d64b",
+  "builds": {
+    "identities": {
+      "normalized": {
+        "original": {
+          "caller": "e7f4caaeb9e50f94c21fe4bb09874f9863dcea5234fcce835a6330ed340fc3b3",
+          "library": "5cc566c6b6e24a19e63fd22f9ae555500938406ecc15cf5afe87c06d809f5a39"
+        },
+        "candidate": {
+          "caller": "e7f4caaeb9e50f94c21fe4bb09874f9863dcea5234fcce835a6330ed340fc3b3",
+          "library": "3016e2c9b6f6d82c81ed93b08f6aa61ea2ab545aebce5e15b4d37259579dd7ed"
+        }
+      },
+      "legacy": {
+        "original": {
+          "caller": "91c3e6b6fa0e9770f7ae911502755375e4ffdb35e55ee1236c61a8035421860f",
+          "library": "5cc566c6b6e24a19e63fd22f9ae555500938406ecc15cf5afe87c06d809f5a39"
+        },
+        "candidate": {
+          "caller": "91c3e6b6fa0e9770f7ae911502755375e4ffdb35e55ee1236c61a8035421860f",
+          "library": "3016e2c9b6f6d82c81ed93b08f6aa61ea2ab545aebce5e15b4d37259579dd7ed"
+        }
+      }
+    },
+    "source": {
+      "Box.cs": "e223a42b36af91b3c334b14282a6e28da8eab3484b83c3cfc0c4232450cdda86",
+      "BulkLoadWorkspace.cs": "a13f18bea29deadef1183789f7a9ca0da9fb6985701fe66c475c25725d323862",
+      "ConcurrentRTree.cs": "19cd4b129de8291785ff91869f41c76da583e7212c1f704ec02a023cc6729b1f",
+      "ConcurrentRTree2D.Generic.cs": "fd8dbf0e2f3ee1717e80d85a351d1bf8b98e0e8920595abe83dbf3df64e5125a",
+      "ConcurrentRTree3D.Generic.cs": "bf0480608f16497ed4a64cef6247e6e0a272e75ca98aad7731ab58d7dc317e51",
+      "FallbackPackedRTree.cs": "827617c0f8e400ed7f207c5d45d5a13dbbaebed8a31efb9b085d9ef2e2d77165",
+      "HilbertOrder.cs": "395b1796f3f3230aef9443fef4fa4a6c813f90456b7bf9f20b5cf1f3c70607c7",
+      "IReadOnlySpatialIndex.cs": "847d4eea4220eeeb33b70fcfbfdc7ef4fc49120e8a4799502305e518aa984156",
+      "PackedHilbertOrder.cs": "f35a1fe13848689971b47abb69cd2b73fa28208c1885cc0a750c9e40eadb9515",
+      "PackedKeyEncoding.cs": "f74953deb3ee1a878726838623b1c203c413775b14b5db4031b2adffa370ee22",
+      "PackedRTree.cs": "4ec0f660c63ca164fa13bb21e02dfa679d2f9244a06a0d4ba7847910f9665333",
+      "Rectangle.cs": "ed4aeae702b4844aeb2c4f79938bb33018368b21eaca8a5441f25c399577626e",
+      "Rectangle2D.Generic.cs": "a78b501de9804f39716f832d472ab4ed2b9e14409c08d3340a5ef370d944f3bf",
+      "RTree.cs": "b113377d87733330029945bbd139319496ebff8a23703c2c58b1d94d3409f0db",
+      "RTree2D.Generic.cs": "3f94b23aae5e897d9fcc5a4d68f892a0dec39b3497ba328660493f63680c97d1",
+      "RTree3D.Generic.cs": "4ae8a32150d858cca8604efd074c7713b31dff497f0344790c5825e5f0c3e69b",
+      "SmallBucketOrder.cs": "278941ddd87c47e8774b02514ad6d78e2adb1ae61582e6a0761593c175398c1b",
+      "SnapshotRTree.cs": "dad328fbdb044a6603702ca72be6f7dcaab5a9f79de2e2c73f5917db3bf4e7d3",
+      "SnapshotRTree2D.Generic.cs": "11981154e593ad6faaba67f199653b89ffdd54911dc681cde27b1a823dacf0f3",
+      "SnapshotRTree3D.Generic.cs": "a56d8f6cca27bd32a21a6a3411576dadb1f17603516c803f02590729bddff7a8",
+      "SpatialEntry.cs": "9d6edc0bbad391c047ec923b077af648e3cb9f4a1077341d5bff25883a1e94a4",
+      "SpatialEntry2D.Generic.cs": "b2d455610192ae3bdf9c6e68496a2989204744720860d1af963e72f7be662c76",
+      "SpatialEntry3D.cs": "f38be1e66478e7b44ee45d89bd384c80eda4e9178f4a10b25115c17de703e4a6",
+      "SpatialKeyAxis.cs": "962ca928c319cb6dad28e9426ece9d3a9cfb60d4c2b5e821b717770d93355b1f",
+      "SpatialMeasure.cs": "fde64fb19ca24d0fec27353bf8fff28d676c2d89fbcff2b19573f879a0399ac2",
+      "SpatialOrder3D.cs": "97b4ceb0a4d5749d27c24795ae1036387e1c0104b716e999a9abb7fd86bbef0d",
+      "Tedd.RTree.csproj": "0a08c9416eb9f19523978517fc67a83e727aff909f696482a531c6b2e6ac462a"
+    },
+    "original_source": {
+      "Box.cs": "e223a42b36af91b3c334b14282a6e28da8eab3484b83c3cfc0c4232450cdda86",
+      "BulkLoadWorkspace.cs": "a13f18bea29deadef1183789f7a9ca0da9fb6985701fe66c475c25725d323862",
+      "ConcurrentRTree.cs": "19cd4b129de8291785ff91869f41c76da583e7212c1f704ec02a023cc6729b1f",
+      "ConcurrentRTree2D.Generic.cs": "fd8dbf0e2f3ee1717e80d85a351d1bf8b98e0e8920595abe83dbf3df64e5125a",
+      "ConcurrentRTree3D.Generic.cs": "bf0480608f16497ed4a64cef6247e6e0a272e75ca98aad7731ab58d7dc317e51",
+      "HilbertOrder.cs": "395b1796f3f3230aef9443fef4fa4a6c813f90456b7bf9f20b5cf1f3c70607c7",
+      "IReadOnlySpatialIndex.cs": "847d4eea4220eeeb33b70fcfbfdc7ef4fc49120e8a4799502305e518aa984156",
+      "PackedHilbertOrder.cs": "f35a1fe13848689971b47abb69cd2b73fa28208c1885cc0a750c9e40eadb9515",
+      "PackedKeyEncoding.cs": "f74953deb3ee1a878726838623b1c203c413775b14b5db4031b2adffa370ee22",
+      "PackedRTree.cs": "74b6c19d380356b8d05294c224e42310cc0d0ad12d32ce288f17710d9ca7544d",
+      "Rectangle.cs": "ed4aeae702b4844aeb2c4f79938bb33018368b21eaca8a5441f25c399577626e",
+      "Rectangle2D.Generic.cs": "a78b501de9804f39716f832d472ab4ed2b9e14409c08d3340a5ef370d944f3bf",
+      "RTree.cs": "b113377d87733330029945bbd139319496ebff8a23703c2c58b1d94d3409f0db",
+      "RTree2D.Generic.cs": "3f94b23aae5e897d9fcc5a4d68f892a0dec39b3497ba328660493f63680c97d1",
+      "RTree3D.Generic.cs": "4ae8a32150d858cca8604efd074c7713b31dff497f0344790c5825e5f0c3e69b",
+      "SnapshotRTree.cs": "dad328fbdb044a6603702ca72be6f7dcaab5a9f79de2e2c73f5917db3bf4e7d3",
+      "SnapshotRTree2D.Generic.cs": "11981154e593ad6faaba67f199653b89ffdd54911dc681cde27b1a823dacf0f3",
+      "SnapshotRTree3D.Generic.cs": "a56d8f6cca27bd32a21a6a3411576dadb1f17603516c803f02590729bddff7a8",
+      "SpatialEntry.cs": "9d6edc0bbad391c047ec923b077af648e3cb9f4a1077341d5bff25883a1e94a4",
+      "SpatialEntry2D.Generic.cs": "b2d455610192ae3bdf9c6e68496a2989204744720860d1af963e72f7be662c76",
+      "SpatialEntry3D.cs": "f38be1e66478e7b44ee45d89bd384c80eda4e9178f4a10b25115c17de703e4a6",
+      "SpatialKeyAxis.cs": "962ca928c319cb6dad28e9426ece9d3a9cfb60d4c2b5e821b717770d93355b1f",
+      "SpatialMeasure.cs": "fde64fb19ca24d0fec27353bf8fff28d676c2d89fbcff2b19573f879a0399ac2",
+      "SpatialOrder3D.cs": "97b4ceb0a4d5749d27c24795ae1036387e1c0104b716e999a9abb7fd86bbef0d",
+      "Tedd.RTree.csproj": "0a08c9416eb9f19523978517fc67a83e727aff909f696482a531c6b2e6ac462a"
+    },
+    "selection": "R21 tentative goal-directed source; 20% mechanism primary failed and remains failed; fresh objective confirmation required"
+  },
+  "native": "77a1c66d412bb401477a989e1532975485ebdc805fe97ecb30e405e2ea034cc1",
+  "runtime": "10.0.13",
+  "runtime_hashes": {
+    "coreclr.dll": "18eed8c40d05fc455be95d12cc77eacf379265063b15ca84bd7a11cf29078a22",
+    "clrjit.dll": "2a2332c3c0cb023e71deb356b5fb85ce9045fb8434734dcfe9a7529e427dc858",
+    "System.Private.CoreLib.dll": "0a175cdd09067c52f8b2477cfcebf894b2f926d7302e55ae76fc921529662c7b"
+  },
+  "tiering": false,
+  "pgo": false,
+  "hardware_intrinsics": "0",
+  "affinity": 4,
+  "consumer": "normalized",
+  "observer": "none",
+  "warmup_seconds": null,
+  "calibration_us": {
+    "managed_build": 1000000,
+    "managed_queries": 100000,
+    "native_all": 100000
+  },
+  "fixtures": {
+    "fixture-1000-clustered.txt": "0e1774aa32da441faac8aaf62936f5aba57c5d4df0fca1924d419bdcd4e9d3cb",
+    "fixture-1000-uniform.txt": "febc3e184248cd66ce5394856b9dd18d98ea08740ba8076142ee97f9be1c59ae",
+    "fixture-10000-clustered.txt": "225934a1a025b93d8d3b4615191c2b569ea228615aa81e512d69f0de9be48657",
+    "fixture-10000-uniform.txt": "edee892d1c0e12fd1080c9f2738aee82f49b0839f98d0f4c6e499ad2d65f5834",
+    "fixture-100000-clustered.txt": "159a7c0d57c6374b4903e911f6b83ce5747d46dc9a45a693055164f75499eff3",
+    "fixture-100000-uniform.txt": "aafe18c67ccfc9382573bf97e0de09f57be380eac0ee692d00fd921fe9d92a49"
+  },
+  "objective": "All twelve static Rust cells with >=10% lower medians, every original-relative guard <=1.10; other regimes separately reported. No statistical/universal claim. Prior failed mechanism gate remains failed."
+}

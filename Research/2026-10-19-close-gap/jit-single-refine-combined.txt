@@ -1,0 +1,343 @@
+; Assembly listing for method Tedd.RTree.PackedRTree`1[int]:FindSingleMatches(Tedd.RTree.Rectangle,System.Span`1[ulong],byref):int:this (FullOpts)
+; Emitting BLENDED_CODE for generic X64 + VEX on Windows
+; FullOpts code
+; optimized code
+; optimized using Synthesized PGO
+; rbp based frame
+; fully interruptible
+; with Synthesized PGO: fgCalledCount is 100
+; No PGO data
+; 1 inlinees with PGO data; 4 single block inlinees; 4 inlinees without PGO data
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbp
+       push     r15
+       push     r14
+       push     r13
+       push     r12
+       push     rdi
+       push     rsi
+       push     rbx
+       sub      rsp, 56
+       lea      rbp, [rsp+0x20]
+       mov      rax, 0x29E6A73B8DC1
+       mov      qword ptr [rbp], rax
+ 
+G_M000_IG02:                ;; offset=0x0023
+       mov      rax, bword ptr [r8]
+       mov      bword ptr [rbp+0x08], rax
+       mov      r8d, dword ptr [r8+0x08]
+       mov      dword ptr [rbp+0x10], r8d
+       test     dword ptr [rsp], esp
+       sub      rsp, 256
+       lea      r10, [rsp+0x20]
+       vxorps   ymm0, ymm0, ymm0
+       vmovdqu  ymmword ptr [r10], ymm0
+       vmovdqu  ymmword ptr [r10+0x20], ymm0
+       vmovdqu  ymmword ptr [r10+0x40], ymm0
+       vmovdqu  ymmword ptr [r10+0x60], ymm0
+       vmovdqu  ymmword ptr [r10+0x80], ymm0
+       vmovdqu  ymmword ptr [r10+0xA0], ymm0
+       vmovdqu  ymmword ptr [r10+0xC0], ymm0
+       vmovdqu  ymmword ptr [r10+0xE0], ymm0
+       xor      r11d, r11d
+       mov      dword ptr [rbp+0x14], r11d
+       xor      ebx, ebx
+       mov      dword ptr [r9], ebx
+       mov      ebx, 1
+       mov      esi, dword ptr [rcx+0x30]
+       mov      dword ptr [r10], esi
+       mov      rsi, gword ptr [rcx+0x18]
+       cmp      byte  ptr [rsi], sil
+       add      rsi, 16
+       mov      rcx, gword ptr [rcx+0x20]
+       cmp      byte  ptr [rcx], cl
+       add      rcx, 16
+       vmovsd   xmm0, qword ptr [rdx]
+       vcvtsd2ss xmm1, xmm1, xmm0
+       vcvtss2sd xmm2, xmm2, xmm1
+       vucomisd xmm0, xmm2
+       jbe      SHORT G_M000_IG05
+ 
+G_M000_IG03:                ;; offset=0x00BE
+       vmovd    edi, xmm1
+       test     edi, 0x7FFFFFFF
+       je       G_M000_IG32
+ 
+G_M000_IG04:                ;; offset=0x00CE
+       lea      r14d, [rdi-0x01]
+       lea      r15d, [rdi+0x01]
+       test     edi, edi
+       cmovge   r14d, r15d
+       vmovd    xmm1, r14d
+ 
+G_M000_IG05:                ;; offset=0x00E1
+       vmovsd   xmm0, qword ptr [rdx+0x08]
+       vcvtsd2ss xmm2, xmm2, xmm0
+       vcvtss2sd xmm3, xmm3, xmm2
+       vucomisd xmm0, xmm3
+       jbe      SHORT G_M000_IG08
+ 
+G_M000_IG06:                ;; offset=0x00F4
+       vmovd    edi, xmm2
+       test     edi, 0x7FFFFFFF
+       je       G_M000_IG33
+ 
+G_M000_IG07:                ;; offset=0x0104
+       lea      r14d, [rdi-0x01]
+       lea      r15d, [rdi+0x01]
+       test     edi, edi
+       cmovge   r14d, r15d
+       vmovd    xmm2, r14d
+ 
+G_M000_IG08:                ;; offset=0x0117
+       vmovsd   xmm0, qword ptr [rdx+0x10]
+       vcvtsd2ss xmm3, xmm3, xmm0
+       vcvtss2sd xmm4, xmm4, xmm3
+       vucomisd xmm4, xmm0
+       jbe      SHORT G_M000_IG11
+ 
+G_M000_IG09:                ;; offset=0x012A
+       vmovd    edi, xmm3
+       test     edi, 0x7FFFFFFF
+       je       G_M000_IG34
+ 
+G_M000_IG10:                ;; offset=0x013A
+       lea      r14d, [rdi+0x01]
+       lea      r15d, [rdi-0x01]
+       test     edi, edi
+       cmovge   r14d, r15d
+       vmovd    xmm3, r14d
+ 
+G_M000_IG11:                ;; offset=0x014D
+       vmovsd   xmm0, qword ptr [rdx+0x18]
+       vcvtsd2ss xmm4, xmm4, xmm0
+       vcvtss2sd xmm5, xmm5, xmm4
+       vucomisd xmm5, xmm0
+       jbe      SHORT G_M000_IG14
+ 
+G_M000_IG12:                ;; offset=0x0160
+       vmovd    edx, xmm4
+       test     edx, 0x7FFFFFFF
+       je       G_M000_IG35
+ 
+G_M000_IG13:                ;; offset=0x0170
+       lea      edi, [rdx+0x01]
+       lea      r14d, [rdx-0x01]
+       test     edx, edx
+       cmovge   edi, r14d
+       vmovd    xmm4, edi
+ 
+G_M000_IG14:                ;; offset=0x0181
+       vbroadcastss ymm0, ymm1
+       vbroadcastss ymm1, ymm2
+       vbroadcastss ymm2, ymm3
+       vbroadcastss ymm3, ymm4
+       test     ebx, ebx
+       jne      SHORT G_M000_IG20
+ 
+G_M000_IG15:                ;; offset=0x0199
+       mov      eax, dword ptr [rbp+0x14]
+       mov      r8, 0x29E6A73B8DC1
+       cmp      qword ptr [rbp], r8
+       je       SHORT G_M000_IG16
+       call     CORINFO_HELP_FAIL_FAST
+ 
+G_M000_IG16:                ;; offset=0x01B1
+       nop      
+ 
+G_M000_IG17:                ;; offset=0x01B2
+       vzeroupper 
+       lea      rsp, [rbp+0x18]
+       pop      rbx
+       pop      rsi
+       pop      rdi
+       pop      r12
+       pop      r13
+       pop      r14
+       pop      r15
+       pop      rbp
+       ret      
+ 
+G_M000_IG18:                ;; offset=0x01C6
+       test     r12d, r12d
+       jne      G_M000_IG27
+ 
+G_M000_IG19:                ;; offset=0x01CF
+       test     ebx, ebx
+       je       SHORT G_M000_IG15
+ 
+G_M000_IG20:                ;; offset=0x01D3
+       dec      ebx
+       cmp      ebx, 64
+       jae      G_M000_IG36
+       mov      edx, ebx
+       mov      edx, dword ptr [r10+4*rdx]
+       movsxd   rdi, edx
+       shl      rdi, 4
+       add      rdi, rcx
+       mov      r14d, dword ptr [rdi]
+       movzx    r15, byte  ptr [rdi+0x0C]
+       movzx    rdi, byte  ptr [rdi+0x0D]
+       mov      r13d, edx
+       shl      r13d, 6
+       xor      r12d, r12d
+       xor      eax, eax
+       test     r15d, r15d
+       jle      SHORT G_M000_IG22
+       align    [0 bytes for IG21]
+ 
+G_M000_IG21:                ;; offset=0x020C
+       lea      r8d, [rax+r13]
+       movsxd   r11, r8d
+       vmovups  ymm4, ymmword ptr [rsi+4*r11]
+       vcmpleps ymm4, ymm4, ymm2
+       lea      r11d, [r8+0x10]
+       movsxd   r11, r11d
+       vmovups  ymm5, ymmword ptr [rsi+4*r11]
+       vcmpleps ymm5, ymm5, ymm3
+       vandps   ymm4, ymm5, ymm4
+       lea      r11d, [r8+0x20]
+       movsxd   r11, r11d
+       vmovups  ymm5, ymmword ptr [rsi+4*r11]
+       vcmpgeps ymm5, ymm5, ymm0
+       vandps   ymm4, ymm5, ymm4
+       add      r8d, 48
+       movsxd   r8, r8d
+       vmovups  ymm5, ymmword ptr [rsi+4*r8]
+       vcmpgeps ymm5, ymm5, ymm1
+       vandps   ymm4, ymm5, ymm4
+       vmovmskps r8, ymm4
+       shlx     r8d, r8d, eax
+       or       r12d, r8d
+       add      eax, 8
+       cmp      eax, r15d
+       jl       SHORT G_M000_IG21
+ 
+G_M000_IG22:                ;; offset=0x0274
+       mov      eax, 1
+       shlx     eax, eax, r15d
+       dec      eax
+       and      r12d, eax
+       test     edi, edi
+       je       G_M000_IG18
+ 
+G_M000_IG23:                ;; offset=0x028B
+       test     r12d, r12d
+       je       G_M000_IG19
+ 
+G_M000_IG24:                ;; offset=0x0294
+       mov      r11d, dword ptr [rbp+0x14]
+       lea      eax, [r11+0x01]
+       mov      r8d, dword ptr [rbp+0x10]
+       cmp      r11d, r8d
+       jae      G_M000_IG36
+       mov      r13d, r12d
+       shl      r13, 32
+       mov      edx, edx
+       or       rdx, r13
+       mov      rdi, bword ptr [rbp+0x08]
+       mov      qword ptr [rdi+8*r11], rdx
+       xor      edx, edx
+       popcnt   edx, r12d
+       add      dword ptr [r9], edx
+       mov      dword ptr [rbp+0x14], eax
+       jmp      G_M000_IG19
+ 
+G_M000_IG25:                ;; offset=0x02CF
+       mov      r11d, ebx
+       lea      ebx, [r11+0x01]
+       cmp      r11d, 64
+       jae      G_M000_IG36
+       mov      dword ptr [r10+4*r11], edx
+ 
+G_M000_IG26:                ;; offset=0x02E4
+       test     r12d, r12d
+       je       G_M000_IG19
+ 
+G_M000_IG27:                ;; offset=0x02ED
+       xor      edx, edx
+       tzcnt    edx, r12d
+       blsr     r12d, r12d
+       lea      r11d, [rdx+r13]
+       add      edx, r14d
+       movsxd   r15, r11d
+       vmovss   xmm4, dword ptr [rsi+4*r15]
+       vmovaps  ymm5, ymm0
+       vucomiss xmm4, xmm5
+       jb       SHORT G_M000_IG25
+ 
+G_M000_IG28:                ;; offset=0x0313
+       lea      r15d, [r11+0x10]
+       movsxd   r15, r15d
+       vmovss   xmm4, dword ptr [rsi+4*r15]
+       vmovaps  ymm5, ymm1
+       vucomiss xmm4, xmm5
+       jb       SHORT G_M000_IG25
+ 
+G_M000_IG29:                ;; offset=0x032A
+       lea      r15d, [r11+0x20]
+       movsxd   r15, r15d
+       vmovaps  ymm4, ymm2
+       vucomiss xmm4, dword ptr [rsi+4*r15]
+       jb       SHORT G_M000_IG25
+ 
+G_M000_IG30:                ;; offset=0x033D
+       add      r11d, 48
+       movsxd   r11, r11d
+       vmovaps  ymm4, ymm3
+       vucomiss xmm4, dword ptr [rsi+4*r11]
+       jb       G_M000_IG25
+ 
+G_M000_IG31:                ;; offset=0x0354
+       mov      eax, dword ptr [rbp+0x14]
+       mov      r11d, eax
+       lea      eax, [r11+0x01]
+       mov      r8d, dword ptr [rbp+0x10]
+       cmp      r11d, r8d
+       jae      SHORT G_M000_IG36
+       mov      r15d, edx
+       not      r15d
+       mov      rdi, bword ptr [rbp+0x08]
+       mov      qword ptr [rdi+8*r11], r15
+       movsxd   rdx, edx
+       shl      rdx, 4
+       mov      edx, dword ptr [rcx+rdx+0x08]
+       add      dword ptr [r9], edx
+       mov      dword ptr [rbp+0x14], eax
+       jmp      G_M000_IG26
+ 
+G_M000_IG32:                ;; offset=0x038B
+       vmovss   xmm1, dword ptr [reloc @RWD00]
+       jmp      G_M000_IG05
+ 
+G_M000_IG33:                ;; offset=0x0398
+       vmovss   xmm2, dword ptr [reloc @RWD00]
+       jmp      G_M000_IG08
+ 
+G_M000_IG34:                ;; offset=0x03A5
+       vmovss   xmm3, dword ptr [reloc @RWD04]
+       jmp      G_M000_IG11
+ 
+G_M000_IG35:                ;; offset=0x03B2
+       vmovss   xmm4, dword ptr [reloc @RWD04]
+       jmp      G_M000_IG14
+ 
+G_M000_IG36:                ;; offset=0x03BF
+       call     CORINFO_HELP_RNGCHKFAIL
+       int3     
+ 
+RWD00  	dd	00000001h		; 1.4013e-45
+RWD04  	dd	80000001h		; -1.4013e-45
+
+; Total bytes of code 965
+
+build,28.595767211914065,65536,30712.000610351562
+query0,1.3904579162597657,131072,0.00030517578125
+query1,1.8045700073242188,65536,0.0006103515625
+query2,2.8301544189453125,65536,0.0006103515625
+query3,5.165396118164063,32768,0.001220703125
+
+STDERR:
+validated-groups=4
+validated=64;expected=2103255;sink=2029752
