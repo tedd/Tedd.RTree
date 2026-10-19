@@ -1,0 +1,137 @@
+{
+  "source_phase": "prefix-keys-screen",
+  "source_samples": 423,
+  "policy": "Exclude cores containing logical2 or31; minimum median(max busy), then mean(max busy), then mask; lowest logical of selected core. No timing-based selection.",
+  "scores": [
+    {
+      "mask": 196608,
+      "logical": [
+        16,
+        17
+      ],
+      "median_max_busy": 1.6,
+      "mean_max_busy": 10.152955082742317
+    },
+    {
+      "mask": 805306368,
+      "logical": [
+        28,
+        29
+      ],
+      "median_max_busy": 1.6,
+      "mean_max_busy": 10.456501182033097
+    },
+    {
+      "mask": 3145728,
+      "logical": [
+        20,
+        21
+      ],
+      "median_max_busy": 1.6,
+      "mean_max_busy": 11.3096926713948
+    },
+    {
+      "mask": 12582912,
+      "logical": [
+        22,
+        23
+      ],
+      "median_max_busy": 1.6,
+      "mean_max_busy": 12.12836879432624
+    },
+    {
+      "mask": 50331648,
+      "logical": [
+        24,
+        25
+      ],
+      "median_max_busy": 3.1,
+      "mean_max_busy": 13.174940898345154
+    },
+    {
+      "mask": 786432,
+      "logical": [
+        18,
+        19
+      ],
+      "median_max_busy": 4.7,
+      "mean_max_busy": 15.042789598108747
+    },
+    {
+      "mask": 192,
+      "logical": [
+        6,
+        7
+      ],
+      "median_max_busy": 6.2,
+      "mean_max_busy": 16.76808510638298
+    },
+    {
+      "mask": 201326592,
+      "logical": [
+        26,
+        27
+      ],
+      "median_max_busy": 7.7,
+      "mean_max_busy": 20.044444444444444
+    },
+    {
+      "mask": 48,
+      "logical": [
+        4,
+        5
+      ],
+      "median_max_busy": 9.2,
+      "mean_max_busy": 19.28368794326241
+    },
+    {
+      "mask": 49152,
+      "logical": [
+        14,
+        15
+      ],
+      "median_max_busy": 12.5,
+      "mean_max_busy": 22.74208037825059
+    },
+    {
+      "mask": 3072,
+      "logical": [
+        10,
+        11
+      ],
+      "median_max_busy": 20.3,
+      "mean_max_busy": 28.209692671394798
+    },
+    {
+      "mask": 3,
+      "logical": [
+        0,
+        1
+      ],
+      "median_max_busy": 30.3,
+      "mean_max_busy": 37.11300236406619
+    },
+    {
+      "mask": 768,
+      "logical": [
+        8,
+        9
+      ],
+      "median_max_busy": 55.4,
+      "mean_max_busy": 55.847517730496456
+    },
+    {
+      "mask": 12288,
+      "logical": [
+        12,
+        13
+      ],
+      "median_max_busy": 59.1,
+      "mean_max_busy": 58.239716312056736
+    }
+  ],
+  "selected_logical": 16,
+  "selected_affinity": 65536,
+  "source_samples_sha256": "a2064267c9019c1bb1b0f86946be760d2ec332b21ba3477917e5e69ac3ae2974",
+  "topology_identity_sha256": "8ca24bbdeee6459b6940b0fc8248c9b02952efcef045c3957f1c7a117fce59bc"
+}

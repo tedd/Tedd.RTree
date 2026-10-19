@@ -1463,3 +1463,200 @@ D29 inconclusive disposition asserted, production src diff empty. Source/docs
 staged whitespace check passes. Raw JIT output retains5,574 native-format
 whitespace findings and is deliberately not normalized, preserving artifact
 hashes. No performance/adoption gate is inferred from these repository checks.
+
+Continuation starts5baaaf6/main clean. Previous turn is progress: completed
+R27 and D28/D29 with direct sampled code-tier evidence, all failures retained.
+DotNetLab workspace/profile identities revalidated unchanged (same policy10ee
+442b0300c37f26b8b08596dc910e6b4995b77dbbf88bf880752b7727824e); qualified
+external rig still required for dependency-library source/native comparison.
+No host/controller/profile reconfiguration. Re-read M02 registry and official
+C# stackalloc contract (https://learn.microsoft.com/dotnet/csharp/language-reference/operators/stackalloc).
+Primitive buffers must be fully written before reading; memory lifetime is
+constructor activation, stack is bounded, workspace path preserved. No unsafe,
+SkipLocalsInit, algorithm/query/factory or runtime-delay change is bundled.
+
+Freeze R30/M02 before new candidate data: copy exact validated specialized source,
+change only conditional int[Count]/uint[Count] temporaries to stackalloc spans.
+Reuse exact normalized/legacy caller binaries and unchanged original sources;
+all count>=2048/nondefault/disabled-ISA fallback and workspace APIs preserved.
+Full original/compact/precision/reference/selection checks on/off, both consumers
+all6fixtures on/off, workspace small fixtures on/off, exact allocation-delta
+oracle at0/1/16/17/1000/2047/2048 with/without exclusive workspace. Keep escaping
+constructed objects during allocation observation; no forcedGC. At1k expect
+8,048 fewer heap bytes without workspace, zero difference with workspace. Code
+inspection of actual FullOpts constructor must verify bounded stack behavior,
+initialization/probe overhead and removed scratch heap allocations. Diagnostic
+code timings never enter the later performance screen.
+
+Fixed screen:60 High-priority workers, same affinity4, three blocks x ordinary
+mixed3s PGO/FullOpts x two1k distributions x baseline/stack/staticRust/baseline-
+workspace/stack-workspace, seed191110. All .NET/Rust exact outputs and OS identity
+retained; native warm/calibration unchanged. Primary: FullOpts uniform null-
+workspace construction stack/baseline<=.95. Every baseline-relative default/
+FullOpts construction/complete64-query guard, both workspace policies, <=1.05.
+Eight null-workspace operation/regime/distribution Rust margins are separately
+reported and require<=.90 for that goal component; cannot substitute for a
+failed primary/guard. Three workers per cell do not prove independence or
+significance. No retries/exclusions/sample expansion, old/new splicing or
+observer-cost subtraction. Use same separate-core one-Hz host observer and<=1%
+one-logical-CPU quality gate/SMT/memory reporting as R26. No target profiler,
+disassembly or TC_CallCountingDelay override in timing. Source remains isolated;
+this is no production adoption or all-competitor confirmation. Failed source
+gate rejects M02 and routes to separate prefix-only Hilbert work reduction.
+
+R30 build82568 terminal exit0. Full original/compact/selection/precision checks
+on/off, both consumers all6fixtures on/off, workspace fixtures on/off pass.
+Exact allocation oracle passes all14 count/workspace combinations. At1k baseline
+22,008bytes/build vs stack13,960; both workspace13,960. At2047 baseline44,520
+vs stack28,088; workspace28,088 unchanged. Original production source identities
+unchanged. Actual FullOpts Compact<int> constructor3,962bytes/frame408 with
+dynamic stack areas; JIT emits repeated push-zero initialization loops for the
+two added spans and existing extents area, and five remaining heap-array helper
+sites for conditional entry copy/owned nodes/bounds/values. This verifies the
+source/heap mechanism and exposes stack initialization cost, not a speedup.
+No SkipLocalsInit added. Begin frozen60-worker quiet High-priority screen;
+no scans/builds/diagnostics/commits during its measurement window.
+
+R30 exec13314 terminal exit0, all60 output/priority/affinity checks pass. M02
+primary FAIL: FullOpts uniform constructor14.338us vs baseline13.693 =1.04706,
+4.706% slower rather than>=5% faster. All16 <=5% original-relative guards pass.
+Default uniform construction13.515 vs14.624 (-7.58%); default clustered14.436
+vs16.086 (-10.25%). FullOpts clustered14.839 vs14.789 (+.34%). Exact allocation
+saving remains8,048bytes, but does not imply speed in every regime. All8 small
+Rust margins>=10% pass; cannot replace the failed source primary. M02 rejected,
+not retained in the next source candidate. No posthoc SkipLocalsInit bundling.
+Host453 samples, .124% one-logical CPU observer gate passes; sibling3>10% busy
+75/453, max100%,18/60 workers overlap. Available RAM>=69.32GiB; none<10%.
+Whole-worker coverage>=99.998%, max interval1.003s. No causal contention or
+actual runtime-tier claim from quiet observations; old epoch cells not replaced.
+
+R31/A01-C09 hypothesis: SmallBucketOrder.Sort reads only key bits22..31, but
+PackedKeyEncoding currently calculates the entire32-bit Hilbert transform.
+Before interleaving, the transform uses bitwise operations and right shifts;
+output top5 bits depend only on input top5 bits, constants become31. Eight-bit
+prefix stages cannot contribute at those positions, and their preceding A/B
+results become dead. Spread's first8-bit stage also vanishes for5-bit inputs.
+Compute the exact five-bit transform on ix>>11/iy>>11, interleave10 bits and
+shift left22. Original floating-point quantization/order of operations stays
+byte-identical. Stable bucket order, node layout, payloads and query behavior
+must match; discarded low22 bits were never read. Workspace contents remain
+exclusive scratch and subsequent constructors overwrite every active slot.
+
+A pure scalar mathematical transcription checks25,600 cell/lower-bit boundary
+cases against original16-bit encoding with zero differences. This is correctness
+evidence only, not target runtime or speed. New C# SmallKeyEncoding duplicates
+the existing quantization and only changes final scalar/eight-lane encoding;
+SmallHilbertPrefix reduces prefix operations directly, with no table/gather,
+unsafe code, floating-point reassociation, stack scratch or public API change.
+Original full encoder/large fallback source remains unchanged. Prove in target
+C# via1,025,600 scalar pairs, all1024 SIMD cells,72 complete quantization/tail/
+extent/stable-order cases on/off, plus all R30 semantic/reference/fallback/
+workspace/consumer tests. Allocation differences must be zero at all14 cases.
+Inspect actual emitted fill/encode/constructor code before quiet measurements.
+
+Freeze R31 prefix-keys-screen before implementation data: same60-worker design
+as R30, baseline exact specialized backend, prefix-only candidate, unchanged
+Rust, both workspace policies, default/FullOpts, both1k fixtures, three blocks,
+seed191111. Primary FullOpts uniform null-workspace constructor prefix/baseline
+<=.95, every construction/complete64-query guard <=1.05,8 Rust margins<=.90
+separately reported. Same High/affinity4, host observer/quality, warmup/calibration,
+no exclusions/retries/sample expansion/old-new substitution, no TC delay override.
+Actual allocation/work reduction is not a speedup claim. Any failed primary or
+guard rejects source adoption; a passing screen still requires independent
+confirmation and complete competitor/application coverage. Current src untouched.
+
+R31 build98454 terminal exit0. All original/compact/focused/numeric/reference/
+selection/fallback/consumer/workspace checks pass. Independent linked-source
+prefix oracle passes1,025,600 scalar pairs, all1024 SIMD cells,72 complete
+quantization/tail/extreme/degenerate extent/stable-order cases, both hardware
+on/off. All14 allocation count/workspace checks show zero difference; no M02
+scratch change retained. Baseline and candidate source identities bound.
+
+Separate locked baseline code capture completes before timing. Actual FullOpts
+eight-lane encoder: old605bytes/132 emitted instructions/four8-bit shifts vs
+prefix472bytes/102 instructions/no8-bit shifts. Static counts include prologue/
+epilogue and establish neither cycles nor complete constructor cost. The exact
+scalar/SIMD five-bit rewrite survives optimization; original full encoder remains
+available for all large/general paths. Begin frozen60-worker quiet comparison
+with unchanged calibration/runtime/host policy; no concurrent task scans/builds/
+diagnostics/commits, no target profiler or delay override.
+
+R31 exec62332 terminal exit0, all60 workers exact-output/priority/affinity
+checks pass. Primary FAIL: FullOpts uniform15.661 vs15.667us =.999679, essentially
+unchanged rather than>=5% lower. Three guards FAIL: FullOpts clustered null-
+workspace construction17.500/15.767 =1.10991, complete queries7.443/6.648
+=1.11960; workspace complete queries7.255/6.738 =1.07667. Default uniform
+improves16.327/20.107 construction and11.443/13.073 queries, but cannot replace
+failed guards or primary. Rust component5/8; uniform default build/query and
+FullOpts construction miss>=10% margin. Prefix-only source rejected; scalar/
+SIMD equivalence, exact stable ordering and code reduction remain true. No
+cause is assigned to query regressions despite unchanged query source/order.
+
+R31 host423 samples, observer.162% one logical CPU gate passes; sibling3>10%
+busy283/423, max100%,56/60 workers overlap. Worker coverage>=99.998%, max
+interval1.484s; available physical RAM>=66.10GiB, no<10% cases. R30 versus R31
+also changes baseline observations materially, so no cross-epoch source gain
+or variance claim follows. Three-process medians and no profiler are not proof
+of precision/steady state. All observations and rejected sources retained.
+
+Next gate is measurement precision before more implementation proliferation.
+Prespecify identical-binary A/A controls under current logical2 and one quieter
+physical core, with no other-app priority/affinity/termination or global setting
+changes. Select that core solely from retained R31 per-logical CPU data, not
+candidate timings: exclude physical cores containing logical2 or monitor31;
+minimize median(max logical busy per core), then mean(max busy), then core mask;
+choose its lowest logical CPU. No selection based on later A/A performance.
+Keep raw selection scores, topology and policy. Placement is a new epoch;
+neither successful controls nor a future source result replace old failures.
+
+Prospective A/A budget:72 High workers =two placements x default/FullOpts/native
+x two1k distributions x labelsA/B x three blocks. A and B launch exactly the
+same managed specialized baseline or exact native Rust binary/dependencies;
+labels have no code/config difference. Freeze a shared shuffled order/identities
+before execution; no source candidate in this precision gate. Per placement,
+all12 construction/complete64-query B/A median ratios must be between.95 and
+1.05 to qualify that epoch for5% comparisons. Report regimes independently,
+all observations, exact outputs, sampled host exposure and observer quality.
+No retries/selection/exclusions or favorably chosen replacement core. If the
+preselected quiet placement fails, precision remains unqualified rather than
+searching cores until a pass. Actual code-tier state remains unobserved during
+quiet A/A; default warmup is not asserted to prove Tier1. Source adoption and
+the complete competitor matrix remain unfinished.
+
+Core policy selects logical16 (sibling17, physical mask196608), target affinity
+65536, from423 retained R31 samples. Selected core median max logical busy1.6%,
+mean10.153%; all candidate-core scores retained in aa-core-selection.json.
+This is selection from prior host load, not a quiet-core guarantee or measured
+placement improvement. No A/A worker has executed yet. Monitor31 remains on a
+different physical core. Future placement-specific exposure must be derived
+from each worker's actual mask, with no other-app control changes.
+
+Unimplemented source leads after precision qualification: the small stable
+bucket scatter completely overwrites order, so the initial identity-order
+stores in key Fill are redundant for this constructor (full radix callers still
+need them). A small-specific quantization helper could omit those stores/length
+checks. A fused quantization/prefix pass could remove the intermediate key pass,
+but vector-width mismatch and register pressure may offset memory savings.
+Neither is measured/retained or a reason to skip the A/A gate. Existing bounded
+stack zeroing is another measured-code clue, not permission to bundle a
+SkipLocalsInit change or claim its gain. Parent objective remains active.
+
+Checkpoint provenance: reproduction-20261019-r31.zip contains347 paths/159
+unique blobs,1,581,046bytes, SHA256
+a0a98bf503a5f2c10a0e3579ef2dc97e8a22004bc44ad2c78cce26b05c9d0fc6.
+Every path/blob/size/hash read-back verified; parent R29 archive hash checked.
+Exact candidate sources/libraries/callers/oracles, workspace/allocation helpers
+and both host windows preserved. Existing R22/R26/R29 parent archives remain
+required for full replay. All task-owned workers/observers terminal. Original
+checkout/integration branch main, no task branch/worktree; active workspace
+D:\Workspaces\AI\rtree-close-gap-20261019 remains required for A/A precision
+and unfinished full-goal confirmation. No production source, remote push,
+website or package publication changed. Failed experiments are research evidence,
+not integrated production optimizations.
+
+Checkpoint checks: all Python drivers parse; both60-worker completion/sample
+sets and rejection dispositions verified; frozen driver/rig hashes match their
+actual source files; selected core and source sample/topology identities bound.
+Production src diff empty. Staged source/docs whitespace passes;324 generated
+native JIT whitespace findings retained byte-for-byte. No check here overrides
+failed performance gates or asserts the still-unexecuted A/A result.

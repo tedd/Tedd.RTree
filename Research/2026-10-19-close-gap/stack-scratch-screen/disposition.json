@@ -1,0 +1,253 @@
+{
+  "complete": true,
+  "workers": 60,
+  "primary_ratio": 1.0470612854970829,
+  "primary_passed": false,
+  "guards_passed": true,
+  "guard_failures": [],
+  "guards": [
+    {
+      "regime": "default",
+      "distribution": "uniform",
+      "workspace": false,
+      "operation": "build",
+      "baseline_us": 14.623663330078125,
+      "stack_us": 13.515168762207031,
+      "ratio": 0.9241985716676663,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "uniform",
+      "workspace": false,
+      "operation": "queries",
+      "baseline_us": 9.533634185791016,
+      "stack_us": 9.698001098632812,
+      "ratio": 1.0172407404813968,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "uniform",
+      "workspace": true,
+      "operation": "build",
+      "baseline_us": 13.122652435302735,
+      "stack_us": 12.831570434570313,
+      "ratio": 0.9778183562989637,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "uniform",
+      "workspace": true,
+      "operation": "queries",
+      "baseline_us": 9.477256774902344,
+      "stack_us": 9.567742156982423,
+      "ratio": 1.0095476343238585,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "clustered",
+      "workspace": false,
+      "operation": "build",
+      "baseline_us": 16.085595703125,
+      "stack_us": 14.436309814453125,
+      "ratio": 0.897468149821056,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "clustered",
+      "workspace": false,
+      "operation": "queries",
+      "baseline_us": 7.58970947265625,
+      "stack_us": 6.992906188964843,
+      "ratio": 0.9213667814503923,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "clustered",
+      "workspace": true,
+      "operation": "build",
+      "baseline_us": 14.231205749511718,
+      "stack_us": 14.15842514038086,
+      "ratio": 0.9948858437990502,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "clustered",
+      "workspace": true,
+      "operation": "queries",
+      "baseline_us": 7.386604309082031,
+      "stack_us": 6.938607788085937,
+      "ratio": 0.9393501394889571,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "uniform",
+      "workspace": false,
+      "operation": "build",
+      "baseline_us": 13.693497467041016,
+      "stack_us": 14.337931060791016,
+      "ratio": 1.0470612854970829,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "uniform",
+      "workspace": false,
+      "operation": "queries",
+      "baseline_us": 8.544443511962891,
+      "stack_us": 8.868730163574218,
+      "ratio": 1.03795292825768,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "uniform",
+      "workspace": true,
+      "operation": "build",
+      "baseline_us": 13.229072570800781,
+      "stack_us": 13.295136260986329,
+      "ratio": 1.0049938262740628,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "uniform",
+      "workspace": true,
+      "operation": "queries",
+      "baseline_us": 8.598792266845704,
+      "stack_us": 8.537227630615234,
+      "ratio": 0.9928403159048458,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "clustered",
+      "workspace": false,
+      "operation": "build",
+      "baseline_us": 14.788711547851562,
+      "stack_us": 14.838988494873046,
+      "ratio": 1.0033996840670536,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "clustered",
+      "workspace": false,
+      "operation": "queries",
+      "baseline_us": 5.943713378906249,
+      "stack_us": 5.924721145629883,
+      "ratio": 0.9968046518959397,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "clustered",
+      "workspace": true,
+      "operation": "build",
+      "baseline_us": 14.33334732055664,
+      "stack_us": 14.374910736083985,
+      "ratio": 1.0028997703465774,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "clustered",
+      "workspace": true,
+      "operation": "queries",
+      "baseline_us": 5.97982292175293,
+      "stack_us": 5.8953083038330085,
+      "ratio": 0.9858667022375392,
+      "passed": true
+    }
+  ],
+  "rust_component_passes": 8,
+  "rust_component_total": 8,
+  "rust_component_passed": true,
+  "rust_component": [
+    {
+      "regime": "default",
+      "distribution": "uniform",
+      "operation": "build",
+      "stack_us": 13.515168762207031,
+      "rust_us": 17.01485595703125,
+      "ratio": 0.7943157906442339,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "uniform",
+      "operation": "queries",
+      "stack_us": 9.698001098632812,
+      "rust_us": 11.898558044433596,
+      "ratio": 0.8150568381829887,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "clustered",
+      "operation": "build",
+      "stack_us": 14.436309814453125,
+      "rust_us": 20.74404296875,
+      "ratio": 0.6959255645681413,
+      "passed": true
+    },
+    {
+      "regime": "default",
+      "distribution": "clustered",
+      "operation": "queries",
+      "stack_us": 6.992906188964843,
+      "rust_us": 10.680974292755126,
+      "ratio": 0.6547067708709038,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "uniform",
+      "operation": "build",
+      "stack_us": 14.337931060791016,
+      "rust_us": 17.10421142578125,
+      "ratio": 0.8382690498773531,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "uniform",
+      "operation": "queries",
+      "stack_us": 8.868730163574218,
+      "rust_us": 11.863811874389649,
+      "ratio": 0.7475447400442266,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "clustered",
+      "operation": "build",
+      "stack_us": 14.838988494873046,
+      "rust_us": 20.75147705078125,
+      "ratio": 0.7150810739187545,
+      "passed": true
+    },
+    {
+      "regime": "fullopts",
+      "distribution": "clustered",
+      "operation": "queries",
+      "stack_us": 5.924721145629883,
+      "rust_us": 10.618979454040527,
+      "ratio": 0.5579369628948216,
+      "passed": true
+    }
+  ],
+  "observer_quality_pass": true,
+  "adopted": false,
+  "full_competitor_matrix_complete": false,
+  "previous_failed_guards_unchanged": true,
+  "source_gate_passed": false,
+  "disposition": "rejected"
+}

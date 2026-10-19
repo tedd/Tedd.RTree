@@ -1,0 +1,146 @@
+{
+  "samples": 423,
+  "target_logical": 2,
+  "sibling_logical": 3,
+  "observer": {
+    "samples": 423,
+    "completed_ns": 1792440315473836500,
+    "observer_window_cpu_s": 0.6875,
+    "observer_window_wall_s": 425.16015770001104,
+    "observer_percent_one_logical": 0.16170376916763998
+  },
+  "observer_quality_pass": true,
+  "minimum_worker_coverage_fraction": 0.9999813848465205,
+  "maximum_sampling_interval_s": 1.4843531,
+  "median_sampling_interval_s": 1.001839,
+  "sibling_busy_samples": 283,
+  "sibling_max_busy_percent": 100.0,
+  "workers_overlapping_busy_sibling": 56,
+  "low_available_memory_samples": 0,
+  "minimum_available_memory_bytes": 70974709760,
+  "inventory_unavailable_cpu_before": 0,
+  "inventory_unavailable_cpu_after": 0,
+  "phase_average_top_surviving_processes": [
+    {
+      "pid": 7228,
+      "name": "MsMpEng.exe",
+      "created_s": 1792051784.4454913,
+      "cpu_s": 39940.625,
+      "working_set_bytes": 423698432,
+      "private_bytes": 419385344,
+      "page_faults": 293091287,
+      "cpu_percent_one_logical": 146.68334030838255
+    },
+    {
+      "pid": 86976,
+      "name": "devenv.exe",
+      "created_s": 1792415313.975504,
+      "cpu_s": 709.15625,
+      "working_set_bytes": 3826520064,
+      "private_bytes": 3775184896,
+      "page_faults": 2659417,
+      "cpu_percent_one_logical": 35.193522213302735
+    },
+    {
+      "pid": 4,
+      "name": "System",
+      "created_s": 0.0,
+      "cpu_s": 53702.81249999999,
+      "working_set_bytes": 37314560,
+      "private_bytes": 139264,
+      "page_faults": 310732,
+      "cpu_percent_one_logical": 34.66954917786725
+    },
+    {
+      "pid": 99660,
+      "name": "devenv.exe",
+      "created_s": 1792395347.9659717,
+      "cpu_s": 3557.5,
+      "working_set_bytes": 1558306816,
+      "private_bytes": 1728704512,
+      "page_faults": 6068245,
+      "cpu_percent_one_logical": 20.89342478792228
+    },
+    {
+      "pid": 35932,
+      "name": "DevHub.exe",
+      "created_s": 1792415322.20222,
+      "cpu_s": 297.09375,
+      "working_set_bytes": 2945118208,
+      "private_bytes": 2601369600,
+      "page_faults": 1741402,
+      "cpu_percent_one_logical": 20.253013300169872
+    },
+    {
+      "pid": 16704,
+      "name": "explorer.exe",
+      "created_s": 1792051818.779827,
+      "cpu_s": 9472.265625,
+      "working_set_bytes": 883400704,
+      "private_bytes": 1062936576,
+      "page_faults": 56291725,
+      "cpu_percent_one_logical": 14.190936376331747
+    },
+    {
+      "pid": 7752,
+      "name": "SSMS.exe",
+      "created_s": 1792395579.5571349,
+      "cpu_s": 1800.828125,
+      "working_set_bytes": 1803157504,
+      "private_bytes": 1722556416,
+      "page_faults": 3890581,
+      "cpu_percent_one_logical": 12.087766831326682
+    },
+    {
+      "pid": 52684,
+      "name": "claude.exe",
+      "created_s": 1792439436.722691,
+      "cpu_s": 91.671875,
+      "working_set_bytes": 395710464,
+      "private_bytes": 834338816,
+      "page_faults": 1115795,
+      "cpu_percent_one_logical": 9.537036985221926
+    },
+    {
+      "pid": 123412,
+      "name": "Taskmgr.exe",
+      "created_s": 1792255869.9786212,
+      "cpu_s": 6391.34375,
+      "working_set_bytes": 1085427712,
+      "private_bytes": 407031808,
+      "page_faults": 78989551,
+      "cpu_percent_one_logical": 8.099749839413967
+    },
+    {
+      "pid": 109256,
+      "name": "firefox.exe",
+      "created_s": 1792267033.316807,
+      "cpu_s": 2637.890625,
+      "working_set_bytes": 1157402624,
+      "private_bytes": 1300819968,
+      "page_faults": 37878138,
+      "cpu_percent_one_logical": 5.06143397422499
+    },
+    {
+      "pid": 46916,
+      "name": "firefox.exe",
+      "created_s": 1792267034.3752782,
+      "cpu_s": 1340.609375,
+      "working_set_bytes": 451837952,
+      "private_bytes": 519086080,
+      "page_faults": 15955601,
+      "cpu_percent_one_logical": 4.184506880200387
+    },
+    {
+      "pid": 91968,
+      "name": "Cursor.exe",
+      "created_s": 1792400348.355676,
+      "cpu_s": 1562.796875,
+      "working_set_bytes": 646860800,
+      "private_bytes": 660189184,
+      "page_faults": 39752677,
+      "cpu_percent_one_logical": 3.9661847821029754
+    }
+  ],
+  "limits": "Approximately aligned whole-process lifetimes include startup/validation/warmup/calibration; not query-only or causal evidence. One-Hz sampling misses shorter events. Phase inventories omit processes exiting before final inventory. No cache/bandwidth/frequency/PMU data. No exclusions or observer-cost subtraction."
+}
