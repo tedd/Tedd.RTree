@@ -1,0 +1,96 @@
+{
+  "bucket10": {
+    "build_primary": true,
+    "query_primary": false,
+    "guard_failures": [],
+    "exploratory_gate_passed": true,
+    "static_rust_cells_won": 11,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "bucket12": {
+    "build_primary": true,
+    "query_primary": false,
+    "guard_failures": [],
+    "exploratory_gate_passed": true,
+    "static_rust_cells_won": 11,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "fused-avx2": {
+    "build_primary": false,
+    "query_primary": false,
+    "guard_failures": [
+      {
+        "size": 1000,
+        "distribution": "uniform",
+        "operation": "queries",
+        "ratio": 1.3602192189623767
+      },
+      {
+        "size": 1000,
+        "distribution": "clustered",
+        "operation": "queries",
+        "ratio": 2.457726447327477
+      },
+      {
+        "size": 10000,
+        "distribution": "uniform",
+        "operation": "queries",
+        "ratio": 1.6972279847181484
+      },
+      {
+        "size": 10000,
+        "distribution": "clustered",
+        "operation": "queries",
+        "ratio": 1.8762611256646353
+      },
+      {
+        "size": 100000,
+        "distribution": "uniform",
+        "operation": "queries",
+        "ratio": 1.4447757927138294
+      },
+      {
+        "size": 100000,
+        "distribution": "clustered",
+        "operation": "queries",
+        "ratio": 1.132239802413251
+      }
+    ],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 7,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "fused-value": {
+    "build_primary": false,
+    "query_primary": false,
+    "guard_failures": [
+      {
+        "size": 1000,
+        "distribution": "uniform",
+        "operation": "build",
+        "ratio": 1.1375406793170717
+      }
+    ],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 9,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "fused2": {
+    "build_primary": false,
+    "query_primary": false,
+    "guard_failures": [],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 9,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  }
+}

@@ -1,0 +1,608 @@
+; Assembly listing for method Tedd.RTree.PackedRTree`1[int]:SearchLevel(int,int,int,byref,System.Collections.Generic.List`1[int]):int:this (FullOpts)
+; Emitting BLENDED_CODE for generic X64 + VEX on Windows
+; FullOpts code
+; optimized code
+; rsp based frame
+; fully interruptible
+; No PGO data
+; 5 inlinees with PGO data; 29 single block inlinees; 5 inlinees without PGO data
+
+G_M000_IG01:                ;; offset=0x0000
+       push     r15
+       push     r14
+       push     r13
+       push     r12
+       push     rdi
+       push     rsi
+       push     rbp
+       push     rbx
+       sub      rsp, 232
+       vmovaps  xmmword ptr [rsp+0xD0], xmm6
+       vmovaps  xmmword ptr [rsp+0xC0], xmm7
+       vmovaps  xmmword ptr [rsp+0xB0], xmm8
+       vmovaps  xmmword ptr [rsp+0xA0], xmm9
+       vmovaps  xmmword ptr [rsp+0x90], xmm10
+       xor      eax, eax
+       mov      qword ptr [rsp+0x60], rax
+       mov      qword ptr [rsp+0x68], rax
+       mov      rsi, rcx
+       mov      edi, edx
+       mov      r14d, r8d
+       mov      rbp, bword ptr [rsp+0x150]
+       mov      rbx, gword ptr [rsp+0x158]
+ 
+G_M000_IG02:                ;; offset=0x0064
+       mov      rdx, gword ptr [rsi+0x08]
+       sub      r9d, r14d
+       test     rdx, rdx
+       je       SHORT G_M000_IG04
+ 
+G_M000_IG03:                ;; offset=0x0070
+       mov      ecx, r14d
+       mov      r8d, r9d
+       add      rcx, r8
+       mov      r8d, dword ptr [rdx+0x08]
+       cmp      rcx, r8
+       ja       G_M000_IG34
+       mov      ecx, r14d
+       shl      rcx, 5
+       lea      r15, bword ptr [rdx+rcx+0x10]
+       mov      r13d, r9d
+       jmp      SHORT G_M000_IG05
+ 
+G_M000_IG04:                ;; offset=0x0097
+       mov      edx, r14d
+       or       edx, r9d
+       jne      G_M000_IG34
+       xor      r15, r15
+       xor      r13d, r13d
+ 
+G_M000_IG05:                ;; offset=0x00A9
+       mov      bword ptr [rsp+0x40], r15
+       xor      r12d, r12d
+       mov      rdx, gword ptr [rsi+0x18]
+       mov      rcx, rdx
+       lea      r8d, [rdi-0x01]
+       cmp      r8d, dword ptr [rcx+0x08]
+       jae      G_M000_IG40
+       lea      r8d, [rdi-0x01]
+       mov      eax, dword ptr [rcx+4*r8+0x10]
+       mov      dword ptr [rsp+0x8C], eax
+       cmp      edi, dword ptr [rdx+0x08]
+       jae      G_M000_IG40
+       mov      ecx, edi
+       mov      r10d, dword ptr [rdx+4*rcx+0x10]
+       mov      dword ptr [rsp+0x88], r10d
+       xor      r11d, r11d
+       cmp      r11d, r13d
+       jge      G_M000_IG31
+ 
+G_M000_IG06:                ;; offset=0x00FA
+       mov      rdx, r11
+       shl      rdx, 5
+       add      rdx, r15
+       vmovsd   xmm0, qword ptr [rdx]
+       vmovsd   xmm1, qword ptr [rbp+0x10]
+       vucomisd xmm1, xmm0
+       jb       G_M000_IG30
+ 
+G_M000_IG07:                ;; offset=0x0117
+       vmovsd   xmm0, qword ptr [rdx+0x10]
+       vucomisd xmm0, qword ptr [rbp]
+       jb       G_M000_IG30
+       vmovsd   xmm1, qword ptr [rdx+0x08]
+       vmovsd   xmm2, qword ptr [rbp+0x18]
+       vucomisd xmm2, xmm1
+       jb       G_M000_IG30
+       vmovsd   xmm3, qword ptr [rdx+0x18]
+       vmovsd   xmm4, qword ptr [rbp+0x08]
+       vucomisd xmm3, xmm4
+       setae    cl
+       movzx    rcx, cl
+       test     ecx, ecx
+       je       G_M000_IG30
+       mov      dword ptr [rsp+0x140], r14d
+       mov      qword ptr [rsp+0x58], r11
+       lea      r8d, [r14+r11]
+       sub      r8d, r10d
+       vmovsd   xmm5, qword ptr [rbp]
+       vmovsd   xmm6, qword ptr [rdx]
+       vucomisd xmm6, xmm5
+       jb       SHORT G_M000_IG08
+       vucomisd xmm1, xmm4
+       jb       SHORT G_M000_IG08
+       vmovsd   xmm1, qword ptr [rbp+0x10]
+       vucomisd xmm1, xmm0
+       jb       SHORT G_M000_IG08
+       vucomisd xmm2, xmm3
+       setae    dl
+       movzx    rdx, dl
+       test     edx, edx
+       jne      G_M000_IG27
+ 
+G_M000_IG08:                ;; offset=0x019D
+       mov      r9d, dword ptr [rsi+0x28]
+       imul     r8d, r9d
+       add      r8d, eax
+       mov      edx, r10d
+       sub      edx, r8d
+       cmp      r9d, edx
+       jg       SHORT G_M000_IG11
+ 
+G_M000_IG09:                ;; offset=0x01B3
+       add      r9d, r8d
+       cmp      edi, 1
+       jne      SHORT G_M000_IG12
+       mov      rcx, gword ptr [rsi+0x08]
+       mov      edx, r9d
+       sub      edx, r8d
+       test     rcx, rcx
+       jne      SHORT G_M000_IG13
+       mov      ecx, r8d
+       or       ecx, edx
+       jne      G_M000_IG34
+       xor      rcx, rcx
+       xor      rdx, rdx
+ 
+G_M000_IG10:                ;; offset=0x01D9
+       jmp      SHORT G_M000_IG14
+ 
+G_M000_IG11:                ;; offset=0x01DB
+       mov      r9d, edx
+       jmp      SHORT G_M000_IG09
+ 
+G_M000_IG12:                ;; offset=0x01E0
+       mov      bword ptr [rsp+0x20], rbp
+       mov      gword ptr [rsp+0x28], rbx
+       lea      edx, [rdi-0x01]
+       mov      rcx, rsi
+       call     [Tedd.RTree.PackedRTree`1[int]:SearchLevel(int,int,int,byref,System.Collections.Generic.List`1[int]):int:this]
+       add      r12d, eax
+       mov      eax, dword ptr [rsp+0x8C]
+       mov      r10d, dword ptr [rsp+0x88]
+       mov      r11, qword ptr [rsp+0x58]
+       mov      r14d, dword ptr [rsp+0x140]
+       jmp      G_M000_IG30
+ 
+G_M000_IG13:                ;; offset=0x021A
+       mov      eax, r8d
+       mov      r10d, edx
+       add      rax, r10
+       mov      r10d, dword ptr [rcx+0x08]
+       cmp      rax, r10
+       ja       G_M000_IG34
+       mov      eax, r8d
+       shl      rax, 5
+       lea      rax, bword ptr [rcx+rax+0x10]
+       mov      r10d, edx
+       mov      ecx, r10d
+       mov      rdx, rax
+ 
+G_M000_IG14:                ;; offset=0x0245
+       mov      bword ptr [rsp+0x38], rdx
+       mov      dword ptr [rsp+0x78], ecx
+       mov      rax, gword ptr [rsi+0x10]
+       sub      r9d, r8d
+       test     rax, rax
+       je       G_M000_IG36
+       mov      ecx, r8d
+       mov      r10d, r9d
+       add      rcx, r10
+       mov      r10d, dword ptr [rax+0x08]
+       cmp      rcx, r10
+       jbe      G_M000_IG37
+       jmp      G_M000_IG34
+ 
+G_M000_IG15:                ;; offset=0x0279
+       vmovups  ymm8, ymmword ptr [rdx+8*r8]
+       vperm2f128 ymm0, ymm6, ymm8, 49
+       vmovaps  ymm1, ymm6
+       vinsertf128 ymm1, ymm8, xmm1
+       vcmpnltpd ymm0, ymm0, ymm1
+       vtestpd  ymm0, ymm7
+       jae      SHORT G_M000_IG19
+ 
+G_M000_IG16:                ;; offset=0x029B
+       mov      qword ptr [rsp+0x50], r8
+       mov      r10d, dword ptr [rax+r8]
+       inc      dword ptr [rbx+0x14]
+       mov      r15, gword ptr [rbx+0x08]
+       mov      r14d, dword ptr [rbx+0x10]
+       mov      eax, dword ptr [r15+0x08]
+       cmp      eax, r14d
+       jbe      SHORT G_M000_IG21
+ 
+G_M000_IG17:                ;; offset=0x02B8
+       lea      eax, [r14+0x01]
+       mov      dword ptr [rbx+0x10], eax
+       mov      eax, r14d
+       mov      dword ptr [r15+4*rax+0x10], r10d
+ 
+G_M000_IG18:                ;; offset=0x02C7
+       mov      r9d, dword ptr [rsp+0x80]
+       inc      r9d
+       mov      dword ptr [rsp+0x80], r9d
+       mov      rax, bword ptr [rsp+0x30]
+       mov      r8, qword ptr [rsp+0x50]
+ 
+G_M000_IG19:                ;; offset=0x02E4
+       add      r8, 4
+       mov      ecx, dword ptr [rsp+0x4C]
+       dec      ecx
+       mov      dword ptr [rsp+0x4C], ecx
+       mov      rdx, bword ptr [rsp+0x38]
+       jne      SHORT G_M000_IG15
+ 
+G_M000_IG20:                ;; offset=0x02F9
+       mov      r9d, dword ptr [rsp+0x80]
+       add      r12d, r9d
+       mov      eax, dword ptr [rsp+0x8C]
+       mov      r10d, dword ptr [rsp+0x88]
+       mov      r11, qword ptr [rsp+0x58]
+       mov      r14d, dword ptr [rsp+0x140]
+       jmp      G_M000_IG30
+ 
+G_M000_IG21:                ;; offset=0x0325
+       mov      rcx, rbx
+       mov      edx, r10d
+       vextractf128 xmm9, ymm6
+       vextractf128 xmm10, ymm7
+       call     [System.Collections.Generic.List`1[int]:AddWithResize(int):this]
+       vinsertf128 ymm6, ymm6, xmm9
+       vinsertf128 ymm7, ymm7, xmm10
+       jmp      G_M000_IG18
+ 
+G_M000_IG22:                ;; offset=0x034E
+       lea      r10d, [r15+0x01]
+       mov      dword ptr [rbx+0x10], r10d
+       mov      r10d, r15d
+       mov      dword ptr [rcx+4*r10+0x10], r8d
+ 
+G_M000_IG23:                ;; offset=0x035E
+       mov      r9d, dword ptr [rsp+0x80]
+       inc      r9d
+       mov      dword ptr [rsp+0x80], r9d
+       mov      rax, bword ptr [rsp+0x30]
+       mov      ecx, dword ptr [rsp+0x78]
+ 
+G_M000_IG24:                ;; offset=0x037A
+       mov      r8d, dword ptr [rsp+0x7C]
+       inc      r8d
+       cmp      r8d, ecx
+       mov      rdx, bword ptr [rsp+0x38]
+       jge      G_M000_IG20
+ 
+G_M000_IG25:                ;; offset=0x0390
+       mov      dword ptr [rsp+0x7C], r8d
+       mov      r8d, r8d
+       shl      r8, 5
+       vmovups  ymm8, ymmword ptr [rdx+r8]
+       vperm2f128 ymm0, ymm6, ymm8, 49
+       vmovaps  ymm1, ymm6
+       vinsertf128 ymm1, ymm8, xmm1
+       vcmpnltpd ymm0, ymm0, ymm1
+       vtestpd  ymm0, ymm7
+       jae      SHORT G_M000_IG24
+ 
+G_M000_IG26:                ;; offset=0x03BE
+       mov      r8d, dword ptr [rsp+0x7C]
+       cmp      r8d, dword ptr [rsp+0x74]
+       jae      G_M000_IG40
+       mov      dword ptr [rsp+0x7C], r8d
+       mov      r8d, dword ptr [rax+4*r8]
+       inc      dword ptr [rbx+0x14]
+       mov      rcx, gword ptr [rbx+0x08]
+       mov      r15d, dword ptr [rbx+0x10]
+       cmp      dword ptr [rcx+0x08], r15d
+       jbe      G_M000_IG39
+       jmp      G_M000_IG22
+ 
+G_M000_IG27:                ;; offset=0x03F1
+       mov      rdx, gword ptr [rsi+0x20]
+       cmp      edi, dword ptr [rdx+0x08]
+       jae      G_M000_IG40
+       mov      ecx, edi
+       mov      r9d, dword ptr [rdx+4*rcx+0x10]
+       mov      edx, r9d
+       imul     edx, r8d
+       mov      r8d, r9d
+       mov      r9d, dword ptr [rsi+0x2C]
+       sub      r9d, edx
+       cmp      r8d, r9d
+       jg       G_M000_IG33
+ 
+G_M000_IG28:                ;; offset=0x041F
+       mov      rcx, gword ptr [rsi+0x10]
+       test     rcx, rcx
+       je       G_M000_IG35
+       mov      r9d, edx
+       mov      eax, r8d
+       add      rax, r9
+       mov      r9d, dword ptr [rcx+0x08]
+       cmp      rax, r9
+       ja       G_M000_IG34
+       mov      edx, edx
+       lea      rdx, bword ptr [rcx+4*rdx+0x10]
+       mov      ecx, r8d
+       mov      dword ptr [rsp+0x84], r8d
+ 
+G_M000_IG29:                ;; offset=0x0454
+       mov      bword ptr [rsp+0x60], rdx
+       mov      dword ptr [rsp+0x68], ecx
+       lea      rdx, [rsp+0x60]
+       mov      rcx, rbx
+       call     [System.Collections.Generic.CollectionExtensions:AddRange[int](System.Collections.Generic.List`1[int],System.ReadOnlySpan`1[int])]
+       add      r12d, dword ptr [rsp+0x84]
+       mov      eax, dword ptr [rsp+0x8C]
+       mov      r10d, dword ptr [rsp+0x88]
+       mov      r11, qword ptr [rsp+0x58]
+       mov      r14d, dword ptr [rsp+0x140]
+ 
+G_M000_IG30:                ;; offset=0x048F
+       inc      r11d
+       cmp      r11d, r13d
+       mov      r15, bword ptr [rsp+0x40]
+       jl       G_M000_IG06
+ 
+G_M000_IG31:                ;; offset=0x04A0
+       mov      eax, r12d
+ 
+G_M000_IG32:                ;; offset=0x04A3
+       vzeroupper 
+       vmovaps  xmm6, xmmword ptr [rsp+0xD0]
+       vmovaps  xmm7, xmmword ptr [rsp+0xC0]
+       vmovaps  xmm8, xmmword ptr [rsp+0xB0]
+       vmovaps  xmm9, xmmword ptr [rsp+0xA0]
+       vmovaps  xmm10, xmmword ptr [rsp+0x90]
+       add      rsp, 232
+       pop      rbx
+       pop      rbp
+       pop      rsi
+       pop      rdi
+       pop      r12
+       pop      r13
+       pop      r14
+       pop      r15
+       ret      
+ 
+G_M000_IG33:                ;; offset=0x04E7
+       mov      r8d, r9d
+       jmp      G_M000_IG28
+ 
+G_M000_IG34:                ;; offset=0x04EF
+       call     [System.ThrowHelper:ThrowArgumentOutOfRangeException()]
+       int3     
+ 
+G_M000_IG35:                ;; offset=0x04F6
+       mov      dword ptr [rsp+0x84], r8d
+       or       edx, r8d
+       jne      SHORT G_M000_IG34
+       xor      rdx, rdx
+       xor      ecx, ecx
+       jmp      G_M000_IG29
+ 
+G_M000_IG36:                ;; offset=0x050C
+       or       r8d, r9d
+       jne      SHORT G_M000_IG34
+       xor      rax, rax
+       xor      r8d, r8d
+       jmp      SHORT G_M000_IG38
+ 
+G_M000_IG37:                ;; offset=0x0518
+       mov      r8d, r8d
+       lea      rax, bword ptr [rax+4*r8+0x10]
+       mov      r8d, r9d
+ 
+G_M000_IG38:                ;; offset=0x0523
+       mov      bword ptr [rsp+0x30], rax
+       mov      dword ptr [rsp+0x74], r8d
+       xor      r9d, r9d
+       mov      dword ptr [rsp+0x80], r9d
+       vmovups  ymm6, ymmword ptr [rbp]
+       vpcmpeqd ymm7, ymm7, ymm7
+       xor      r8d, r8d
+       mov      ecx, dword ptr [rsp+0x78]
+       test     ecx, ecx
+       jle      G_M000_IG20
+       cmp      ecx, dword ptr [rsp+0x74]
+       jg       G_M000_IG25
+       xor      r8d, r8d
+       mov      dword ptr [rsp+0x4C], ecx
+       jmp      G_M000_IG15
+ 
+G_M000_IG39:                ;; offset=0x0566
+       mov      rcx, rbx
+       mov      edx, r8d
+       vextractf128 xmm9, ymm6
+       vextractf128 xmm10, ymm7
+       call     [System.Collections.Generic.List`1[int]:AddWithResize(int):this]
+       vinsertf128 ymm6, ymm6, xmm9
+       vinsertf128 ymm7, ymm7, xmm10
+       jmp      G_M000_IG23
+ 
+G_M000_IG40:                ;; offset=0x058F
+       call     CORINFO_HELP_RNGCHKFAIL
+       int3     
+ 
+; Total bytes of code 1429
+
+; Assembly listing for method Indexes+<>c__DisplayClass3_1:<Prepare>b__2(Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int],Tedd.RTree.Rectangle):long:this (FullOpts)
+; Emitting BLENDED_CODE for generic X64 + VEX on Windows
+; FullOpts code
+; optimized code
+; rsp based frame
+; fully interruptible
+; No PGO data
+; 2 inlinees with PGO data; 4 single block inlinees; 1 inlinees without PGO data
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rsi
+       push     rbx
+       sub      rsp, 56
+       vmovaps  xmmword ptr [rsp+0x20], xmm6
+       mov      rbx, rcx
+       mov      r11, r8
+ 
+G_M000_IG02:                ;; offset=0x0012
+       mov      r8, gword ptr [rbx+0x10]
+       mov      rcx, r8
+       inc      dword ptr [rcx+0x14]
+       xor      eax, eax
+       mov      dword ptr [rcx+0x10], eax
+       mov      rcx, rdx
+       mov      rdx, r11
+       mov      r11, 0x7FFC654601A8
+       call     [r11]Tedd.RTree.IReadOnlySpatialIndex`2[Tedd.RTree.Rectangle,int]:Search(Tedd.RTree.Rectangle,System.Collections.Generic.List`1[int]):int:this
+       mov      rax, gword ptr [rbx+0x10]
+       xor      rbx, rbx
+       xor      esi, esi
+       test     rax, rax
+       je       SHORT G_M000_IG04
+ 
+G_M000_IG03:                ;; offset=0x0041
+       mov      esi, dword ptr [rax+0x10]
+       mov      rbx, gword ptr [rax+0x08]
+       cmp      dword ptr [rbx+0x08], esi
+       jb       G_M000_IG14
+       add      rbx, 16
+ 
+G_M000_IG04:                ;; offset=0x0055
+       xor      eax, eax
+       vxorps   ymm0, ymm0, ymm0
+       vxorps   ymm1, ymm1, ymm1
+       vxorps   ymm2, ymm2, ymm2
+       vxorps   ymm3, ymm3, ymm3
+       lea      ecx, [rsi-0x10]
+       test     ecx, ecx
+       jl       SHORT G_M000_IG06
+       align    [0 bytes for IG05]
+ 
+G_M000_IG05:                ;; offset=0x006E
+       movsxd   rdx, eax
+       vmovups  ymm4, ymmword ptr [rbx+4*rdx]
+       lea      edx, [rax+0x08]
+       movsxd   rdx, edx
+       vmovups  ymm5, ymmword ptr [rbx+4*rdx]
+       vmovaps  ymm6, ymm4
+       vpmovsxdq ymm6, ymm6
+       vpaddq   ymm0, ymm6, ymm0
+       vextracti128 xmm4, ymm4
+       vpmovsxdq ymm4, ymm4
+       vpaddq   ymm1, ymm4, ymm1
+       vmovaps  ymm4, ymm5
+       vpmovsxdq ymm4, ymm4
+       vpaddq   ymm2, ymm4, ymm2
+       vextracti128 xmm4, ymm5
+       vpmovsxdq ymm4, ymm4
+       vpaddq   ymm3, ymm4, ymm3
+       add      eax, 16
+       cmp      eax, ecx
+       jle      SHORT G_M000_IG05
+ 
+G_M000_IG06:                ;; offset=0x00C0
+       lea      ecx, [rsi-0x08]
+       cmp      eax, ecx
+       jg       SHORT G_M000_IG08
+ 
+G_M000_IG07:                ;; offset=0x00C7
+       movsxd   rcx, eax
+       vmovups  ymm4, ymmword ptr [rbx+4*rcx]
+       vmovaps  ymm5, ymm4
+       vpmovsxdq ymm5, ymm5
+       vpaddq   ymm0, ymm5, ymm0
+       vextracti128 xmm4, ymm4
+       vpmovsxdq ymm4, ymm4
+       vpaddq   ymm1, ymm4, ymm1
+       add      eax, 8
+ 
+G_M000_IG08:                ;; offset=0x00EE
+       vpaddq   ymm0, ymm0, ymm1
+       vpaddq   ymm1, ymm2, ymm3
+       vpaddq   ymm0, ymm1, ymm0
+       vmovaps  ymm1, ymm0
+       vextracti128 xmm0, ymm0
+       vpaddq   xmm0, xmm0, xmm1
+       vpsrldq  xmm1, xmm0, 8
+       vpaddq   xmm0, xmm1, xmm0
+       vmovq    rcx, xmm0
+       cmp      eax, esi
+       jge      SHORT G_M000_IG11
+ 
+G_M000_IG09:                ;; offset=0x011A
+       test     eax, eax
+       jl       SHORT G_M000_IG13
+       align    [2 bytes for IG10]
+ 
+G_M000_IG10:                ;; offset=0x0120
+       mov      edx, eax
+       movsxd   rdx, dword ptr [rbx+4*rdx]
+       add      rcx, rdx
+       inc      eax
+       cmp      eax, esi
+       jl       SHORT G_M000_IG10
+ 
+G_M000_IG11:                ;; offset=0x012F
+       mov      eax, esi
+       add      rax, rcx
+ 
+G_M000_IG12:                ;; offset=0x0134
+       vzeroupper 
+       vmovaps  xmm6, xmmword ptr [rsp+0x20]
+       add      rsp, 56
+       pop      rbx
+       pop      rsi
+       ret      
+ 
+G_M000_IG13:                ;; offset=0x0144
+       mov      edx, eax
+       movsxd   rdx, dword ptr [rbx+4*rdx]
+       add      rdx, rcx
+       mov      rcx, rdx
+       inc      eax
+       cmp      eax, esi
+       jl       SHORT G_M000_IG13
+       jmp      SHORT G_M000_IG11
+ 
+G_M000_IG14:                ;; offset=0x0158
+       call     [System.ThrowHelper:ThrowInvalidOperationException_ConcurrentOperationsNotSupported()]
+       int3     
+ 
+; Total bytes of code 351
+
+; Assembly listing for method Program+<>c__DisplayClass0_0:<<Main>$>b__2():long:this (FullOpts)
+; Emitting BLENDED_CODE for generic X64 + VEX on Windows
+; FullOpts code
+; optimized code
+; rsp based frame
+; partially interruptible
+; No PGO data
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbx
+       sub      rsp, 32
+       mov      rbx, rcx
+ 
+G_M000_IG02:                ;; offset=0x0008
+       mov      rcx, gword ptr [rbx+0x20]
+       mov      r11, 0x7FFC654601B8
+       call     [r11]IIndex:Build():System.Object:this
+       lea      rcx, bword ptr [rbx+0x18]
+       mov      rdx, rax
+       call     CORINFO_HELP_ASSIGN_REF
+       movsxd   rax, dword ptr [rbx+0x30]
+ 
+G_M000_IG03:                ;; offset=0x0029
+       add      rsp, 32
+       pop      rbx
+       ret      
+ 
+; Total bytes of code 47
+
+build,21.3404296875,8192,46408
+query0,1.1062454223632814,131072,0
+query1,1.0978683471679687,131072,0
+query2,3.385516357421875,32768,0
+query3,12.4723876953125,8192,0
+
+STDERR:
+validated=64;expected=2103255;sink=2092999

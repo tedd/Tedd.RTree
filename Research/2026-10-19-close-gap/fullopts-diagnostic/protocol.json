@@ -1,0 +1,30 @@
+{
+  "jobs": [
+    [
+      "original",
+      "uniform"
+    ],
+    [
+      "proposal",
+      "uniform"
+    ]
+  ],
+  "driver": "7bac0d1dac363f1898a81db001e3858d27fbc391ca38afc0e38aff33ce36ee0c",
+  "purpose": "diagnostic only; stdout timings excluded from comparisons",
+  "runtime": "10.0.13",
+  "tiering": false,
+  "pgo": false,
+  "affinity": 4,
+  "observer": "JitDisasm",
+  "warmup_seconds": null,
+  "callers": {
+    "original": {
+      "caller": "4cdb4d42a59352a4c31182ce2e1e49fd927c98ae1dc1a520f821576b2b797a45",
+      "library": "0c6c3feb10cf6a6ae4915f149b1e61e7a2479796b262891dce3b0b632afa72d1"
+    },
+    "proposal": {
+      "caller": "4cdb4d42a59352a4c31182ce2e1e49fd927c98ae1dc1a520f821576b2b797a45",
+      "library": "61c300f4e4df743ca93a6db25dfc6e19ed9641ff54922271a262f1b665b113f2"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "blocked-left": {
+    "build_primary": true,
+    "query_primary": true,
+    "guard_failures": [
+      {
+        "size": 100000,
+        "distribution": "uniform",
+        "operation": "build",
+        "ratio": 1.1306034812242438
+      }
+    ],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 12,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "blocked-local": {
+    "build_primary": true,
+    "query_primary": true,
+    "guard_failures": [
+      {
+        "size": 10000,
+        "distribution": "uniform",
+        "operation": "build",
+        "ratio": 1.1089987034388697
+      },
+      {
+        "size": 100000,
+        "distribution": "clustered",
+        "operation": "build",
+        "ratio": 1.328149263296405
+      }
+    ],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 12,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  }
+}

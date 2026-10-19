@@ -1,0 +1,162 @@
+{
+  "jobs": [
+    [
+      2,
+      100000,
+      "uniform",
+      "reset"
+    ],
+    [
+      0,
+      100000,
+      "uniform",
+      "ambient"
+    ],
+    [
+      2,
+      100000,
+      "clustered",
+      "reset"
+    ],
+    [
+      1,
+      100000,
+      "clustered",
+      "ambient"
+    ],
+    [
+      2,
+      10000,
+      "uniform",
+      "reset"
+    ],
+    [
+      1,
+      100000,
+      "uniform",
+      "reset"
+    ],
+    [
+      0,
+      100000,
+      "clustered",
+      "ambient"
+    ],
+    [
+      1,
+      10000,
+      "uniform",
+      "reset"
+    ],
+    [
+      0,
+      10000,
+      "uniform",
+      "ambient"
+    ],
+    [
+      2,
+      100000,
+      "clustered",
+      "ambient"
+    ],
+    [
+      2,
+      10000,
+      "uniform",
+      "ambient"
+    ],
+    [
+      0,
+      100000,
+      "uniform",
+      "reset"
+    ],
+    [
+      0,
+      10000,
+      "uniform",
+      "reset"
+    ],
+    [
+      0,
+      10000,
+      "clustered",
+      "ambient"
+    ],
+    [
+      2,
+      10000,
+      "clustered",
+      "reset"
+    ],
+    [
+      1,
+      100000,
+      "clustered",
+      "reset"
+    ],
+    [
+      0,
+      10000,
+      "clustered",
+      "reset"
+    ],
+    [
+      2,
+      10000,
+      "clustered",
+      "ambient"
+    ],
+    [
+      1,
+      10000,
+      "clustered",
+      "ambient"
+    ],
+    [
+      0,
+      100000,
+      "clustered",
+      "reset"
+    ],
+    [
+      1,
+      100000,
+      "uniform",
+      "ambient"
+    ],
+    [
+      2,
+      100000,
+      "uniform",
+      "ambient"
+    ],
+    [
+      1,
+      10000,
+      "clustered",
+      "reset"
+    ],
+    [
+      1,
+      10000,
+      "uniform",
+      "ambient"
+    ]
+  ],
+  "seed": 191086,
+  "blocks_per_process": 12,
+  "calibration_ms": 100,
+  "library": "f73e622e68bc87ee3bf09e6a8a7ac9879ff9e76982031bad852c28f7594c9ece",
+  "caller": "a3ecd51b6b05667619f241349f61a3ce5dc050d6c685f45726351cf242925331",
+  "driver": "b1f7ec403132b75b54eccab704a21a5301485a5aa610d2312d01203793a518be",
+  "source": "aac0f48af7559f0a88ca9830d95b0ab6923630c4682903b89510d87995b4aaf2",
+  "runtime": "10.0.13",
+  "tiering": false,
+  "pgo": false,
+  "affinity": 4,
+  "observer": "GC counters per block; no profiler",
+  "purpose": "diagnostic, not promotion or replacement guard observations",
+  "interpretation": "Compare paired facade/direct ratios and GC counts; reset is a separate diagnostic regime. No independence or PMU claim."
+}

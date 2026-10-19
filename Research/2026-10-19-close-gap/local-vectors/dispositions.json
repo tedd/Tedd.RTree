@@ -1,0 +1,35 @@
+{
+  "blocked-local": {
+    "build_primary": true,
+    "query_primary": true,
+    "guard_failures": [],
+    "exploratory_gate_passed": true,
+    "static_rust_cells_won": 12,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "blocked10": {
+    "build_primary": true,
+    "query_primary": false,
+    "guard_failures": [
+      {
+        "size": 1000,
+        "distribution": "uniform",
+        "operation": "queries",
+        "ratio": 1.4305244269014445
+      },
+      {
+        "size": 1000,
+        "distribution": "clustered",
+        "operation": "queries",
+        "ratio": 2.876743161182182
+      }
+    ],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 10,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  }
+}

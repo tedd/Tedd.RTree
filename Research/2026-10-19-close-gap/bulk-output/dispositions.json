@@ -1,0 +1,33 @@
+{
+  "blocked-output": {
+    "build_primary": true,
+    "query_primary": true,
+    "guard_failures": [],
+    "nominal_gate_passed": true,
+    "exploratory_gate_passed": false,
+    "observer_load_confounded": true,
+    "static_rust_cells_won": 12,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "blocked-phased": {
+    "build_primary": true,
+    "query_primary": true,
+    "guard_failures": [
+      {
+        "size": 1000,
+        "distribution": "clustered",
+        "operation": "queries",
+        "ratio": 1.1274534464089252
+      }
+    ],
+    "nominal_gate_passed": false,
+    "exploratory_gate_passed": false,
+    "observer_load_confounded": true,
+    "static_rust_cells_won": 12,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  }
+}

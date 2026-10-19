@@ -1,0 +1,334 @@
+; Assembly listing for method Prepared`2[System.__Canon,Tedd.RTree.Rectangle]:Query(int):long:this (FullOpts)
+; Emitting BLENDED_CODE for generic X64 + VEX on Windows
+; FullOpts code
+; optimized code
+; optimized using Synthesized PGO
+; rsp based frame
+; partially interruptible
+; with Synthesized PGO: fgCalledCount is 100
+; No PGO data
+
+G_M000_IG01:                ;; offset=0x0000
+       sub      rsp, 72
+ 
+G_M000_IG02:                ;; offset=0x0004
+       mov      rax, gword ptr [rcx+0x18]
+       mov      r8, gword ptr [rcx+0x28]
+       mov      rcx, gword ptr [rcx+0x10]
+       cmp      edx, dword ptr [rcx+0x08]
+       jae      SHORT G_M000_IG04
+       mov      edx, edx
+       shl      rdx, 5
+       vmovdqu  ymm0, ymmword ptr [rcx+rdx+0x10]
+       vmovdqu  ymmword ptr [rsp+0x28], ymm0
+       mov      rdx, r8
+       lea      r8, [rsp+0x28]
+       mov      rcx, gword ptr [rax+0x08]
+       call     [rax+0x18]System.Func`3[System.__Canon,Tedd.RTree.Rectangle,long]:Invoke(System.__Canon,Tedd.RTree.Rectangle):long:this
+       nop      
+ 
+G_M000_IG03:                ;; offset=0x0037
+       vzeroupper 
+       add      rsp, 72
+       ret      
+ 
+G_M000_IG04:                ;; offset=0x003F
+       call     CORINFO_HELP_RNGCHKFAIL
+       int3     
+ 
+; Total bytes of code 69
+
+; Assembly listing for method Program+<>c__DisplayClass0_0:<<Main>$>g__Run|5(byref):double:this (Instrumented Tier0)
+; Emitting BLENDED_CODE for generic X64 + VEX on Windows
+; Instrumented Tier0 code
+; rbp based frame
+; partially interruptible
+; compiling with minopt
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbp
+       sub      rsp, 144
+       lea      rbp, [rsp+0x90]
+       vxorps   xmm4, xmm4, xmm4
+       vmovdqu  ymmword ptr [rbp-0x60], ymm4
+       xor      eax, eax
+       mov      qword ptr [rbp-0x40], rax
+       mov      gword ptr [rbp+0x10], rcx
+       mov      bword ptr [rbp+0x18], rdx
+ 
+G_M000_IG02:                ;; offset=0x0027
+       mov      dword ptr [rbp-0x68], 0x3E8
+       call     [System.Diagnostics.Stopwatch:StartNew():System.Diagnostics.Stopwatch]
+       mov      gword ptr [rbp-0x40], rax
+       xor      eax, eax
+       mov      dword ptr [rbp-0x44], eax
+       jmp      SHORT G_M000_IG04
+ 
+G_M000_IG03:                ;; offset=0x003F
+       mov      rcx, 0x7FFC658BB128
+       call     CORINFO_HELP_COUNTPROFILE32
+       mov      rax, gword ptr [rbp+0x10]
+       mov      rax, qword ptr [rax+0x30]
+       mov      qword ptr [rbp-0x58], rax
+       mov      rax, bword ptr [rbp+0x18]
+       mov      rax, gword ptr [rax]
+       mov      gword ptr [rbp-0x60], rax
+       mov      rcx, gword ptr [rbp-0x60]
+       mov      rdx, 0x7FFC658BB130
+       call     CORINFO_HELP_DELEGATEPROFILE32
+       mov      rax, gword ptr [rbp-0x60]
+       mov      rcx, gword ptr [rax+0x08]
+       mov      rax, gword ptr [rbp-0x60]
+       call     [rax+0x18]System.Func`1[long]:Invoke():long:this
+       xor      rax, qword ptr [rbp-0x58]
+       mov      rcx, gword ptr [rbp+0x10]
+       mov      qword ptr [rcx+0x30], rax
+       mov      eax, dword ptr [rbp-0x44]
+       inc      eax
+       mov      dword ptr [rbp-0x44], eax
+ 
+G_M000_IG04:                ;; offset=0x009B
+       mov      eax, dword ptr [rbp-0x68]
+       dec      eax
+       mov      dword ptr [rbp-0x68], eax
+       cmp      dword ptr [rbp-0x68], 0
+       jg       SHORT G_M000_IG06
+ 
+G_M000_IG05:                ;; offset=0x00A9
+       lea      rcx, [rbp-0x68]
+       mov      edx, 38
+       call     CORINFO_HELP_PATCHPOINT
+ 
+G_M000_IG06:                ;; offset=0x00B7
+       mov      rax, bword ptr [rbp+0x18]
+       mov      eax, dword ptr [rax+0x08]
+       cmp      eax, dword ptr [rbp-0x44]
+       jg       G_M000_IG03
+       mov      rcx, 0x7FFC658BB238
+       call     CORINFO_HELP_COUNTPROFILE32
+       mov      rcx, gword ptr [rbp-0x40]
+       cmp      dword ptr [rcx], ecx
+       call     [System.Diagnostics.Stopwatch:get_Elapsed():System.TimeSpan:this]
+       mov      qword ptr [rbp-0x50], rax
+       lea      rcx, [rbp-0x50]
+       call     [System.TimeSpan:get_TotalMilliseconds():double:this]
+       nop      
+ 
+G_M000_IG07:                ;; offset=0x00F1
+       add      rsp, 144
+       pop      rbp
+       ret      
+ 
+; Total bytes of code 250
+
+; Assembly listing for method Program+<>c__DisplayClass0_0:<<Main>$>g__Run|5(byref):double:this (Tier1-OSR)
+; Emitting BLENDED_CODE for generic X64 + VEX on Windows
+; Tier1-OSR code
+; OSR variant for entry point 0x26
+; optimized code
+; optimized using Synthesized PGO
+; rsp based frame
+; partially interruptible
+; with Synthesized PGO: fgCalledCount is 14
+; 3 inlinees with PGO data; 9 single block inlinees; 0 inlinees without PGO data
+
+G_M000_IG01:                ;; offset=0x0000
+       sub      rsp, 88
+       mov      qword ptr [rsp+0xE8], r15
+       mov      qword ptr [rsp+0xE0], r14
+       mov      qword ptr [rsp+0xD8], rdi
+       mov      qword ptr [rsp+0xD0], rsi
+       mov      qword ptr [rsp+0xC8], rbx
+       vzeroupper 
+       xor      eax, eax
+       mov      qword ptr [rsp+0x20], rax
+       mov      rsi, gword ptr [rsp+0x100]
+       mov      rbx, bword ptr [rsp+0x108]
+       mov      rbp, bword ptr [rsp+0xB0]
+       mov      edi, dword ptr [rsp+0xAC]
+ 
+G_M000_IG02:                ;; offset=0x0055
+       cmp      edi, dword ptr [rbx+0x08]
+       jge      SHORT G_M000_IG05
+ 
+G_M000_IG03:                ;; offset=0x005A
+       mov      r14, qword ptr [rsi+0x30]
+       mov      r15, gword ptr [rbx]
+       mov      rcx, 0x7FFC65730FA8
+       cmp      qword ptr [r15+0x18], rcx
+       jne      G_M000_IG10
+       mov      r15, gword ptr [r15+0x08]
+       mov      rcx, gword ptr [r15+0x28]
+       mov      r11, 0x7FFC65460318
+       call     [r11]IIndex:Build():System.Object:this
+       lea      rcx, bword ptr [r15+0x20]
+       mov      rdx, rax
+       call     CORINFO_HELP_ASSIGN_REF
+       movsxd   r15, dword ptr [r15+0x38]
+ 
+G_M000_IG04:                ;; offset=0x009A
+       xor      r14, r15
+       mov      qword ptr [rsi+0x30], r14
+       inc      edi
+       cmp      edi, dword ptr [rbx+0x08]
+       jl       SHORT G_M000_IG03
+ 
+G_M000_IG05:                ;; offset=0x00A8
+       mov      rbx, qword ptr [rbp+0x08]
+       mov      bword ptr [rsp+0xB0], rbp
+       cmp      byte  ptr [rbp+0x18], 0
+       je       SHORT G_M000_IG08
+ 
+G_M000_IG06:                ;; offset=0x00BA
+       lea      rcx, [rsp+0x20]
+       mov      rax, 0x7FFD969F3480
+ 
+G_M000_IG07:                ;; offset=0x00C9
+       call     rax ; Interop+Kernel32:QueryPerformanceCounter(ptr):int
+       mov      rax, qword ptr [rsp+0x20]
+       mov      rbp, bword ptr [rsp+0xB0]
+       sub      rax, qword ptr [rbp+0x10]
+       add      rbx, rax
+       cmp      dword ptr [(reloc 0x7ffcc5463a90)], 0
+       jne      SHORT G_M000_IG11
+ 
+G_M000_IG08:                ;; offset=0x00E8
+       vxorps   xmm0, xmm0, xmm0
+       vcvtsi2sd xmm0, xmm0, rbx
+       vcmpordsd xmm1, xmm0, xmm0
+       vandpd   xmm1, xmm1, xmm0
+       mov      rax, 0x7FFFFFFFFFFFFFFF
+       vcvttsd2si rcx, xmm1
+       vucomisd xmm0, qword ptr [reloc @RWD00]
+       cmovb    rax, rcx
+       vxorps   xmm0, xmm0, xmm0
+       vcvtsi2sd xmm0, xmm0, rax
+       vdivsd   xmm0, xmm0, qword ptr [reloc @RWD08]
+       vucomisd xmm0, qword ptr [reloc @RWD16]
+       ja       SHORT G_M000_IG12
+       vmovsd   xmm1, qword ptr [reloc @RWD24]
+       vucomisd xmm1, xmm0
+       ja       SHORT G_M000_IG13
+ 
+G_M000_IG09:                ;; offset=0x013E
+       add      rsp, 200
+       pop      rbx
+       pop      rsi
+       pop      rdi
+       pop      r14
+       pop      r15
+       pop      rbp
+       ret      
+ 
+G_M000_IG10:                ;; offset=0x014E
+       mov      rcx, gword ptr [r15+0x08]
+       call     [r15+0x18]System.Func`1[long]:Invoke():long:this
+       mov      r15, rax
+       jmp      G_M000_IG04
+ 
+G_M000_IG11:                ;; offset=0x015E
+       call     CORINFO_HELP_POLL_GC
+       jmp      SHORT G_M000_IG08
+ 
+G_M000_IG12:                ;; offset=0x0165
+       vmovsd   xmm0, qword ptr [reloc @RWD16]
+       jmp      SHORT G_M000_IG09
+ 
+G_M000_IG13:                ;; offset=0x016F
+       vmovsd   xmm0, qword ptr [reloc @RWD24]
+       jmp      SHORT G_M000_IG09
+ 
+RWD00  	dq	43E0000000000000h
+RWD08  	dq	40C3880000000000h	;        10000
+RWD16  	dq	430A36E2EB1C4328h	; 9.22337204e+14
+RWD24  	dq	C30A36E2EB1C4328h	; -9.22337204e+14
+
+; Total bytes of code 377
+
+build,15.467076110839844,65536,48112.00061035156
+; Assembly listing for method Program+<>c__DisplayClass0_3:<<Main>$>b__6():long:this (Instrumented Tier0)
+; Emitting BLENDED_CODE for generic X64 + VEX on Windows
+; Instrumented Tier0 code
+; rbp based frame
+; partially interruptible
+; compiling with minopt
+
+G_M000_IG01:                ;; offset=0x0000
+       push     rbp
+       sub      rsp, 128
+       lea      rbp, [rsp+0x80]
+       vxorps   xmm4, xmm4, xmm4
+       vmovdqu  ymmword ptr [rbp-0x60], ymm4
+       xor      eax, eax
+       mov      qword ptr [rbp-0x40], rax
+       mov      gword ptr [rbp+0x10], rcx
+ 
+G_M000_IG02:                ;; offset=0x0023
+       mov      dword ptr [rbp-0x58], 0x3E8
+       xor      eax, eax
+       mov      qword ptr [rbp-0x40], rax
+       mov      rax, gword ptr [rbp+0x10]
+       mov      eax, dword ptr [rax+0x10]
+       mov      dword ptr [rbp-0x44], eax
+       jmp      SHORT G_M000_IG04
+ 
+G_M000_IG03:                ;; offset=0x003C
+       mov      rcx, 0x7FFC658D3208
+       call     CORINFO_HELP_COUNTPROFILE32
+       mov      rax, gword ptr [rbp+0x10]
+       mov      rax, gword ptr [rax+0x08]
+       mov      rax, gword ptr [rax+0x28]
+       mov      gword ptr [rbp-0x50], rax
+       mov      rcx, gword ptr [rbp-0x50]
+       mov      rdx, 0x7FFC658D3210
+       call     CORINFO_HELP_CLASSPROFILE32
+       mov      rax, gword ptr [rbp-0x50]
+       mov      gword ptr [rbp-0x60], rax
+       mov      rcx, gword ptr [rbp-0x60]
+       mov      edx, dword ptr [rbp-0x44]
+       mov      r11, 0x7FFC65460330
+       call     [r11]IIndex:Query(int):long:this
+       add      rax, qword ptr [rbp-0x40]
+       mov      qword ptr [rbp-0x40], rax
+       mov      eax, dword ptr [rbp-0x44]
+       add      eax, 4
+       mov      dword ptr [rbp-0x44], eax
+ 
+G_M000_IG04:                ;; offset=0x009B
+       mov      eax, dword ptr [rbp-0x58]
+       dec      eax
+       mov      dword ptr [rbp-0x58], eax
+       cmp      dword ptr [rbp-0x58], 0
+       jg       SHORT G_M000_IG06
+ 
+G_M000_IG05:                ;; offset=0x00A9
+       lea      rcx, [rbp-0x58]
+       mov      edx, 36
+       call     CORINFO_HELP_PATCHPOINT
+ 
+G_M000_IG06:                ;; offset=0x00B7
+       mov      rax, gword ptr [rbp+0x10]
+       mov      rax, gword ptr [rax+0x08]
+       mov      rax, gword ptr [rax+0x10]
+       mov      eax, dword ptr [rax+0x08]
+       cmp      eax, dword ptr [rbp-0x44]
+       jg       G_M000_IG03
+       mov      rcx, 0x7FFC658D3318
+       call     CORINFO_HELP_COUNTPROFILE32
+       mov      rax, qword ptr [rbp-0x40]
+ 
+G_M000_IG07:                ;; offset=0x00E2
+       add      rsp, 128
+       pop      rbp
+       ret      
+ 
+; Total bytes of code 235
+
+query0,1.4414817810058596,131072,0.00030517578125
+query1,1.9316116333007813,65536,0.0006103515625
+query2,3.0789276123046876,32768,0.001220703125
+query3,5.708950805664062,32768,0.001220703125
+
+STDERR:
+validated-groups=4
+validated=64;expected=2103255;sink=2029752

@@ -1,0 +1,43 @@
+{
+  "primary_ratio": 0.9238813250246908,
+  "primary_passed": true,
+  "query_guards": [
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "ratio": 0.9238813250246908
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "ratio": 0.904892366850662
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "ratio": 0.9996137602954587
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "ratio": 0.9934860287082745
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "ratio": 0.9794602747098381
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "ratio": 0.971243093288918
+    }
+  ],
+  "query_guards_passed": true,
+  "original_guards_passed": true,
+  "independently_confirmed": false,
+  "adopted": false,
+  "nominal_gate_passed": true,
+  "observer_load_confounded": true,
+  "prospective_gate_passed": false
+}

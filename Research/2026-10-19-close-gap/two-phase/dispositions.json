@@ -1,0 +1,29 @@
+{
+  "blocked-local": {
+    "build_primary": true,
+    "query_primary": true,
+    "guard_failures": [],
+    "exploratory_gate_passed": true,
+    "static_rust_cells_won": 12,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "blocked-phased": {
+    "build_primary": true,
+    "query_primary": true,
+    "guard_failures": [
+      {
+        "size": 1000,
+        "distribution": "clustered",
+        "operation": "queries",
+        "ratio": 1.1309763421726393
+      }
+    ],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 12,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  }
+}

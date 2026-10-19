@@ -1,0 +1,48 @@
+{
+  "blocked": {
+    "build_primary": true,
+    "query_primary": false,
+    "guard_failures": [
+      {
+        "size": 1000,
+        "distribution": "uniform",
+        "operation": "queries",
+        "ratio": 1.4571338190517527
+      },
+      {
+        "size": 1000,
+        "distribution": "clustered",
+        "operation": "queries",
+        "ratio": 2.9477425283149965
+      }
+    ],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 10,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  },
+  "blocked10": {
+    "build_primary": true,
+    "query_primary": false,
+    "guard_failures": [
+      {
+        "size": 1000,
+        "distribution": "uniform",
+        "operation": "queries",
+        "ratio": 1.4203003616565573
+      },
+      {
+        "size": 1000,
+        "distribution": "clustered",
+        "operation": "queries",
+        "ratio": 2.9168739514452233
+      }
+    ],
+    "exploratory_gate_passed": false,
+    "static_rust_cells_won": 10,
+    "cells": 12,
+    "independently_confirmed": false,
+    "adopted": false
+  }
+}
