@@ -1660,3 +1660,166 @@ actual source files; selected core and source sample/topology identities bound.
 Production src diff empty. Staged source/docs whitespace passes;324 generated
 native JIT whitespace findings retained byte-for-byte. No check here overrides
 failed performance gates or asserts the still-unexecuted A/A result.
+
+Continuation begins3cd6cab/main clean; previous turn is progress (two completed
+construction studies, independent correctness/code evidence and rejected gates).
+Re-read lifecycle/DotNetLab/guided process; workspace/profiles rediscovered
+unchanged, same policy10ee442b0300c37f26b8b08596dc910e6b4995b77dbbf88bf880752b7727824e.
+Continue qualified external native/dependency-library rig; no controller/profile
+changes, no source candidate or library build in this precision phase.
+
+Implement R32 previously frozen A/A budget with seed191112 and a shared shuffled
+order across placements. Both A/B labels use identical absolute paths/commands/
+environments, not separate copied assemblies. Exact managed baseline/caller,
+all managed DLL dependencies, Rust, runtime and fixture identities checked.
+Old placement logical2/mask4; preselected logical16/mask65536, sibling17; only
+owned parent/child process affinities change. Extend High rig to set/verify each
+job's mask; existing callers without a mask retain4. Existing observer on31
+samples all logical CPUs unchanged; actual per-worker sibling derived from
+retained topology/handle mask, not monitor's nominal target-core field. Preserve
+historical rig sources through main3cd6cab and phase snapshots/hashes.
+
+Qualification before main budget: exactly two owned High workers on mask65536,
+managed validate-only and native static-worker diagnostic (timings excluded).
+Verify actual0x80/mask65536 and exact outputs before72 control processes. No
+preexisting TC delay/aggressive-tiering override allowed. Default original3s
+warmup/PGO, FullOpts and native calibration unchanged. No target profiler/code
+observer, no other-app control or global machine setting changes. Per-placement
+all12 B/A whole-operation medians must be in[.95,1.05] plus observer<=1% one
+logical CPU. No retry, exclusion, additional samples or alternate core if the
+selected core fails. This is a bounded descriptive control gate, not a measured
+confidence bound, observed steady-state Tier1 or universal benchmark precision.
+
+R32 placement pilot completes: managed validate-only/native diagnostic actual
+High0x80 and affinity65536 verified, exact outputs pass. Main exec13401 completes
+all72 frozen workers (exit0) before a later turn interruption; resumed work
+revalidates completed.json and disposition, does not restart the run. All exact
+outputs/priority/affinity identities pass. Neither placement meets full A/A gate.
+Logical2 passes11/12; only default uniform complete queries fails10.589/10.049
+=1.05369. Logical16 passes9/12: default uniform build14.221/13.415=1.06013,
+queries9.515/10.355=.91891, native clustered build20.325/22.891=.88792. Thus
+identical-binary alias medians differ by up to5.37% and11.21% respectively.
+FullOpts controls pass all4 cells on both cores; native controls pass logical2
+but not16; default controls fail both. Preserve declared per-regime findings,
+without treating them as an overall placement qualification or changing gates.
+
+R32 host489 samples, observer.147% one-logical CPU gate passes, max interval
+1.007s, worker lifetime coverage>=99.998%, available physical RAM>=68.02GiB.
+Actual sibling exposure28/36 workers on each placement. Across entire phase,
+sibling3>10% busy180/489 max90.6%; sibling17>10% busy119/489 max78.5%.
+No pressure<10% available and no causal cache/frequency/bandwidth inference.
+No replacement cores, exclusions, extra samples or source ranking. The prior
+rejected source studies stay rejected under their protocols; A/A data limits
+causal interpretation of small differences rather than repairing them.
+
+User input requested asynchronously: availability of a quiet period, dedicated
+benchmark machine or continued current load, explicitly no automatic app closure.
+No answer received at this checkpoint. Continue independent harness preparation;
+do not infer authority to stop/reprioritize other applications from silence.
+
+Concrete measurement-policy weakness: managed warmup exercises index Build/Query
+but not the exact measurement callbacks; native constructor blocks target100ms
+versus managed1s. D28 directly captured unpromoted consumer code after existing
+warmup. Prepare a new matched protocol with complete callback priming, deferred
+formatting and longer blocks. Both original protocol and new policy must remain
+separately identified; no startup/throughput conflation or library-speedup claim.
+Pinned retained geo.zip/static.zip and compiler toolchain are present; dependency
+source directories/rlib caches were not restored, so verify archive hashes and
+build paths before reconstructing an equivalent native worker. No competitor
+version substitution or premature execution of uninspected dependency scripts.
+
+R33 preparation protocol before any new timing: unchanged original/specialized
+library DLLs, normalized/scalar consumers; new worker Measure/Cycle plumbing
+only. Preserve original index operations, complete materialization, every-ID
+checksum consumption and independent64-window ID-set oracle. Run both languages
+with mixed3s warmup, then two complete callback cycles with100ms calibration
+per operation and1250ms settling after each; Sleep API primed before cycles.
+Measured construction targets1s and each16-query group300ms. Use the same cycle/
+callback source call sites for priming/measured work; no MethodImpl annotations,
+runtime delay override, source candidate or forcedGC. Buffer all15 final records
+and format/serialize after measured work, retaining primer data distinctly.
+Only measured5 CSV rows are eligible for later comparisons. Record clocks are
+outside timed loops and not per-operation latencies. Settling does not assert
+Tier1 or absent CPU/cache/frequency contention. Callback/runtime qualification
+and fresh A/A gate must pass before source comparisons; no old/new replacement.
+
+Build/validate all four managed backend/consumer combinations against all6
+fixtures on/off (48 cases). Native wrapper reuses exact retained lib.rs, Cargo
+manifest/lock, pinned geo/static archives and unsafe_optimizations feature;
+release native CPU, thinLTO, one codegen unit, panic abort retained. Add exact
+timed-group checksum oracle to native alongside its existing ID-set oracle.
+Source-only preparation/fetch does not execute dependency build scripts; list
+and inspect them and resolved output/configuration paths before offline build.
+Real installed Rust/Cargo executables used directly, all Cargo/target/temp
+storage beneath active task workspace; no rustup/global environment change or
+repository Cargo.lock mutation. Harness changes are a new regime and may affect
+generated code; they are not attributed as library-only optimization gains.
+
+R33 preparation completed: four fresh managed callers link the exact retained
+original/specialized library DLLs; all48 fixture/consumer/ISA validations pass.
+Native pinned archives, manifest/lock and backend lib.rs verified; eight build
+scripts and called probe support inspected before offline native release build.
+Resolved compiler/linker/Cargo paths and effects retained, all18 native backend/
+fixture validations pass. Three High-priority smoke workers (default, FullOpts,
+native) pass all15 record/target/CSV/exact-output checks. Smoke is diagnostic
+only; its exact policy driver is preserved and hash-checked. No source adoption.
+
+R33 prospective precision study: exactly72 workers, seed191113; placements4 and
+65536 fixed by R32 selection, default/FullOpts/native,1000 uniform/clustered,
+A/B aliases, three blocks. A/B use identical absolute executable, arguments,
+dependencies, inputs, environment, High priority and placement. New primed
+callback protocol throughout, including mixed3s for both managed regimes and
+native. Validate all15 records per process and retain primers separately; only
+measured construction/complete64-query batches enter descriptive medians.
+Per placement require all12 B/A ratios in[.95,1.05] and observer<=1% one logical
+CPU. Report per-regime outcomes without substituting them for the full gate.
+One fixed order, no retries/exclusions/extra samples/replacement cores. Exact
+oracles, actual OS priority/affinity and runtime identity are mandatory. No
+profiler, disassembly, build, scan or concurrent owned work during measurement;
+shared host mutex throughout, unchanged1Hz observer on logical31. Current
+external load remains uncontrolled; no authority to close/change other apps.
+This assesses the new protocol, does not repair earlier failed studies, prove
+Tier1, establish statistical precision bounds or imply any library speedup.
+
+R33 exec8485 completes once, exit0, all72 workers/360 measured rows/1080
+phase records pass exact oracles, schema, requested High0x80, actual affinity
+and managed runtime/tiering identity. No profiler or other owned measurement
+ran concurrently. All72 validated.json records are retained. Precision gate
+fails both placements: logical2 passes8/12, logical16 passes11/12. Logical2
+failures: default uniform queries B/A=.916725; FullOpts uniform build=.942497,
+clustered build=1.107091, clustered queries=1.126899. Logical16 failure: native
+clustered queries=1.147794 (12.623 versus10.997us per complete64-query batch).
+Managed default/FullOpts controls pass all8 logical16 cells, native passes all4
+logical2 cells; do not combine favorable regimes across placements into a pass.
+Neither complete placement qualifies. Largest alias differences12.69%/14.78%.
+
+R33 observer1456 samples, .141% of one logical CPU (quality pass), lifetime
+coverage>=99.999%, max interval1.121s, available RAM>=68.47GiB, no<10%-available
+samples. All36 workers on each placement overlap sibling>10% busy during their
+whole process lifetime. Sibling3>10% in664/1456 phase samples (max100%);17 in
+451/1456 (max81.7%). These whole-process1Hz observations include validation,
+warmup, priming and calibration; they neither isolate final timed blocks nor
+prove CPU/cache/frequency interference caused the alias differences. No PMU/
+bandwidth/effective-frequency evidence or observer-cost subtraction.
+
+Disposition: matched callback priming/longer native blocks did not establish
+the required full precision on this loaded host. Both old R32 and new R33
+failures stand; no repeat/sample extension/new core/source ranking/adoption.
+High priority alone does not resolve the4.4% attribution question. A quiet or
+dedicated host remains the next measurement requirement; the earlier optional
+host-setting question has no supplied answer. No other applications changed.
+Research checkpoint integrates on original main; src untouched. Active task
+workspace remains needed for the unresolved parent research and replay; preserve
+new source/binary/dependency provenance before any eventual workspace cleanup.
+
+R33 immutable replay archive verifies209 paths/179 unique blobs, including all
+four managed callers and exact dependencies, pinned prepared native sources,
+21 Cargo.lock-checksummed registry crates/sparse metadata and exact native exe.
+Archive3,053,918 bytes SHA256
+52e789d64dac75eaefbdcc7eb4c15b95e4879fab5b5a2e618c9ea77ee1796564;
+parent chain R31->R29->R26->R22 retained. Compilation intermediates/SDK binaries
+excluded; exact toolchain identities/build arguments and all raw host/worker
+records are durable. No owned observer/benchmark remains running after R33
+exec8485 terminal exit0. Python/source/protocol/archive checks precede local
+integration; no remote push is part of this checkpoint. Workspace is retained
+because the parent research is unresolved, not treated as a completed task.

@@ -1,0 +1,1056 @@
+{
+  "seed": 191113,
+  "driver": "f6a640f3f4e9876cc28e65f5c9af0d0bb6dec6b4b76722268b12a5a96a58f4b7",
+  "managed_builds": {
+    "identities": {
+      "original-normalized": {
+        "caller": "c7ddac16b8e1f57732206386284b64a839b9902e941fce67b2dde4f979f74484",
+        "library": "5cc566c6b6e24a19e63fd22f9ae555500938406ecc15cf5afe87c06d809f5a39",
+        "source": "5c35180355b54b0520fa4042b44c93182d44df7f9d0330d1d1cae9736a20bb3a"
+      },
+      "original-legacy": {
+        "caller": "a387bb76a8b52a5a0e2ea2d53c033c67bb7f1b501ac1dbd22a22bc5bece03d4a",
+        "library": "5cc566c6b6e24a19e63fd22f9ae555500938406ecc15cf5afe87c06d809f5a39",
+        "source": "f322467f817232c7f1911cedb21368ded8c9139ee32da6798b5a512b305a1448"
+      },
+      "specialized-normalized": {
+        "caller": "9fd43f6dc148e85f21c347c5aeff8165ce40f6ce301e212afac9c67e731e68f0",
+        "library": "54c930dea49dd316320652221280cda4e99b0594344b990f90ae5b3b5c82598c",
+        "source": "5bb23f516e26e825fd844165d9a4d9db012f09c6e40989a29f9ddd5b088af141"
+      },
+      "specialized-legacy": {
+        "caller": "dd59a28db16fdd2c5b38f5ed19fca7c9d2c5b68b0aceb69a87662dd6aa9b87bb",
+        "library": "54c930dea49dd316320652221280cda4e99b0594344b990f90ae5b3b5c82598c",
+        "source": "acec38666105bec1595fb388ae2253d7a2a3a8af5da1c836fe666a8a67af1640"
+      }
+    },
+    "library_source_changed": false,
+    "fragment": "ecc47981166081d232db8c3c36426fcf87c978110188667a47d284263b62fa0b",
+    "record": "ecb9e1e1988ff3de2b15a238b346515bcabbbcc92dd69fb11646440c790f4029",
+    "policy": "Mixed3s requested by warm argument; two100ms complete callback primers,1250ms settling after each, deferred formatting; measured build1000ms/query300ms. No Tier1 guarantee."
+  },
+  "native_build": {
+    "binary": "D:\\Workspaces\\AI\\rtree-close-gap-20261019\\pipeline-native\\target\\x86_64-pc-windows-msvc\\release\\packed-worker.exe",
+    "sha256": "e414bfe691b73811322e6cb6c62ff6642ed4ad6fd140ba475ccb2bbd245a951d",
+    "library_source": "e22cd310f708941824d7f1617a8d5719d7fbf4150da94ba1e6a7bcb0cc106f51",
+    "wrapper": "5fa03dbdd1671ad21473d1c73f44381fb382f2d19ff251414d87b5c10ca7f5b7",
+    "cargo_manifest": "207fd37155936bca900b3dd4011e104137182379f94537157fe901bf60c800c9",
+    "cargo_lock": "4c39e4eb4da16c87807d5702c57ed9a173371212dda0c0fc444c8d0f9c3f23da",
+    "algorithm_source_unchanged": true,
+    "regime": "New primed-callback harness; never substituted for old Rust baseline."
+  },
+  "managed_dependencies": {
+    "Bench.dll": "9fd43f6dc148e85f21c347c5aeff8165ce40f6ce301e212afac9c67e731e68f0",
+    "Enyim.Collections.RTree.dll": "8d9480ef93baeacedc707b80772c4e9f9beeccac593cc5ef896c3268614e09a0",
+    "NetTopologySuite.dll": "98fa6bae8b75b5f9445236679883fa27750d990aec11e985b85b57a30c37a858",
+    "RBush.dll": "bec6872c8b012c7940d1e13ce4b2b8287dfa7eadf330339016f52935f39c3302",
+    "RTree.dll": "e73b883cbc65bb42976a06597230b762dc4f7839ee29f52b479e2d4100088978",
+    "Tedd.RTree.dll": "54c930dea49dd316320652221280cda4e99b0594344b990f90ae5b3b5c82598c"
+  },
+  "runtime": "10.0.13",
+  "runtime_hashes": {
+    "coreclr.dll": "18eed8c40d05fc455be95d12cc77eacf379265063b15ca84bd7a11cf29078a22",
+    "clrjit.dll": "2a2332c3c0cb023e71deb356b5fb85ce9045fb8434734dcfe9a7529e427dc858",
+    "System.Private.CoreLib.dll": "0a175cdd09067c52f8b2477cfcebf894b2f926d7302e55ae76fc921529662c7b"
+  },
+  "fixtures": {
+    "fixture-1000-clustered.txt": "0e1774aa32da441faac8aaf62936f5aba57c5d4df0fca1924d419bdcd4e9d3cb",
+    "fixture-1000-uniform.txt": "febc3e184248cd66ce5394856b9dd18d98ea08740ba8076142ee97f9be1c59ae"
+  },
+  "selection": {
+    "source_phase": "prefix-keys-screen",
+    "source_samples": 423,
+    "policy": "Exclude cores containing logical2 or31; minimum median(max busy), then mean(max busy), then mask; lowest logical of selected core. No timing-based selection.",
+    "scores": [
+      {
+        "mask": 196608,
+        "logical": [
+          16,
+          17
+        ],
+        "median_max_busy": 1.6,
+        "mean_max_busy": 10.152955082742317
+      },
+      {
+        "mask": 805306368,
+        "logical": [
+          28,
+          29
+        ],
+        "median_max_busy": 1.6,
+        "mean_max_busy": 10.456501182033097
+      },
+      {
+        "mask": 3145728,
+        "logical": [
+          20,
+          21
+        ],
+        "median_max_busy": 1.6,
+        "mean_max_busy": 11.3096926713948
+      },
+      {
+        "mask": 12582912,
+        "logical": [
+          22,
+          23
+        ],
+        "median_max_busy": 1.6,
+        "mean_max_busy": 12.12836879432624
+      },
+      {
+        "mask": 50331648,
+        "logical": [
+          24,
+          25
+        ],
+        "median_max_busy": 3.1,
+        "mean_max_busy": 13.174940898345154
+      },
+      {
+        "mask": 786432,
+        "logical": [
+          18,
+          19
+        ],
+        "median_max_busy": 4.7,
+        "mean_max_busy": 15.042789598108747
+      },
+      {
+        "mask": 192,
+        "logical": [
+          6,
+          7
+        ],
+        "median_max_busy": 6.2,
+        "mean_max_busy": 16.76808510638298
+      },
+      {
+        "mask": 201326592,
+        "logical": [
+          26,
+          27
+        ],
+        "median_max_busy": 7.7,
+        "mean_max_busy": 20.044444444444444
+      },
+      {
+        "mask": 48,
+        "logical": [
+          4,
+          5
+        ],
+        "median_max_busy": 9.2,
+        "mean_max_busy": 19.28368794326241
+      },
+      {
+        "mask": 49152,
+        "logical": [
+          14,
+          15
+        ],
+        "median_max_busy": 12.5,
+        "mean_max_busy": 22.74208037825059
+      },
+      {
+        "mask": 3072,
+        "logical": [
+          10,
+          11
+        ],
+        "median_max_busy": 20.3,
+        "mean_max_busy": 28.209692671394798
+      },
+      {
+        "mask": 3,
+        "logical": [
+          0,
+          1
+        ],
+        "median_max_busy": 30.3,
+        "mean_max_busy": 37.11300236406619
+      },
+      {
+        "mask": 768,
+        "logical": [
+          8,
+          9
+        ],
+        "median_max_busy": 55.4,
+        "mean_max_busy": 55.847517730496456
+      },
+      {
+        "mask": 12288,
+        "logical": [
+          12,
+          13
+        ],
+        "median_max_busy": 59.1,
+        "mean_max_busy": 58.239716312056736
+      }
+    ],
+    "selected_logical": 16,
+    "selected_affinity": 65536,
+    "source_samples_sha256": "a2064267c9019c1bb1b0f86946be760d2ec332b21ba3477917e5e69ac3ae2974",
+    "topology_identity_sha256": "8ca24bbdeee6459b6940b0fc8248c9b02952efcef045c3957f1c7a117fce59bc"
+  },
+  "policy_helper": "74e9943d75e2c99d1a3acd03a862d4494c8a67e6b4ece01fbfa9c91a19ba891a",
+  "purpose": "New matched primed-callback protocol A/A controls; source libraries unchanged, no ranking or source treatment.",
+  "equality": "A/B exact same absolute executable, arguments, dependencies, inputs, environment, priority and placement. Parent-only labels.",
+  "primary": "For each placement, all12 construction/complete64-query B/A median ratios in [.95,1.05] plus observer<=1% one logical CPU. Report regimes separately.",
+  "scope": "Only1000-entry uniform/clustered fixtures and exact new normalized/native workers in this epoch. No confidence/independence/Tier1/universal precision claim or all-competitor/source adoption.",
+  "budget": "Exactly72 workers, three per label/cell, one shuffled order. No retries/exclusions/sample expansion/core replacement or prior failed gate substitution.",
+  "calibration_us": {
+    "priming_all": 100000,
+    "measured_build": 1000000,
+    "measured_query_group": 300000
+  },
+  "warmup": "Both languages mixed3s, two exact complete callback primer cycles and1250ms settling after each. All15 records retained; formatting deferred until measured cycle completes.",
+  "observer": "Existing1Hz monitor on31, no target profiler/disassembly or delay override. UTC stamps outside final block loops.",
+  "note": "Diagnostic smoke and primer observations never enter medians. New native build retains pinned backend sources/lock/profile; wrapper/code generation is a new identity, not old-baseline substitution.",
+  "jobs": [
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 2,
+      "affinity": 4,
+      "regime": "native",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "A",
+      "mode": "rust"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 65536,
+      "regime": "fullopts",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "A",
+      "mode": "baseline"
+    },
+    {
+      "block": 1,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "uniform",
+      "alias": "B",
+      "mode": "baseline"
+    },
+    {
+      "block": 0,
+      "affinity": 4,
+      "regime": "default",
+      "size": 1000,
+      "distribution": "clustered",
+      "alias": "B",
+      "mode": "baseline"
+    }
+  ],
+  "rig": "7249f5938aff374d702797532e14b7578b75a3d6fe866c6f5610402cc4989257",
+  "common_driver": "1656f982737e35eb1e92dc0c20a071ec95856b845bacd976c7e41dc37b5bfa85",
+  "host_observer": "a327bc3e1fed1feddf53e0a1a7ec633da98f832796359c07f086851cb32a3d9c",
+  "host_identity": {
+    "pid": 54244,
+    "process_created_s": 1792443810.8764951,
+    "psutil_version": "7.2.2",
+    "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+    "logical_count": 32,
+    "physical_count": 16,
+    "cores": [
+      [
+        {
+          "group": 0,
+          "mask": 3,
+          "logical": [
+            0,
+            1
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 12,
+          "logical": [
+            2,
+            3
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 48,
+          "logical": [
+            4,
+            5
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 192,
+          "logical": [
+            6,
+            7
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 768,
+          "logical": [
+            8,
+            9
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 3072,
+          "logical": [
+            10,
+            11
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 12288,
+          "logical": [
+            12,
+            13
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 49152,
+          "logical": [
+            14,
+            15
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 196608,
+          "logical": [
+            16,
+            17
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 786432,
+          "logical": [
+            18,
+            19
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 3145728,
+          "logical": [
+            20,
+            21
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 12582912,
+          "logical": [
+            22,
+            23
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 50331648,
+          "logical": [
+            24,
+            25
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 201326592,
+          "logical": [
+            26,
+            27
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 805306368,
+          "logical": [
+            28,
+            29
+          ]
+        }
+      ],
+      [
+        {
+          "group": 0,
+          "mask": 3221225472,
+          "logical": [
+            30,
+            31
+          ]
+        }
+      ]
+    ],
+    "target_affinity": 4,
+    "target_core": {
+      "group": 0,
+      "mask": 12,
+      "logical": [
+        2,
+        3
+      ]
+    },
+    "monitor_logical": 31,
+    "monitor_affinity": [
+      31
+    ],
+    "monitor_priority": 16384,
+    "sample_interval_s": 1,
+    "limits": "Sampled OS CPU/load/memory pressure, not cache/memory-bandwidth counters or causal attribution. Working sets can share pages. Missing protected-process data is unavailable, not zero. No process command lines or environments collected."
+  },
+  "priority": "High creation flag; OS handle queries around communicate, not continuous sampling",
+  "affinity": "per-job",
+  "placements": [
+    4,
+    65536
+  ]
+}

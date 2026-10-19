@@ -1,0 +1,52 @@
+{
+  "workers": 3,
+  "managed_builds": {
+    "identities": {
+      "original-normalized": {
+        "caller": "c7ddac16b8e1f57732206386284b64a839b9902e941fce67b2dde4f979f74484",
+        "library": "5cc566c6b6e24a19e63fd22f9ae555500938406ecc15cf5afe87c06d809f5a39",
+        "source": "5c35180355b54b0520fa4042b44c93182d44df7f9d0330d1d1cae9736a20bb3a"
+      },
+      "original-legacy": {
+        "caller": "a387bb76a8b52a5a0e2ea2d53c033c67bb7f1b501ac1dbd22a22bc5bece03d4a",
+        "library": "5cc566c6b6e24a19e63fd22f9ae555500938406ecc15cf5afe87c06d809f5a39",
+        "source": "f322467f817232c7f1911cedb21368ded8c9139ee32da6798b5a512b305a1448"
+      },
+      "specialized-normalized": {
+        "caller": "9fd43f6dc148e85f21c347c5aeff8165ce40f6ce301e212afac9c67e731e68f0",
+        "library": "54c930dea49dd316320652221280cda4e99b0594344b990f90ae5b3b5c82598c",
+        "source": "5bb23f516e26e825fd844165d9a4d9db012f09c6e40989a29f9ddd5b088af141"
+      },
+      "specialized-legacy": {
+        "caller": "dd59a28db16fdd2c5b38f5ed19fca7c9d2c5b68b0aceb69a87662dd6aa9b87bb",
+        "library": "54c930dea49dd316320652221280cda4e99b0594344b990f90ae5b3b5c82598c",
+        "source": "acec38666105bec1595fb388ae2253d7a2a3a8af5da1c836fe666a8a67af1640"
+      }
+    },
+    "library_source_changed": false,
+    "fragment": "ecc47981166081d232db8c3c36426fcf87c978110188667a47d284263b62fa0b",
+    "record": "ecb9e1e1988ff3de2b15a238b346515bcabbbcc92dd69fb11646440c790f4029",
+    "policy": "Mixed3s requested by warm argument; two100ms complete callback primers,1250ms settling after each, deferred formatting; measured build1000ms/query300ms. No Tier1 guarantee."
+  },
+  "native": {
+    "binary": "D:\\Workspaces\\AI\\rtree-close-gap-20261019\\pipeline-native\\target\\x86_64-pc-windows-msvc\\release\\packed-worker.exe",
+    "sha256": "e414bfe691b73811322e6cb6c62ff6642ed4ad6fd140ba475ccb2bbd245a951d",
+    "library_source": "e22cd310f708941824d7f1617a8d5719d7fbf4150da94ba1e6a7bcb0cc106f51",
+    "wrapper": "5fa03dbdd1671ad21473d1c73f44381fb382f2d19ff251414d87b5c10ca7f5b7",
+    "cargo_manifest": "207fd37155936bca900b3dd4011e104137182379f94537157fe901bf60c800c9",
+    "cargo_lock": "4c39e4eb4da16c87807d5702c57ed9a173371212dda0c0fc444c8d0f9c3f23da",
+    "algorithm_source_unchanged": true,
+    "regime": "New primed-callback harness; never substituted for old Rust baseline."
+  },
+  "driver": "74e9943d75e2c99d1a3acd03a862d4494c8a67e6b4ece01fbfa9c91a19ba891a",
+  "cases": [
+    "managed-default",
+    "managed-fullopts",
+    "native-static"
+  ],
+  "fixture": "febc3e184248cd66ce5394856b9dd18d98ea08740ba8076142ee97f9be1c59ae",
+  "purpose": "Schema/callback qualification only. All15 primer/measured records retained, no library ranking or A/A pass claim.",
+  "affinity": 4,
+  "priority": "High",
+  "target_profiler": false
+}

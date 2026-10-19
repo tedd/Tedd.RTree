@@ -1,0 +1,164 @@
+{
+  "samples": 489,
+  "target_logical": null,
+  "sibling_logical": null,
+  "per_placement": [
+    {
+      "target_logical": 2,
+      "sibling_logical": 3,
+      "workers": 36,
+      "workers_overlapping_actual_sibling": 28,
+      "sibling_busy_samples_across_full_phase": 180,
+      "sibling_max_busy_across_full_phase": 90.6
+    },
+    {
+      "target_logical": 16,
+      "sibling_logical": 17,
+      "workers": 36,
+      "workers_overlapping_actual_sibling": 28,
+      "sibling_busy_samples_across_full_phase": 119,
+      "sibling_max_busy_across_full_phase": 78.5
+    }
+  ],
+  "observer": {
+    "samples": 489,
+    "completed_ns": 1792441620357445900,
+    "observer_window_cpu_s": 0.71875,
+    "observer_window_wall_s": 489.81924799998524,
+    "observer_percent_one_logical": 0.14673780234949477
+  },
+  "observer_quality_pass": true,
+  "minimum_worker_coverage_fraction": 0.9999837002638995,
+  "maximum_sampling_interval_s": 1.0065184,
+  "median_sampling_interval_s": 1.0016444,
+  "sibling_busy_samples": 271,
+  "sibling_max_busy_percent": 90.6,
+  "workers_overlapping_busy_sibling": 56,
+  "low_available_memory_samples": 0,
+  "minimum_available_memory_bytes": 73031286784,
+  "inventory_unavailable_cpu_before": 0,
+  "inventory_unavailable_cpu_after": 0,
+  "phase_average_top_surviving_processes": [
+    {
+      "pid": 4,
+      "name": "System",
+      "created_s": 0.0,
+      "cpu_s": 53935.06249999999,
+      "working_set_bytes": 37588992,
+      "private_bytes": 139264,
+      "page_faults": 310799,
+      "cpu_percent_one_logical": 16.851348321789843
+    },
+    {
+      "pid": 7228,
+      "name": "MsMpEng.exe",
+      "created_s": 1792051784.4454913,
+      "cpu_s": 40079.34374999999,
+      "working_set_bytes": 614854656,
+      "private_bytes": 717164544,
+      "page_faults": 294302834,
+      "cpu_percent_one_logical": 15.21434210563554
+    },
+    {
+      "pid": 42504,
+      "name": "msedgewebview2.exe",
+      "created_s": 1792291256.9657872,
+      "cpu_s": 3591.4375,
+      "working_set_bytes": 317435904,
+      "private_bytes": 519917568,
+      "page_faults": 137908580,
+      "cpu_percent_one_logical": 5.667777808343446
+    },
+    {
+      "pid": 65664,
+      "name": "ChatGPT.exe",
+      "created_s": 1792404098.6242845,
+      "cpu_s": 1256.015625,
+      "working_set_bytes": 518049792,
+      "private_bytes": 417075200,
+      "page_faults": 19321755,
+      "cpu_percent_one_logical": 4.635545648835087
+    },
+    {
+      "pid": 83940,
+      "name": "msedgewebview2.exe",
+      "created_s": 1792291254.027674,
+      "cpu_s": 2209.0625,
+      "working_set_bytes": 40067072,
+      "private_bytes": 276930560,
+      "page_faults": 2474481,
+      "cpu_percent_one_logical": 4.271414672321401
+    },
+    {
+      "pid": 16704,
+      "name": "explorer.exe",
+      "created_s": 1792051818.779827,
+      "cpu_s": 9527.796875,
+      "working_set_bytes": 874274816,
+      "private_bytes": 1046093824,
+      "page_faults": 56697819,
+      "cpu_percent_one_logical": 4.246083821781319
+    },
+    {
+      "pid": 97424,
+      "name": "ChatGPT.exe",
+      "created_s": 1792404099.691134,
+      "cpu_s": 1483.890625,
+      "working_set_bytes": 219484160,
+      "private_bytes": 293986304,
+      "page_faults": 4478818,
+      "cpu_percent_one_logical": 3.4956573745313766
+    },
+    {
+      "pid": 7752,
+      "name": "SSMS.exe",
+      "created_s": 1792395579.5571349,
+      "cpu_s": 1844.28125,
+      "working_set_bytes": 1803214848,
+      "private_bytes": 1722388480,
+      "page_faults": 3932950,
+      "cpu_percent_one_logical": 3.4418293171337013
+    },
+    {
+      "pid": 91968,
+      "name": "Cursor.exe",
+      "created_s": 1792400348.355676,
+      "cpu_s": 1610.78125,
+      "working_set_bytes": 651444224,
+      "private_bytes": 662577152,
+      "page_faults": 40850355,
+      "cpu_percent_one_logical": 3.2043525933204284
+    },
+    {
+      "pid": 78752,
+      "name": "FanControl.exe",
+      "created_s": 1792098749.0184565,
+      "cpu_s": 14014.796875,
+      "working_set_bytes": 306601984,
+      "private_bytes": 272297984,
+      "page_faults": 2670357,
+      "cpu_percent_one_logical": 3.175855386462836
+    },
+    {
+      "pid": 46916,
+      "name": "firefox.exe",
+      "created_s": 1792267034.3752782,
+      "cpu_s": 1376.875,
+      "working_set_bytes": 447078400,
+      "private_bytes": 514666496,
+      "page_faults": 16011932,
+      "cpu_percent_one_logical": 2.9953730763647486
+    },
+    {
+      "pid": 109256,
+      "name": "firefox.exe",
+      "created_s": 1792267033.316807,
+      "cpu_s": 2675.0625,
+      "working_set_bytes": 1255145472,
+      "private_bytes": 1397387264,
+      "page_faults": 38243632,
+      "cpu_percent_one_logical": 2.8307225478542124
+    }
+  ],
+  "limits": "Approximately aligned whole-process lifetimes include startup/validation/warmup/calibration; not query-only or causal evidence. One-Hz sampling misses shorter events. Phase inventories omit processes exiting before final inventory. No cache/bandwidth/frequency/PMU data. No exclusions or observer-cost subtraction."
+}

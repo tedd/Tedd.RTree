@@ -1,0 +1,98 @@
+{
+  "complete": true,
+  "workers": 72,
+  "placements": [
+    {
+      "affinity": 4,
+      "logical": 2,
+      "comparisons": 12,
+      "passes": 8,
+      "precision_passed": false,
+      "qualified": false,
+      "worst_absolute_alias_difference": 0.12689894327672935,
+      "failures": [
+        {
+          "affinity": 4,
+          "logical": 2,
+          "regime": "default",
+          "distribution": "uniform",
+          "operation": "queries",
+          "alias_a_us": 9.513051986694336,
+          "alias_b_us": 8.720849227905273,
+          "ratio": 0.916724647368994,
+          "passed": false
+        },
+        {
+          "affinity": 4,
+          "logical": 2,
+          "regime": "fullopts",
+          "distribution": "uniform",
+          "operation": "build",
+          "alias_a_us": 14.675774383544923,
+          "alias_b_us": 13.83187484741211,
+          "ratio": 0.942497103452406,
+          "passed": false
+        },
+        {
+          "affinity": 4,
+          "logical": 2,
+          "regime": "fullopts",
+          "distribution": "clustered",
+          "operation": "build",
+          "alias_a_us": 14.94539794921875,
+          "alias_b_us": 16.545919799804686,
+          "ratio": 1.1070912836194904,
+          "passed": false
+        },
+        {
+          "affinity": 4,
+          "logical": 2,
+          "regime": "fullopts",
+          "distribution": "clustered",
+          "operation": "queries",
+          "alias_a_us": 6.20840311050415,
+          "alias_b_us": 6.996242904663086,
+          "ratio": 1.1268989432767293,
+          "passed": false
+        }
+      ],
+      "regimes": {
+        "default": false,
+        "fullopts": false,
+        "native": true
+      }
+    },
+    {
+      "affinity": 65536,
+      "logical": 16,
+      "comparisons": 12,
+      "passes": 11,
+      "precision_passed": false,
+      "qualified": false,
+      "worst_absolute_alias_difference": 0.14779436434186133,
+      "failures": [
+        {
+          "affinity": 65536,
+          "logical": 16,
+          "regime": "native",
+          "distribution": "clustered",
+          "operation": "queries",
+          "alias_a_us": 10.997223997116087,
+          "alias_b_us": 12.622551727294923,
+          "ratio": 1.1477943643418613,
+          "passed": false
+        }
+      ],
+      "regimes": {
+        "default": true,
+        "fullopts": true,
+        "native": false
+      }
+    }
+  ],
+  "observer_quality_pass": true,
+  "library_speedup_claim": false,
+  "adopted": false,
+  "previous_failed_guards_unchanged": true,
+  "scope": "Only1000-entry uniform/clustered fixtures and exact new normalized/native workers in this epoch. No confidence/independence/Tier1/universal precision claim or all-competitor/source adoption."
+}

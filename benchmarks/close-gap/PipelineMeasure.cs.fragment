@@ -1,0 +1,54 @@
+var measurements = new List<PipelineObservation>(15);
+string phase = "";
+bool priming = false;
+
+void Measure(string name, Func<long> action)
+{
+    if (name.StartsWith("query", StringComparison.Ordinal) && action() != expectedGroups[int.Parse(name.AsSpan(5))])
+        throw new Exception("Timed query-group checksum differs.");
+    if (validateOnly) return;
+    int repetitions = 1;
+    double Run() { var sw = Stopwatch.StartNew(); for (int i = 0; i < repetitions; i++) sink ^= action(); return sw.Elapsed.TotalMilliseconds; }
+    double targetMs = priming ? 100 : name == "build" ? 1000 : 300;
+    while (Run() < targetMs) repetitions = checked(repetitions * 2);
+    long allocation = GC.GetAllocatedBytesForCurrentThread();
+    long start = DateTime.UtcNow.Ticks;
+    double ms = Run();
+    long end = DateTime.UtcNow.Ticks;
+    allocation = GC.GetAllocatedBytesForCurrentThread() - allocation;
+    measurements.Add(new(phase, name, ms * 1000, repetitions, allocation, start, end, targetMs * 1000));
+}
+
+void Cycle(string nextPhase, bool shortCalibration)
+{
+    phase = nextPhase;
+    priming = shortCalibration;
+    Measure("build", () => { buildSink = index.Build(); return n; });
+    for (int g = 0; g < 4; g++)
+    {
+        int group = g;
+        Measure($"query{g}", () => { long sum = 0; for (int q = group; q < queries.Length; q += 4) sum += index.Query(q); return sum; });
+    }
+}
+
+if (validateOnly) Cycle("validate", true);
+else
+{
+    Thread.Sleep(1); // Exercise this API before either settling interval.
+    Cycle("prime0", true);
+    Thread.Sleep(1250);
+    Cycle("prime1", true);
+    Thread.Sleep(1250);
+    Cycle("measured", false);
+    // Formatting and serialization occur after every measured operation.
+    foreach (var x in measurements)
+        if (x.Phase == "measured")
+            Console.WriteLine($"{x.Operation},{x.Microseconds / x.Repetitions:R},{x.Repetitions},{(double)x.Allocated / x.Repetitions:R}");
+    Console.Error.WriteLine("pipeline-records:" + System.Text.Json.JsonSerializer.Serialize(measurements));
+    Console.Error.WriteLine("pipeline-identity:" + System.Text.Json.JsonSerializer.Serialize(new {
+        pid = Environment.ProcessId, main_os_tid = PipelineNativeThread.Current(),
+        framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+        server_gc = System.Runtime.GCSettings.IsServerGC,
+        tiering = Environment.GetEnvironmentVariable("DOTNET_TieredCompilation"),
+        pgo = Environment.GetEnvironmentVariable("DOTNET_TieredPGO") }));
+}

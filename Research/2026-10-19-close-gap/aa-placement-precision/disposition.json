@@ -1,0 +1,87 @@
+{
+  "complete": true,
+  "workers": 72,
+  "placements": [
+    {
+      "affinity": 4,
+      "logical": 2,
+      "comparisons": 12,
+      "passes": 11,
+      "precision_passed": false,
+      "qualified": false,
+      "worst_absolute_alias_difference": 0.05368960649035981,
+      "failures": [
+        {
+          "affinity": 4,
+          "logical": 2,
+          "regime": "default",
+          "distribution": "uniform",
+          "operation": "queries",
+          "alias_a_us": 10.049459838867188,
+          "alias_b_us": 10.589011383056642,
+          "ratio": 1.0536896064903598,
+          "passed": false
+        }
+      ],
+      "regimes": {
+        "default": false,
+        "fullopts": true,
+        "native": true
+      }
+    },
+    {
+      "affinity": 65536,
+      "logical": 16,
+      "comparisons": 12,
+      "passes": 9,
+      "precision_passed": false,
+      "qualified": false,
+      "worst_absolute_alias_difference": 0.11207769554136937,
+      "failures": [
+        {
+          "affinity": 65536,
+          "logical": 16,
+          "regime": "default",
+          "distribution": "uniform",
+          "operation": "build",
+          "alias_a_us": 13.414696502685546,
+          "alias_b_us": 14.221352386474608,
+          "ratio": 1.0601322500011516,
+          "passed": false
+        },
+        {
+          "affinity": 65536,
+          "logical": 16,
+          "regime": "default",
+          "distribution": "uniform",
+          "operation": "queries",
+          "alias_a_us": 10.354767608642577,
+          "alias_b_us": 9.515137481689454,
+          "ratio": 0.9189136677241961,
+          "passed": false
+        },
+        {
+          "affinity": 65536,
+          "logical": 16,
+          "regime": "native",
+          "distribution": "clustered",
+          "operation": "build",
+          "alias_a_us": 22.89083251953125,
+          "alias_b_us": 20.32528076171875,
+          "ratio": 0.8879223044586306,
+          "passed": false
+        }
+      ],
+      "regimes": {
+        "default": false,
+        "fullopts": true,
+        "native": false
+      }
+    }
+  ],
+  "observer_quality_pass": true,
+  "library_speedup_claim": false,
+  "adopted": false,
+  "previous_failed_guards_unchanged": true,
+  "scope": "Only1000-entry uniform/clustered fixtures and exact retained normalized baseline/native binaries in this epoch. Not confidence intervals, independence, universal precision, observed Tier1 or complete competitor confirmation."
+}
