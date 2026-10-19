@@ -1,0 +1,96 @@
+{
+  "complete": true,
+  "workers": 144,
+  "observer_quality_pass": true,
+  "all_regimes_passed": false,
+  "adopted": false,
+  "all_competitor_matrix_complete": false,
+  "regimes": [
+    {
+      "regime": "fullopts",
+      "workers": 54,
+      "original_guard_failures": [
+        {
+          "size": 10000,
+          "distribution": "uniform",
+          "operation": "queries",
+          "specialized_us": 67.51157836914062,
+          "original_us": 55.698020935058594,
+          "rust_us": 75.37423934936523,
+          "original_ratio": 1.2121001291564042,
+          "rust_ratio": 0.8956850371148611
+        },
+        {
+          "size": 100000,
+          "distribution": "uniform",
+          "operation": "build",
+          "specialized_us": 3691.0876953125,
+          "original_us": 3300.908984375,
+          "rust_us": 7819.956249999999,
+          "original_ratio": 1.118203413903391,
+          "rust_ratio": 0.4720087398586789
+        }
+      ],
+      "original_guards_passed": false,
+      "rust_cells_won": 12,
+      "rust_ten_percent_passes": 11,
+      "rust_ten_percent_passed": false,
+      "adopted": false,
+      "regime_passed": false
+    },
+    {
+      "regime": "legacy",
+      "workers": 54,
+      "original_guard_failures": [
+        {
+          "size": 10000,
+          "distribution": "uniform",
+          "operation": "queries",
+          "specialized_us": 238.91336669921876,
+          "original_us": 87.187890625,
+          "rust_us": 76.40301895141602,
+          "original_ratio": 2.7402127174609436,
+          "rust_ratio": 3.127014743372138
+        }
+      ],
+      "original_guards_passed": false,
+      "rust_cells_won": 9,
+      "rust_ten_percent_passes": 9,
+      "rust_ten_percent_passed": false,
+      "adopted": false,
+      "regime_passed": false
+    },
+    {
+      "regime": "fallback",
+      "workers": 36,
+      "original_guard_failures": [
+        {
+          "size": 1000,
+          "distribution": "clustered",
+          "operation": "queries",
+          "specialized_us": 10.255463790893556,
+          "original_us": 8.49387149810791,
+          "rust_us": null,
+          "original_ratio": 1.2073956844270668,
+          "rust_ratio": null
+        },
+        {
+          "size": 10000,
+          "distribution": "uniform",
+          "operation": "queries",
+          "specialized_us": 73.02588958740235,
+          "original_us": 65.26896667480469,
+          "rust_us": null,
+          "original_ratio": 1.1188454989833938,
+          "rust_ratio": null
+        }
+      ],
+      "original_guards_passed": false,
+      "rust_cells_won": null,
+      "rust_ten_percent_passes": null,
+      "rust_ten_percent_passed": null,
+      "adopted": false,
+      "regime_passed": false
+    }
+  ]
+}

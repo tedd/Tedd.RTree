@@ -1,0 +1,935 @@
+{
+  "mode": "original",
+  "identity": {
+    "pid": 37768,
+    "main_os_tid": 67364,
+    "process_start_utc": "2026-10-19T19:24:36.225175Z",
+    "affinity": 4,
+    "framework": ".NET 10.0.13",
+    "server_gc": false,
+    "latency_mode": "Interactive",
+    "avx2": true,
+    "controls": {
+      "DOTNET_TieredCompilation": "1",
+      "DOTNET_TieredPGO": "1",
+      "DOTNET_EnableHWIntrinsic": "1",
+      "COMPlus_TieredCompilation": null,
+      "COMPlus_TieredPGO": null,
+      "COMPlus_EnableHWIntrinsic": null,
+      "DOTNET_TC_QuickJit": null,
+      "DOTNET_TC_QuickJitForLoops": null,
+      "COMPlus_TC_QuickJit": null,
+      "COMPlus_TC_QuickJitForLoops": null,
+      "DOTNET_JitMinOpts": null,
+      "COMPlus_JitMinOpts": null,
+      "DOTNET_JitStress": null,
+      "COMPlus_JitStress": null,
+      "CORECLR_ENABLE_PROFILING": "0",
+      "COR_ENABLE_PROFILING": "0"
+    },
+    "consumers": [
+      {
+        "type": "Indexes+<>c__DisplayClass3_1",
+        "method": "<Prepare>b__2",
+        "implementation": "IL",
+        "flags": 0
+      }
+    ]
+  },
+  "blocks": [
+    {
+      "operation": "build",
+      "observations": [
+        {
+          "Repetitions": 1,
+          "WallMs": 0.8439,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346794597888,
+          "EndUtcTicks": 639280346794603759
+        },
+        {
+          "Repetitions": 2,
+          "WallMs": 0.5379,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346794610493,
+          "EndUtcTicks": 639280346794615867
+        },
+        {
+          "Repetitions": 4,
+          "WallMs": 1.0354,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346794615900,
+          "EndUtcTicks": 639280346794626253
+        },
+        {
+          "Repetitions": 8,
+          "WallMs": 4.1403,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 1,
+          "Gen1": 1,
+          "Gen2": 1,
+          "StartUtcTicks": 639280346794626284,
+          "EndUtcTicks": 639280346794667684
+        },
+        {
+          "Repetitions": 16,
+          "WallMs": 6.1548,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346794667744,
+          "EndUtcTicks": 639280346794729290
+        },
+        {
+          "Repetitions": 32,
+          "WallMs": 12.4219,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 2,
+          "Gen1": 1,
+          "Gen2": 1,
+          "StartUtcTicks": 639280346794729351,
+          "EndUtcTicks": 639280346794853568
+        },
+        {
+          "Repetitions": 64,
+          "WallMs": 21.7049,
+          "ThreadMs": 0,
+          "ProcessMs": 15.625,
+          "Gen0": 2,
+          "Gen1": 2,
+          "Gen2": 2,
+          "StartUtcTicks": 639280346794853653,
+          "EndUtcTicks": 639280346795070697
+        },
+        {
+          "Repetitions": 128,
+          "WallMs": 49.7284,
+          "ThreadMs": 46.875,
+          "ProcessMs": 46.875,
+          "Gen0": 7,
+          "Gen1": 5,
+          "Gen2": 5,
+          "StartUtcTicks": 639280346795070798,
+          "EndUtcTicks": 639280346795568084
+        },
+        {
+          "Repetitions": 256,
+          "WallMs": 101.3188,
+          "ThreadMs": 93.75,
+          "ProcessMs": 109.375,
+          "Gen0": 12,
+          "Gen1": 10,
+          "Gen2": 10,
+          "StartUtcTicks": 639280346795568184,
+          "EndUtcTicks": 639280346796581379
+        },
+        {
+          "Repetitions": 512,
+          "WallMs": 199.7298,
+          "ThreadMs": 171.875,
+          "ProcessMs": 187.5,
+          "Gen0": 25,
+          "Gen1": 20,
+          "Gen2": 20,
+          "StartUtcTicks": 639280346796581496,
+          "EndUtcTicks": 639280346798578817
+        },
+        {
+          "Repetitions": 1024,
+          "WallMs": 388.4756,
+          "ThreadMs": 281.25,
+          "ProcessMs": 390.625,
+          "Gen0": 50,
+          "Gen1": 40,
+          "Gen2": 40,
+          "StartUtcTicks": 639280346798578938,
+          "EndUtcTicks": 639280346802463742
+        },
+        {
+          "Repetitions": 2048,
+          "WallMs": 771.5626,
+          "ThreadMs": 562.5,
+          "ProcessMs": 781.25,
+          "Gen0": 99,
+          "Gen1": 79,
+          "Gen2": 79,
+          "StartUtcTicks": 639280346802463849,
+          "EndUtcTicks": 639280346810179577
+        },
+        {
+          "Repetitions": 4096,
+          "WallMs": 1429.8862,
+          "ThreadMs": 1109.375,
+          "ProcessMs": 1421.875,
+          "Gen0": 182,
+          "Gen1": 143,
+          "Gen2": 143,
+          "StartUtcTicks": 639280346810179683,
+          "EndUtcTicks": 639280346824478739
+        },
+        {
+          "Repetitions": 4096,
+          "WallMs": 1338.0892,
+          "ThreadMs": 1125,
+          "ProcessMs": 1312.5,
+          "Gen0": 170,
+          "Gen1": 130,
+          "Gen2": 130,
+          "StartUtcTicks": 639280346824478856,
+          "EndUtcTicks": 639280346837859937
+        }
+      ]
+    },
+    {
+      "operation": "query0",
+      "observations": [
+        {
+          "Repetitions": 1,
+          "WallMs": 0.0073,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837868690,
+          "EndUtcTicks": 639280346837868757
+        },
+        {
+          "Repetitions": 2,
+          "WallMs": 0.0056,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837868790,
+          "EndUtcTicks": 639280346837868845
+        },
+        {
+          "Repetitions": 4,
+          "WallMs": 0.0091,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837868867,
+          "EndUtcTicks": 639280346837868957
+        },
+        {
+          "Repetitions": 8,
+          "WallMs": 0.0161,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837868978,
+          "EndUtcTicks": 639280346837869138
+        },
+        {
+          "Repetitions": 16,
+          "WallMs": 0.0314,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837869167,
+          "EndUtcTicks": 639280346837869481
+        },
+        {
+          "Repetitions": 32,
+          "WallMs": 0.0627,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837869508,
+          "EndUtcTicks": 639280346837870134
+        },
+        {
+          "Repetitions": 64,
+          "WallMs": 0.1249,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837870156,
+          "EndUtcTicks": 639280346837871403
+        },
+        {
+          "Repetitions": 128,
+          "WallMs": 0.252,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837871425,
+          "EndUtcTicks": 639280346837873945
+        },
+        {
+          "Repetitions": 256,
+          "WallMs": 0.4998,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837873966,
+          "EndUtcTicks": 639280346837878962
+        },
+        {
+          "Repetitions": 512,
+          "WallMs": 1.066,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837878985,
+          "EndUtcTicks": 639280346837889644
+        },
+        {
+          "Repetitions": 1024,
+          "WallMs": 2.1008,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837889669,
+          "EndUtcTicks": 639280346837910675
+        },
+        {
+          "Repetitions": 2048,
+          "WallMs": 4.253,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837910723,
+          "EndUtcTicks": 639280346837953252
+        },
+        {
+          "Repetitions": 4096,
+          "WallMs": 8.4478,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346837953310,
+          "EndUtcTicks": 639280346838037786
+        },
+        {
+          "Repetitions": 8192,
+          "WallMs": 17.7836,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346838037865,
+          "EndUtcTicks": 639280346838215699
+        },
+        {
+          "Repetitions": 16384,
+          "WallMs": 35.5192,
+          "ThreadMs": 31.25,
+          "ProcessMs": 31.25,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346838215768,
+          "EndUtcTicks": 639280346838570960
+        },
+        {
+          "Repetitions": 32768,
+          "WallMs": 77.9968,
+          "ThreadMs": 78.125,
+          "ProcessMs": 78.125,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346838571090,
+          "EndUtcTicks": 639280346839351059
+        },
+        {
+          "Repetitions": 65536,
+          "WallMs": 141.4732,
+          "ThreadMs": 140.625,
+          "ProcessMs": 140.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346839351206,
+          "EndUtcTicks": 639280346840765949
+        },
+        {
+          "Repetitions": 65536,
+          "WallMs": 145.506,
+          "ThreadMs": 156.25,
+          "ProcessMs": 156.25,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346840766139,
+          "EndUtcTicks": 639280346842221207
+        }
+      ]
+    },
+    {
+      "operation": "query1",
+      "observations": [
+        {
+          "Repetitions": 1,
+          "WallMs": 0.0062,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842221793,
+          "EndUtcTicks": 639280346842221851
+        },
+        {
+          "Repetitions": 2,
+          "WallMs": 0.0063,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842221881,
+          "EndUtcTicks": 639280346842221943
+        },
+        {
+          "Repetitions": 4,
+          "WallMs": 0.0107,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842221964,
+          "EndUtcTicks": 639280346842222071
+        },
+        {
+          "Repetitions": 8,
+          "WallMs": 0.0203,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842222092,
+          "EndUtcTicks": 639280346842222294
+        },
+        {
+          "Repetitions": 16,
+          "WallMs": 0.04,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842222315,
+          "EndUtcTicks": 639280346842222715
+        },
+        {
+          "Repetitions": 32,
+          "WallMs": 0.08,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842222743,
+          "EndUtcTicks": 639280346842223542
+        },
+        {
+          "Repetitions": 64,
+          "WallMs": 0.1592,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842223563,
+          "EndUtcTicks": 639280346842225155
+        },
+        {
+          "Repetitions": 128,
+          "WallMs": 0.3187,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842225176,
+          "EndUtcTicks": 639280346842228362
+        },
+        {
+          "Repetitions": 256,
+          "WallMs": 0.637,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842228383,
+          "EndUtcTicks": 639280346842234753
+        },
+        {
+          "Repetitions": 512,
+          "WallMs": 1.2801,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842234775,
+          "EndUtcTicks": 639280346842247576
+        },
+        {
+          "Repetitions": 1024,
+          "WallMs": 2.6198,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842247614,
+          "EndUtcTicks": 639280346842273810
+        },
+        {
+          "Repetitions": 2048,
+          "WallMs": 5.082,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842273851,
+          "EndUtcTicks": 639280346842324669
+        },
+        {
+          "Repetitions": 4096,
+          "WallMs": 12.2727,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842324693,
+          "EndUtcTicks": 639280346842447416
+        },
+        {
+          "Repetitions": 8192,
+          "WallMs": 20.7904,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842447501,
+          "EndUtcTicks": 639280346842655405
+        },
+        {
+          "Repetitions": 16384,
+          "WallMs": 46.1058,
+          "ThreadMs": 46.875,
+          "ProcessMs": 46.875,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346842655473,
+          "EndUtcTicks": 639280346843116532
+        },
+        {
+          "Repetitions": 32768,
+          "WallMs": 93.1547,
+          "ThreadMs": 93.75,
+          "ProcessMs": 93.75,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346843116685,
+          "EndUtcTicks": 639280346844048231
+        },
+        {
+          "Repetitions": 65536,
+          "WallMs": 187.1055,
+          "ThreadMs": 171.875,
+          "ProcessMs": 187.5,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346844048366,
+          "EndUtcTicks": 639280346845919438
+        },
+        {
+          "Repetitions": 65536,
+          "WallMs": 178.2458,
+          "ThreadMs": 187.5,
+          "ProcessMs": 187.5,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346845919653,
+          "EndUtcTicks": 639280346847702127
+        }
+      ]
+    },
+    {
+      "operation": "query2",
+      "observations": [
+        {
+          "Repetitions": 1,
+          "WallMs": 0.0323,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847703172,
+          "EndUtcTicks": 639280346847703490
+        },
+        {
+          "Repetitions": 2,
+          "WallMs": 0.0451,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847703526,
+          "EndUtcTicks": 639280346847703976
+        },
+        {
+          "Repetitions": 4,
+          "WallMs": 0.0815,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847704000,
+          "EndUtcTicks": 639280346847704814
+        },
+        {
+          "Repetitions": 8,
+          "WallMs": 0.1603,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847704837,
+          "EndUtcTicks": 639280346847706440
+        },
+        {
+          "Repetitions": 16,
+          "WallMs": 0.3204,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847706463,
+          "EndUtcTicks": 639280346847709666
+        },
+        {
+          "Repetitions": 32,
+          "WallMs": 0.6394,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847709696,
+          "EndUtcTicks": 639280346847716089
+        },
+        {
+          "Repetitions": 64,
+          "WallMs": 1.283,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847716112,
+          "EndUtcTicks": 639280346847728940
+        },
+        {
+          "Repetitions": 128,
+          "WallMs": 2.5588,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847728965,
+          "EndUtcTicks": 639280346847754554
+        },
+        {
+          "Repetitions": 256,
+          "WallMs": 5.4888,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847754578,
+          "EndUtcTicks": 639280346847809463
+        },
+        {
+          "Repetitions": 512,
+          "WallMs": 10.3302,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847809576,
+          "EndUtcTicks": 639280346847912876
+        },
+        {
+          "Repetitions": 1024,
+          "WallMs": 22.9031,
+          "ThreadMs": 31.25,
+          "ProcessMs": 31.25,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346847912926,
+          "EndUtcTicks": 639280346848141955
+        },
+        {
+          "Repetitions": 2048,
+          "WallMs": 45.2505,
+          "ThreadMs": 31.25,
+          "ProcessMs": 31.25,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346848142070,
+          "EndUtcTicks": 639280346848594572
+        },
+        {
+          "Repetitions": 4096,
+          "WallMs": 89.1592,
+          "ThreadMs": 93.75,
+          "ProcessMs": 93.75,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346848594714,
+          "EndUtcTicks": 639280346849486307
+        },
+        {
+          "Repetitions": 8192,
+          "WallMs": 191.1805,
+          "ThreadMs": 187.5,
+          "ProcessMs": 187.5,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346849486460,
+          "EndUtcTicks": 639280346851398281
+        },
+        {
+          "Repetitions": 8192,
+          "WallMs": 186.8626,
+          "ThreadMs": 171.875,
+          "ProcessMs": 187.5,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346851398433,
+          "EndUtcTicks": 639280346853267076
+        }
+      ]
+    },
+    {
+      "operation": "query3",
+      "observations": [
+        {
+          "Repetitions": 1,
+          "WallMs": 0.062,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853268408,
+          "EndUtcTicks": 639280346853269022
+        },
+        {
+          "Repetitions": 2,
+          "WallMs": 0.1062,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853269056,
+          "EndUtcTicks": 639280346853270117
+        },
+        {
+          "Repetitions": 4,
+          "WallMs": 0.197,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853270142,
+          "EndUtcTicks": 639280346853272111
+        },
+        {
+          "Repetitions": 8,
+          "WallMs": 0.3865,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853272135,
+          "EndUtcTicks": 639280346853275999
+        },
+        {
+          "Repetitions": 16,
+          "WallMs": 0.7817,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853276023,
+          "EndUtcTicks": 639280346853283839
+        },
+        {
+          "Repetitions": 32,
+          "WallMs": 1.5583,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853283889,
+          "EndUtcTicks": 639280346853299469
+        },
+        {
+          "Repetitions": 64,
+          "WallMs": 2.9734,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853299524,
+          "EndUtcTicks": 639280346853329257
+        },
+        {
+          "Repetitions": 128,
+          "WallMs": 5.6567,
+          "ThreadMs": 0,
+          "ProcessMs": 0,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853329301,
+          "EndUtcTicks": 639280346853385866
+        },
+        {
+          "Repetitions": 256,
+          "WallMs": 13.0584,
+          "ThreadMs": 15.625,
+          "ProcessMs": 15.625,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853385895,
+          "EndUtcTicks": 639280346853516476
+        },
+        {
+          "Repetitions": 512,
+          "WallMs": 25.7597,
+          "ThreadMs": 15.625,
+          "ProcessMs": 31.25,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853516560,
+          "EndUtcTicks": 639280346853774150
+        },
+        {
+          "Repetitions": 1024,
+          "WallMs": 59.1614,
+          "ThreadMs": 46.875,
+          "ProcessMs": 46.875,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346853774290,
+          "EndUtcTicks": 639280346854365908
+        },
+        {
+          "Repetitions": 2048,
+          "WallMs": 97.4154,
+          "ThreadMs": 109.375,
+          "ProcessMs": 109.375,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346854366028,
+          "EndUtcTicks": 639280346855340186
+        },
+        {
+          "Repetitions": 4096,
+          "WallMs": 209.509,
+          "ThreadMs": 203.125,
+          "ProcessMs": 203.125,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346855340313,
+          "EndUtcTicks": 639280346857435418
+        },
+        {
+          "Repetitions": 4096,
+          "WallMs": 209.6808,
+          "ThreadMs": 203.125,
+          "ProcessMs": 203.125,
+          "Gen0": 0,
+          "Gen1": 0,
+          "Gen2": 0,
+          "StartUtcTicks": 639280346857435669,
+          "EndUtcTicks": 639280346859532494
+        }
+      ]
+    }
+  ]
+}

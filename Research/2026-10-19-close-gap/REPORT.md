@@ -1292,3 +1292,174 @@ pass. Original checkout/integration branch remains main; no task worktree or
 branch exists. Active workspace D:\Workspaces\AI\rtree-close-gap-20261019 remains
 needed for remaining confirmations; no cleanup of active evidence, remote push,
 website update or production implementation adoption occurred.
+
+Continuation starting3acd3d4/main with clean checkout; prior turn classifies as
+progress (R26 completed and analyzed with archived evidence). DotNetLab workspace
+and profiles rediscovered unchanged, policy10ee442b0300c37f26b8b08596dc910e6b4995b77dbbf88bf880752b7727824e.
+Keep qualified external rig for native comparison/dependency-library treatment;
+do not claim DotNetLab entry-assembly normal-build promotion or unsupported .13
+capture generally. No controller/profile/host configuration changed.
+
+Freeze R27 specialized-high-confirmation before measurements:144 High-priority
+workers =54 normalized FullOpts +54 original scalar consumer with ordinary
+tiering/PGO +36 normalized hardware-disabled FullOpts. Each fixture/mode has
+three workers; exact original/specialized and static Rust (except disabled-ISA
+guard-only regime). Shared shuffled order seed191107, all six fixtures, actual
+OS class/affinity4 and exact output validation retained. Binary/input/runtime
+hashes must equal validated builds/R26, original source hashes unchanged. No
+new library/caller compilation in this phase; not fresh-build promotion.
+
+R27 per-regime gates: FullOpts and scalar legacy each require all12 complete
+operation medians <=.90x current matched Rust; all three regimes require every
+specialized/original build/complete-query ratio <=1.10. Retain query subgroups,
+all earlier failures and all new observations. No retry/sample expansion or
+exposure-based exclusion, old/new splicing or observer-cost subtraction. The
+shared one-Hz host observer has the same <=1% one-logical-CPU quality gate and
+SMT/memory exposure reporting as R26, bounded2400 samples, on logical31 at
+BelowNormal. No scans/builds/diagnostics/commits during the entire frozen run.
+Existing three-second mixed warmup applies to scalar tiered workers only;
+retained FullOpts/fallback consumers use their exact existing calibration.
+Outcome falsifier: any margin/guard failure prevents adoption claims and routes
+to the specific construction/query/caller mechanism rather than a favorable
+regime substitution. Scope remains all competitors and complete integration;
+these are runtime/consumer confirmations, not the final competitor matrix.
+
+R27 exec3972 terminal exit0: all144 workers exact-output/High/affinity checks
+pass, no retries/exclusions. All three performance-regime gates FAIL. FullOpts
+wins12/12 Rust cells but only11/12 have>=10% margin (1k uniform construction
+15.736 vs16.756us =6.09% lower time); original guards fail10k uniform queries
+67.512/55.698 =1.2121 and100k uniform build3691.088/3300.909 =1.1182.
+Scalar legacy wins9/12 Rust cells; loses1k uniform queries12.231/11.655,
+1k clustered queries10.571/10.506 and10k uniform queries238.913/76.403.
+The latter also fails original guard238.913/87.188 =2.7402. Fallback original
+guards fail1k clustered queries10.255/8.494 =1.2074 and10k uniform73.026/65.269
+=1.1188. Additive architecture preserves original bytes/type on large/fallback
+inputs but does not establish cross-process performance equivalence. Do not
+claim it remedied the original failure or substitute passing R26 cells.
+
+R27 host observer .1409% one logical CPU passes1% quality limit;930 samples,
+max interval1.010933s and minimum worker coverage99.9980%. Sibling logical3
+>10% busy514/930 samples, max77.6%;123/144 workers overlap, available memory
+minimum70.41GiB, no<10%-available samples. Whole-process overlap is not method
+or query-block attribution. Relevant10k uniform legacy observations include
+original300.001/85.177/87.188us and specialized328.467/238.913/69.829us. Thus
+unchanged main can also produce the slow class in this exact epoch. Neither
+High priority nor keeping original large code eliminates it. Sibling activity
+is recorded but no single exposure threshold explains every observation;
+retain CPU-time/prior no-GC evidence and avoid assigning a hardware cause.
+
+Next failure-localization gate: capture sampled CPU stacks and all emitted
+consumer/JIT versions in a bounded diagnostic run. Identify whether a captured
+slow case spends time in result consumption, traversal or another runtime path.
+This is diagnostic observation, not a guard replacement; fresh quiet performance
+confirmation remains necessary after any justified remedy. Construction prefix
+work reduction remains a separate candidate, not a cure for scalar variability.
+
+Freeze D28 before capture: tool qualification pilot (one specialized10k uniform
+scalar process), then exactly six diagnostic workers (original/specialized x3,
+shuffled seed191108). New diagnostic callers preserve D24 observed100 scalar
+body/loops, add UTC interval stamps and main OS thread identity outside loops;
+specialized construction uses the existing factory. Exact retained libraries,
+three-second mixed warmup, High/affinity4. Build/validate all8 fixture/hardware
+combinations before qualification; no library source changes. Installed
+dotnet-trace10.0.731102 interface inspected. EventPipe dotnet-common plus
+dotnet-sampled-thread-time,10ms process sampling interval,64MiB buffer, maximum
+one-minute capture, output<=128MiB. Collector Normal on logical31, targetHigh
+logical2; own tool identities recorded. Named diagnostic port suspends owned
+runtime until capture attaches; no arbitrary-process attachment or native
+profiler configuration. Startup/validation/warmup observations retained.
+
+All JitDisasm versions for consumer/query/search/run retained separately from
+stdout. Offline TraceEvent reader resolves managed stacks without native symbol
+downloads, records event loss, sample addresses and relevant method load events.
+UTC markers approximately align sampled main-thread stacks to >=100ms final
+and calibration blocks; boundaries are not exact per-operation timestamps.
+Frozen descriptive slow class remains complete64-query batch>150us. Samples
+identify observed frames, not CPU-seconds/calls/complete instructions; this
+EventPipe profile samples managed threads, not kernel on-CPU events. No native
+PMU/clock/cache claim. Six-job budget fixed regardless of reproduction; retain
+absent-slow/incomplete/lost evidence rather than expanding it or replacing R27.
+Primary sources: Microsoft diagnostic-port/dotnet-trace documentation and
+Microsoft PerfView TraceEvent programmer guide, URLs in the frozen protocol.
+
+D28 build62913 initially failed only offline reader compilation (explicit
+FastSerialization interface reference required); all8 caller checks had passed.
+Retain failed log, add existing installed dependency, complete reader build.
+Qualification pilot82264 completes with226 sampled-thread events and no reported
+loss. Initial TraceLog conversion strips method-load bookkeeping; preserve its
+JSON and raw trace, reprocess that same trace with KeepAllEvents (no new target
+run).64 relevant method records then bind five consumer versions/ranges. Actual
+main-thread median sample cadence31.434ms despite requested10ms; final100ms
+blocks have few samples. No assumption of actual100Hz or complete CPU coverage.
+
+D28 frozen six workers exec86964 terminal exit0, all exact outputs/High/affinity
+checks pass and no reported event loss. Slow class reproduces once: specialized
+000268.684us. All19 final consumer-bearing samples map to QuickJitted364bytes;
+only one109byte OSR version is additionally present, no full Tier1 consumer
+version. Traversal SearchLevel samples map to Optimized code (24 occurrences,
+including recursive frames). All four slow query-group threadCPU/wall .968..1.028,
+GC0/1/2 counts zero. Other five observations75.860..92.266us map all91 final
+consumer-bearing samples to OptimizedTier1 (478/491bytes). Slow consumer disasm
+calls List.GetEnumerator/MoveNext and OSR patchpoint helpers; optimized code
+inlines scalar enumeration. This is actual sampled code-version association,
+not previously hypothetical code-bloat attribution or hardware stall proof.
+It does not yet identify why promotion was delayed or quantify all overhead.
+
+Verified v10.0.13 CoreCLR source declares TC_CallCountingDelayMs100 and
+TC_DelaySingleProcMultiplier10; startup-like activity can perpetually postpone
+counting/higher-tier JIT, with multiplier for single-CPU affinity. Configuration
+source alone does not prove this mechanism caused D28. Freeze D29 diagnostic
+cut: same exact callers/libraries/clocks/profiler/code observer, High/affinity4,
+original/specialized x default versus only DOTNET_TC_CallCountingDelayMs=0 x3
+workers =12, seed191109. No preexisting overrides for the relevant delay/tiering
+knobs allowed. No retries, extra samples, exclusions or performance-guard
+replacement. Require every zero-delay worker <150us with observed consumer
+frames all OptimizedTier1, plus a reproduced default >150us/QuickJitted case to
+support the proposed delay contrast; absent control reproduction is inconclusive.
+Any treated slow/QuickJitted case falsifies the proposed remedy. This runtime
+configuration experiment is no library speedup or default-runtime adoption.
+
+D29 exec74061 terminal exit0, all12 captures correct, High/affinity4 and no
+reported event loss. No slow class in either arm; descriptive batch range
+78.326..111.914us. Thus frozen contrast is inconclusive: absent default slow
+control precludes a validated delay remedy. Several treated samples contain
+no separate consumer frame (possible inlining; not direct optimized-consumer
+evidence). Preserve that unavailability rather than relax the predefined gate.
+Do not set zero-delay globally, adopt it as a library fix, or attribute all past
+anomalies to the same cause. D28's direct QuickJitted-versus-Tier1 association
+remains supported for its actual captured slow/fast cases. Actual requested
+cadence10ms yielded main-thread median~31ms, so sample shares are descriptive.
+
+Next concrete source candidate M02: bounded construction scratch in the small
+compact constructor. Inspection finds transient int[Count] ordering and
+uint[Count] keys when workspace is null; both fully written before reading,
+not retained in fields. Count<2048 is already enforced before this path. At
+2047 entries their combined16,376bytes plus4,384byte extents and4,096byte sort
+histogram imply a maximum24,856bytes of explicit live constructor/sort scratch
+(excluding ordinary frames/alignment/probes). Evaluate replacing only these
+two temporary heap arrays with stack spans; workspace/fallback behavior remains
+unchanged. Stack initialization/probing may offset GC/allocation savings, so
+no speedup assumed and no SkipLocalsInit/unsafe delta bundled. Preserve complete
+semantic/reference/concurrency/precision checks, actual constructor code and
+held-out small-input builds/queries. R27's 1k uniform FullOpts construction win
+is only6.09%; a further~4.2% reduction is needed for the fixed10% Rust margin.
+This candidate is unimplemented and unmeasured at this checkpoint. Prefix-only
+Hilbert encoding remains a separate work-reduction alternative, not bundled.
+
+Checkpoint reproduction-20261019-r29.zip contains175 paths/164 unique blobs,
+6,859,521bytes, SHA2567290b0c7e7e8cc704acb44316dd340026e1c49d94fe8202cbda6e589e49964af.
+Every archive blob/path/size/hash read-back verified and parent R26 archive
+hash checked. Raw pilot/D28/D29 EventPipe files, exact diagnostic callers,
+reader dependencies and R27 host records are preserved; ETLX conversion caches
+are excluded. Existing R22/R26 parent archives remain required for full replay.
+No active benchmark/controller capture remains. Integration stays on original
+main; production src remains unchanged, no task worktree/branch and no remote
+push/publication. Active workspace D:\Workspaces\AI\rtree-close-gap-20261019 is
+still required for the goal's remaining source experiments and confirmations.
+
+Checkpoint validation: Python syntax and authoritative completed144/6/12-worker
+records verified, D28 final faster-consumer sample count91 checked directly,
+D29 inconclusive disposition asserted, production src diff empty. Source/docs
+staged whitespace check passes. Raw JIT output retains5,574 native-format
+whitespace findings and is deliberately not normalized, preserving artifact
+hashes. No performance/adoption gate is inferred from these repository checks.

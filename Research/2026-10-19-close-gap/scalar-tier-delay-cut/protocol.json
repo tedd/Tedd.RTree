@@ -1,0 +1,101 @@
+{
+  "jobs": [
+    [
+      1,
+      "zero-delay",
+      "original"
+    ],
+    [
+      2,
+      "default",
+      "specialized"
+    ],
+    [
+      2,
+      "zero-delay",
+      "original"
+    ],
+    [
+      2,
+      "zero-delay",
+      "specialized"
+    ],
+    [
+      1,
+      "default",
+      "original"
+    ],
+    [
+      0,
+      "default",
+      "specialized"
+    ],
+    [
+      0,
+      "zero-delay",
+      "specialized"
+    ],
+    [
+      1,
+      "zero-delay",
+      "specialized"
+    ],
+    [
+      2,
+      "default",
+      "original"
+    ],
+    [
+      1,
+      "default",
+      "specialized"
+    ],
+    [
+      0,
+      "default",
+      "original"
+    ],
+    [
+      0,
+      "zero-delay",
+      "original"
+    ]
+  ],
+  "seed": 191109,
+  "driver": "32b2be9726f5f5aa3a632126f3cda3eb76055681c90d0e61390b2515a0b5a763",
+  "builds": {
+    "identities": {
+      "original": {
+        "caller": "d18e78e00cdd687fafa16afb59de84dd41003db3d014c9ea016ed8a4886a3f7e",
+        "library": "5cc566c6b6e24a19e63fd22f9ae555500938406ecc15cf5afe87c06d809f5a39"
+      },
+      "specialized": {
+        "caller": "7409afa2a4713879c9054c220493fad7f1d0aa5402c08e0c486bdf291a1176d7",
+        "library": "54c930dea49dd316320652221280cda4e99b0594344b990f90ae5b3b5c82598c"
+      }
+    },
+    "clocks": "b0c75bfc942433286f65117f7ee93b15790cd7beed9a1968f864dbb4c0d61bb9",
+    "tool": "210c3e5200db7fb041e98b25d1cfd00ad0cb942d65148809704d9d566b18ab3a",
+    "trace_library": "7ad04f5abbd704e8bd9c7b29f9aeab951f20cdc5d5c8e701f256be52a6e8543e",
+    "reader": "45507a69bc64a8e655ddc29851d8d0c2199a137b81faf5cd047cc99c9109f140"
+  },
+  "fixture": "edee892d1c0e12fd1080c9f2738aee82f49b0839f98d0f4c6e499ad2d65f5834",
+  "runtime": "10.0.13",
+  "priority": "High",
+  "affinity": 4,
+  "collector_affinity": 2147483648,
+  "tiering": true,
+  "pgo": true,
+  "mixed_warmup_s": 3,
+  "query_calibration_ms": 100,
+  "requested_sampling_interval_ms": 10,
+  "treatment": "Only DOTNET_TC_CallCountingDelayMs=0 versus no override; exact same diagnostic callers/dependencies and observation configuration as D28. No library source change.",
+  "hypothesis": "Default single-CPU startup-like activity can perpetually delay call counting/promotion. Zero delay should produce optimized Tier1 consumer samples and remove the >150us slow class in both original/specialized.",
+  "falsifier": "Any zero-delay slow/QuickJitted final sample contradicts the proposed remedy. If default slow/QuickJitted behavior does not reproduce, the causal contrast remains inconclusive. No samples expanded.",
+  "primary": "Diagnostic only: all zero-delay workers below150us, have consumer samples and only optimized Tier1 consumer final samples; default at least one >150us worker with QuickJitted consumer samples required for reproduced-contrast support.",
+  "policy": "Exactly12 workers, no retries/exclusions/extra samples. Preserve D28 and all earlier failed performance guards. Runtime-knob intervention does not prove a library speedup or default-runtime steady-state confirmation.",
+  "sources": [
+    "https://raw.githubusercontent.com/dotnet/runtime/v10.0.13/src/coreclr/inc/clrconfigvalues.h",
+    "https://raw.githubusercontent.com/dotnet/runtime/v10.0.13/src/coreclr/vm/tieredcompilation.cpp"
+  ]
+}

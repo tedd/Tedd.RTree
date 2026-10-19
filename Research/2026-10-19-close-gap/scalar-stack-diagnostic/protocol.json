@@ -1,0 +1,65 @@
+{
+  "jobs": [
+    [
+      1,
+      "specialized"
+    ],
+    [
+      0,
+      "specialized"
+    ],
+    [
+      0,
+      "original"
+    ],
+    [
+      2,
+      "specialized"
+    ],
+    [
+      2,
+      "original"
+    ],
+    [
+      1,
+      "original"
+    ]
+  ],
+  "seed": 191108,
+  "driver": "148c54425fbc7afc11aa3e723216b57d42f240ca8d2c276d4f380f8599bb2eab",
+  "builds": {
+    "identities": {
+      "original": {
+        "caller": "d18e78e00cdd687fafa16afb59de84dd41003db3d014c9ea016ed8a4886a3f7e",
+        "library": "5cc566c6b6e24a19e63fd22f9ae555500938406ecc15cf5afe87c06d809f5a39"
+      },
+      "specialized": {
+        "caller": "7409afa2a4713879c9054c220493fad7f1d0aa5402c08e0c486bdf291a1176d7",
+        "library": "54c930dea49dd316320652221280cda4e99b0594344b990f90ae5b3b5c82598c"
+      }
+    },
+    "clocks": "b0c75bfc942433286f65117f7ee93b15790cd7beed9a1968f864dbb4c0d61bb9",
+    "tool": "210c3e5200db7fb041e98b25d1cfd00ad0cb942d65148809704d9d566b18ab3a",
+    "trace_library": "7ad04f5abbd704e8bd9c7b29f9aeab951f20cdc5d5c8e701f256be52a6e8543e",
+    "reader": "45507a69bc64a8e655ddc29851d8d0c2199a137b81faf5cd047cc99c9109f140"
+  },
+  "fixture": "edee892d1c0e12fd1080c9f2738aee82f49b0839f98d0f4c6e499ad2d65f5834",
+  "runtime": "10.0.13",
+  "affinity": 4,
+  "priority": "High",
+  "collector_affinity": 2147483648,
+  "collector_priority": "Normal",
+  "tiering": true,
+  "pgo": true,
+  "mixed_warmup_s": 3,
+  "query_calibration_ms": 100,
+  "requested_sampling_interval_ms": 10,
+  "observer": "Managed EventPipe sampled-thread stacks/runtime events from startup plus JitDisasm and outside-loop CPU/GC/UTC clocks. Not kernel on-CPU sampling.",
+  "objective": "Localize any reproduced >150us complete64-query scalar batch to traversal/consumer/runtime samples. Samples are not CPU-seconds, calls, individual latency, complete instruction causality or a promotion result.",
+  "policy": "Six fixed workers; pilot is tool qualification only. Keep all traces/losses/failures. No retries or extra samples if slow class absent. No diagnostic/quiet timing substitution.",
+  "sources": [
+    "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/diagnostic-port",
+    "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-trace",
+    "https://github.com/microsoft/perfview/blob/main/documentation/TraceEvent/TraceEventProgrammersGuide.md"
+  ]
+}

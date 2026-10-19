@@ -1,0 +1,823 @@
+[
+  {
+    "label": "000",
+    "mode": "specialized",
+    "operation": "query0",
+    "us": 3.8045837402343747,
+    "thread_cpu_wall_ratio": 1.0026582475458936,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 4,
+    "consumer_tiers": {
+      "QuickJitted": 3
+    },
+    "search_tiers": {},
+    "top_frames": {
+      "Tedd.RTree.Rectangle.Intersects(value class Tedd.RTree.Rectangle&)": 1,
+      "Tedd.RTree.PackedRTree`1[System.Int32].Search(value class Tedd.RTree.Rectangle,class System.Collections.Generic.List`1<!0>)": 1,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 1,
+      "System.Threading.Thread.<PollGC>g__PollGCWorker|70_0()": 1
+    },
+    "clock": {
+      "Repetitions": 32768,
+      "WallMs": 124.6686,
+      "ThreadMs": 125,
+      "ProcessMs": 125,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342772285095,
+      "EndUtcTicks": 639280342773531497
+    }
+  },
+  {
+    "label": "000",
+    "mode": "specialized",
+    "operation": "query1",
+    "us": 4.924899291992188,
+    "thread_cpu_wall_ratio": 0.968217073958152,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 5,
+    "consumer_tiers": {
+      "QuickJitted": 4
+    },
+    "search_tiers": {
+      "Optimized": 2
+    },
+    "top_frames": {
+      "Program+<>c__DisplayClass0_0.<<Main>$>g__Run|5(value class <>c__DisplayClass0_2&)": 1,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 2,
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 2
+    },
+    "clock": {
+      "Repetitions": 32768,
+      "WallMs": 161.3791,
+      "ThreadMs": 156.25,
+      "ProcessMs": 156.25,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342776742464,
+      "EndUtcTicks": 639280342778356265
+    }
+  },
+  {
+    "label": "000",
+    "mode": "specialized",
+    "operation": "query2",
+    "us": 81.79130859375,
+    "thread_cpu_wall_ratio": 1.0260667213504262,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 6,
+    "consumer_tiers": {
+      "QuickJitted": 6
+    },
+    "search_tiers": {
+      "Optimized": 3
+    },
+    "top_frames": {
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 3,
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 3
+    },
+    "clock": {
+      "Repetitions": 2048,
+      "WallMs": 167.5086,
+      "ThreadMs": 171.875,
+      "ProcessMs": 171.875,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342781508640,
+      "EndUtcTicks": 639280342783183741
+    }
+  },
+  {
+    "label": "000",
+    "mode": "specialized",
+    "operation": "query3",
+    "us": 178.16328125,
+    "thread_cpu_wall_ratio": 1.0277396524431153,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 6,
+    "consumer_tiers": {
+      "QuickJitted": 6
+    },
+    "search_tiers": {
+      "Optimized": 5
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 1,
+      "System.Buffer.MemmoveInternal(unsigned int8&,unsigned int8&,unsigned int)": 4,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 1
+    },
+    "clock": {
+      "Repetitions": 1024,
+      "WallMs": 182.4392,
+      "ThreadMs": 187.5,
+      "ProcessMs": 187.5,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342786769747,
+      "EndUtcTicks": 639280342788594157
+    }
+  },
+  {
+    "label": "001",
+    "mode": "specialized",
+    "operation": "query0",
+    "us": 2.240229797363281,
+    "thread_cpu_wall_ratio": 0.8514075810693271,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 5,
+    "consumer_tiers": {
+      "OptimizedTier1": 5
+    },
+    "search_tiers": {
+      "Optimized": 5
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 5
+    },
+    "clock": {
+      "Repetitions": 65536,
+      "WallMs": 146.8157,
+      "ThreadMs": 125,
+      "ProcessMs": 140.625,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342884215404,
+      "EndUtcTicks": 639280342885683566
+    }
+  },
+  {
+    "label": "001",
+    "mode": "specialized",
+    "operation": "query1",
+    "us": 2.9725357055664063,
+    "thread_cpu_wall_ratio": 0.9624856461307307,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 6,
+    "consumer_tiers": {
+      "OptimizedTier1": 5
+    },
+    "search_tiers": {
+      "Optimized": 5
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 5,
+      "Program+<>c__DisplayClass0_0.<<Main>$>g__Run|5(value class <>c__DisplayClass0_2&)": 1
+    },
+    "clock": {
+      "Repetitions": 65536,
+      "WallMs": 194.8081,
+      "ThreadMs": 187.5,
+      "ProcessMs": 187.5,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342889492449,
+      "EndUtcTicks": 639280342891440546
+    }
+  },
+  {
+    "label": "001",
+    "mode": "specialized",
+    "operation": "query2",
+    "us": 25.9882080078125,
+    "thread_cpu_wall_ratio": 1.0274998896171548,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 7,
+    "consumer_tiers": {
+      "OptimizedTier1": 7
+    },
+    "search_tiers": {
+      "Optimized": 5
+    },
+    "top_frames": {
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 2,
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 5
+    },
+    "clock": {
+      "Repetitions": 8192,
+      "WallMs": 212.8954,
+      "ThreadMs": 218.75,
+      "ProcessMs": 218.75,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342895245509,
+      "EndUtcTicks": 639280342897374483
+    }
+  },
+  {
+    "label": "001",
+    "mode": "specialized",
+    "operation": "query3",
+    "us": 53.404296875,
+    "thread_cpu_wall_ratio": 1.0000274293237756,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 4,
+    "consumer_tiers": {
+      "OptimizedTier1": 4
+    },
+    "search_tiers": {
+      "Optimized": 3
+    },
+    "top_frames": {
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 1,
+      "System.Buffer.MemmoveInternal(unsigned int8&,unsigned int8&,unsigned int)": 1,
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 2
+    },
+    "clock": {
+      "Repetitions": 2048,
+      "WallMs": 109.372,
+      "ThreadMs": 109.375,
+      "ProcessMs": 109.375,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342899391686,
+      "EndUtcTicks": 639280342900485413
+    }
+  },
+  {
+    "label": "002",
+    "mode": "original",
+    "operation": "query0",
+    "us": 2.817784118652344,
+    "thread_cpu_wall_ratio": 0.8461208135972833,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 6,
+    "consumer_tiers": {
+      "OptimizedTier1": 4
+    },
+    "search_tiers": {
+      "Optimized": 4
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 4,
+      "Program+<>c__DisplayClass0_3.<<Main>$>b__6()": 1,
+      "Program+<>c__DisplayClass0_0.<<Main>$>g__Run|5(value class <>c__DisplayClass0_2&)": 1
+    },
+    "clock": {
+      "Repetitions": 65536,
+      "WallMs": 184.6663,
+      "ThreadMs": 156.25,
+      "ProcessMs": 171.875,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342994633259,
+      "EndUtcTicks": 639280342996479931
+    }
+  },
+  {
+    "label": "002",
+    "mode": "original",
+    "operation": "query1",
+    "us": 3.4456085205078124,
+    "thread_cpu_wall_ratio": 0.9687287710009327,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 4,
+    "consumer_tiers": {
+      "OptimizedTier1": 4
+    },
+    "search_tiers": {
+      "Optimized": 2
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 2,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 2
+    },
+    "clock": {
+      "Repetitions": 32768,
+      "WallMs": 112.9057,
+      "ThreadMs": 109.375,
+      "ProcessMs": 109.375,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280342999265069,
+      "EndUtcTicks": 639280343000394127
+    }
+  },
+  {
+    "label": "002",
+    "mode": "original",
+    "operation": "query2",
+    "us": 24.8755615234375,
+    "thread_cpu_wall_ratio": 0.8434316122339418,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 7,
+    "consumer_tiers": {
+      "OptimizedTier1": 7
+    },
+    "search_tiers": {
+      "Optimized": 6
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 6,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 1
+    },
+    "clock": {
+      "Repetitions": 8192,
+      "WallMs": 203.7806,
+      "ThreadMs": 171.875,
+      "ProcessMs": 187.5,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343004492852,
+      "EndUtcTicks": 639280343006530677
+    }
+  },
+  {
+    "label": "002",
+    "mode": "original",
+    "operation": "query3",
+    "us": 61.12685546875,
+    "thread_cpu_wall_ratio": 0.8736873720921687,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 4,
+    "consumer_tiers": {
+      "OptimizedTier1": 4
+    },
+    "search_tiers": {
+      "Optimized": 1
+    },
+    "top_frames": {
+      "System.SpanHelpers.Memmove(unsigned int8&,unsigned int8&,unsigned int)": 1,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 3
+    },
+    "clock": {
+      "Repetitions": 2048,
+      "WallMs": 125.1878,
+      "ThreadMs": 109.375,
+      "ProcessMs": 109.375,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343008643886,
+      "EndUtcTicks": 639280343009895769
+    }
+  },
+  {
+    "label": "003",
+    "mode": "specialized",
+    "operation": "query0",
+    "us": 3.577618408203125,
+    "thread_cpu_wall_ratio": 1.066267228745882,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 4,
+    "consumer_tiers": {
+      "OptimizedTier1": 3
+    },
+    "search_tiers": {
+      "Optimized": 3
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 3,
+      "Program+<>c__DisplayClass0_0.<<Main>$>g__Run|5(value class <>c__DisplayClass0_2&)": 1
+    },
+    "clock": {
+      "Repetitions": 32768,
+      "WallMs": 117.2314,
+      "ThreadMs": 125,
+      "ProcessMs": 125,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343103959709,
+      "EndUtcTicks": 639280343105132029
+    }
+  },
+  {
+    "label": "003",
+    "mode": "specialized",
+    "operation": "query1",
+    "us": 2.6872039794921876,
+    "thread_cpu_wall_ratio": 0.8872366255821692,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 3,
+    "consumer_tiers": {
+      "OptimizedTier1": 3
+    },
+    "search_tiers": {
+      "Optimized": 3
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 3
+    },
+    "clock": {
+      "Repetitions": 32768,
+      "WallMs": 88.0543,
+      "ThreadMs": 78.125,
+      "ProcessMs": 93.75,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343107375403,
+      "EndUtcTicks": 639280343108255947
+    }
+  },
+  {
+    "label": "003",
+    "mode": "specialized",
+    "operation": "query2",
+    "us": 24.544104003906252,
+    "thread_cpu_wall_ratio": 1.0102439356766184,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 7,
+    "consumer_tiers": {
+      "OptimizedTier1": 7
+    },
+    "search_tiers": {
+      "Optimized": 6
+    },
+    "top_frames": {
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 1,
+      "System.SpanHelpers.Memmove(unsigned int8&,unsigned int8&,unsigned int)": 1,
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 5
+    },
+    "clock": {
+      "Repetitions": 8192,
+      "WallMs": 201.0653,
+      "ThreadMs": 203.125,
+      "ProcessMs": 203.125,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343112203769,
+      "EndUtcTicks": 639280343114214439
+    }
+  },
+  {
+    "label": "003",
+    "mode": "specialized",
+    "operation": "query3",
+    "us": 50.1265625,
+    "thread_cpu_wall_ratio": 0.7610131386178736,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 4,
+    "consumer_tiers": {
+      "OptimizedTier1": 4
+    },
+    "search_tiers": {
+      "Optimized": 1
+    },
+    "top_frames": {
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 3,
+      "System.Buffer.MemmoveInternal(unsigned int8&,unsigned int8&,unsigned int)": 1
+    },
+    "clock": {
+      "Repetitions": 2048,
+      "WallMs": 102.6592,
+      "ThreadMs": 78.125,
+      "ProcessMs": 93.75,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343116583819,
+      "EndUtcTicks": 639280343117610416
+    }
+  },
+  {
+    "label": "004",
+    "mode": "original",
+    "operation": "query0",
+    "us": 2.88253173828125,
+    "thread_cpu_wall_ratio": 0.9925382299258481,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 7,
+    "consumer_tiers": {
+      "OptimizedTier1": 5
+    },
+    "search_tiers": {
+      "Optimized": 4
+    },
+    "top_frames": {
+      "Program+<>c__DisplayClass0_0.<<Main>$>g__Run|5(value class <>c__DisplayClass0_2&)": 1,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 1,
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 4,
+      "Interop+Kernel32.GetProcessTimes(int,int64&,int64&,int64&,int64&)": 1
+    },
+    "clock": {
+      "Repetitions": 65536,
+      "WallMs": 188.9096,
+      "ThreadMs": 187.5,
+      "ProcessMs": 187.5,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343211587818,
+      "EndUtcTicks": 639280343213476927
+    }
+  },
+  {
+    "label": "004",
+    "mode": "original",
+    "operation": "query1",
+    "us": 3.0990478515624997,
+    "thread_cpu_wall_ratio": 1.0770598800980014,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 3,
+    "consumer_tiers": {
+      "OptimizedTier1": 2
+    },
+    "search_tiers": {
+      "Optimized": 2
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 2,
+      "Program+<>c__DisplayClass0_0.<<Main>$>g__Run|5(value class <>c__DisplayClass0_2&)": 1
+    },
+    "clock": {
+      "Repetitions": 32768,
+      "WallMs": 101.5496,
+      "ThreadMs": 109.375,
+      "ProcessMs": 109.375,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343215721105,
+      "EndUtcTicks": 639280343216736606
+    }
+  },
+  {
+    "label": "004",
+    "mode": "original",
+    "operation": "query2",
+    "us": 24.045922851562498,
+    "thread_cpu_wall_ratio": 1.1104951564643257,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 4,
+    "consumer_tiers": {
+      "OptimizedTier1": 4
+    },
+    "search_tiers": {
+      "Optimized": 4
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 4
+    },
+    "clock": {
+      "Repetitions": 4096,
+      "WallMs": 98.4921,
+      "ThreadMs": 109.375,
+      "ProcessMs": 109.375,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343218999543,
+      "EndUtcTicks": 639280343219984466
+    }
+  },
+  {
+    "label": "004",
+    "mode": "original",
+    "operation": "query3",
+    "us": 54.36181640625,
+    "thread_cpu_wall_ratio": 0.8420683894263157,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 4,
+    "consumer_tiers": {
+      "OptimizedTier1": 4
+    },
+    "search_tiers": {
+      "Optimized": 1
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 1,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 3
+    },
+    "clock": {
+      "Repetitions": 2048,
+      "WallMs": 111.333,
+      "ThreadMs": 93.75,
+      "ProcessMs": 109.375,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343222084566,
+      "EndUtcTicks": 639280343223197900
+    }
+  },
+  {
+    "label": "005",
+    "mode": "original",
+    "operation": "query0",
+    "us": 2.419058227539063,
+    "thread_cpu_wall_ratio": 0.7884674337718894,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 5,
+    "consumer_tiers": {
+      "OptimizedTier1": 5
+    },
+    "search_tiers": {
+      "Optimized": 5
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 5
+    },
+    "clock": {
+      "Repetitions": 65536,
+      "WallMs": 158.5354,
+      "ThreadMs": 125,
+      "ProcessMs": 156.25,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343317277088,
+      "EndUtcTicks": 639280343318862448
+    }
+  },
+  {
+    "label": "005",
+    "mode": "original",
+    "operation": "query1",
+    "us": 2.798197937011719,
+    "thread_cpu_wall_ratio": 0.9372476247759467,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 6,
+    "consumer_tiers": {
+      "OptimizedTier1": 5
+    },
+    "search_tiers": {
+      "Optimized": 4
+    },
+    "top_frames": {
+      "Program+<>c__DisplayClass0_3.<<Main>$>b__6()": 1,
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 4,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 1
+    },
+    "clock": {
+      "Repetitions": 65536,
+      "WallMs": 183.3827,
+      "ThreadMs": 171.875,
+      "ProcessMs": 171.875,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343322632305,
+      "EndUtcTicks": 639280343324466146
+    }
+  },
+  {
+    "label": "005",
+    "mode": "original",
+    "operation": "query2",
+    "us": 21.769213867187503,
+    "thread_cpu_wall_ratio": 1.0514014761115977,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 3,
+    "consumer_tiers": {
+      "OptimizedTier1": 3
+    },
+    "search_tiers": {
+      "Optimized": 2
+    },
+    "top_frames": {
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 1,
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 2
+    },
+    "clock": {
+      "Repetitions": 4096,
+      "WallMs": 89.1667,
+      "ThreadMs": 93.75,
+      "ProcessMs": 93.75,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343326438766,
+      "EndUtcTicks": 639280343327330437
+    }
+  },
+  {
+    "label": "005",
+    "mode": "original",
+    "operation": "query3",
+    "us": 48.873193359374994,
+    "thread_cpu_wall_ratio": 0.9366354854469325,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "final_main_samples": 6,
+    "consumer_tiers": {
+      "OptimizedTier1": 6
+    },
+    "search_tiers": {
+      "Optimized": 3
+    },
+    "top_frames": {
+      "Tedd.RTree.PackedRTree`1[System.Int32].SearchLevel(int32,int32,int32,value class Tedd.RTree.Rectangle&,class System.Collections.Generic.List`1<!0>)": 2,
+      "Indexes+<>c__DisplayClass3_1.<Prepare>b__2(class Tedd.RTree.IReadOnlySpatialIndex`2<value class Tedd.RTree.Rectangle,int32>,value class Tedd.RTree.Rectangle)": 3,
+      "System.SpanHelpers.Memmove(unsigned int8&,unsigned int8&,unsigned int)": 1
+    },
+    "clock": {
+      "Repetitions": 4096,
+      "WallMs": 200.1846,
+      "ThreadMs": 187.5,
+      "ProcessMs": 187.5,
+      "Gen0": 0,
+      "Gen1": 0,
+      "Gen2": 0,
+      "StartUtcTicks": 639280343331379247,
+      "EndUtcTicks": 639280343333381112
+    }
+  }
+]

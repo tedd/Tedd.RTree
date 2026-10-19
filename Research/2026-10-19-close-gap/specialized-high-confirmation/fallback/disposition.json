@@ -1,0 +1,394 @@
+{
+  "regime": "fallback",
+  "workers": 36,
+  "original_guard_failures": [
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "specialized_us": 10.255463790893556,
+      "original_us": 8.49387149810791,
+      "rust_us": null,
+      "original_ratio": 1.2073956844270668,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "specialized_us": 73.02588958740235,
+      "original_us": 65.26896667480469,
+      "rust_us": null,
+      "original_ratio": 1.1188454989833938,
+      "rust_ratio": null
+    }
+  ],
+  "original_guards_passed": false,
+  "rust_cells_won": null,
+  "rust_ten_percent_passes": null,
+  "rust_ten_percent_passed": null,
+  "comparisons": [
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "build",
+      "specialized_us": 45.518002319335935,
+      "original_us": 46.068051147460935,
+      "rust_us": null,
+      "original_ratio": 0.9880600803718758,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "specialized_us": 16.444308471679687,
+      "original_us": 16.944333648681642,
+      "rust_us": null,
+      "original_ratio": 0.9704901244646549,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "specialized_us": 1.1859474182128906,
+      "original_us": 1.284357452392578,
+      "rust_us": null,
+      "original_ratio": 0.9233780019757246,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "specialized_us": 1.2927101135253907,
+      "original_us": 1.4143768310546876,
+      "rust_us": null,
+      "original_ratio": 0.9139785700260862,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "specialized_us": 4.159341430664062,
+      "original_us": 4.602020263671875,
+      "rust_us": null,
+      "original_ratio": 0.9038077175578086,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "specialized_us": 9.759027099609375,
+      "original_us": 9.738201904296876,
+      "rust_us": null,
+      "original_ratio": 1.0021385051898863,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "build",
+      "specialized_us": 44.902905273437504,
+      "original_us": 45.27303466796875,
+      "rust_us": null,
+      "original_ratio": 0.9918245066352241,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "specialized_us": 10.255463790893556,
+      "original_us": 8.49387149810791,
+      "rust_us": null,
+      "original_ratio": 1.2073956844270668,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "specialized_us": 0.36014518737792967,
+      "original_us": 0.35252857208251953,
+      "rust_us": null,
+      "original_ratio": 1.0216056680183847,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "specialized_us": 0.513262939453125,
+      "original_us": 0.49966888427734374,
+      "rust_us": null,
+      "original_ratio": 1.0272061271044362,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "specialized_us": 4.6194580078125,
+      "original_us": 3.008917236328125,
+      "rust_us": null,
+      "original_ratio": 1.535255922642049,
+      "rust_ratio": null
+    },
+    {
+      "size": 1000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "specialized_us": 4.750653076171875,
+      "original_us": 4.587838745117188,
+      "rust_us": null,
+      "original_ratio": 1.0354882418716154,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "build",
+      "specialized_us": 644.3275878906251,
+      "original_us": 631.73544921875,
+      "rust_us": null,
+      "original_ratio": 1.0199326137031688,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "specialized_us": 73.02588958740235,
+      "original_us": 65.26896667480469,
+      "rust_us": null,
+      "original_ratio": 1.1188454989833938,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "specialized_us": 2.305012512207031,
+      "original_us": 2.3676025390624997,
+      "rust_us": null,
+      "original_ratio": 0.9735639636202399,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "specialized_us": 2.9833770751953126,
+      "original_us": 2.6214935302734377,
+      "rust_us": null,
+      "original_ratio": 1.1380447980293615,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "specialized_us": 26.1410888671875,
+      "original_us": 20.4071044921875,
+      "rust_us": null,
+      "original_ratio": 1.280979811574697,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "specialized_us": 40.4940185546875,
+      "original_us": 40.25390625,
+      "rust_us": null,
+      "original_ratio": 1.0059649442018437,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "build",
+      "specialized_us": 628.2851074218751,
+      "original_us": 655.216796875,
+      "rust_us": null,
+      "original_ratio": 0.9588965216069348,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "specialized_us": 32.81600570678711,
+      "original_us": 33.4520866394043,
+      "rust_us": null,
+      "original_ratio": 0.9809853137272481,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "specialized_us": 0.6237094879150391,
+      "original_us": 0.637325668334961,
+      "rust_us": null,
+      "original_ratio": 0.9786354432334498,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "specialized_us": 0.48313446044921876,
+      "original_us": 0.4883460998535156,
+      "rust_us": null,
+      "original_ratio": 0.9893279798776725,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "specialized_us": 6.0506744384765625,
+      "original_us": 6.314273071289063,
+      "rust_us": null,
+      "original_ratio": 0.9582535265997474,
+      "rust_ratio": null
+    },
+    {
+      "size": 10000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "specialized_us": 25.650244140625,
+      "original_us": 26.03936767578125,
+      "rust_us": null,
+      "original_ratio": 0.9850563370047511,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "build",
+      "specialized_us": 5923.825390625,
+      "original_us": 5998.773828124999,
+      "rust_us": null,
+      "original_ratio": 0.9875060404597008,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "queries",
+      "specialized_us": 534.892611694336,
+      "original_us": 525.0028289794922,
+      "rust_us": null,
+      "original_ratio": 1.0188375798546985,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query0",
+      "specialized_us": 3.4277374267578122,
+      "original_us": 3.0346954345703123,
+      "rust_us": null,
+      "original_ratio": 1.1295161246529346,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query1",
+      "specialized_us": 9.872015380859375,
+      "original_us": 8.15733642578125,
+      "rust_us": null,
+      "original_ratio": 1.2102008383102707,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query2",
+      "specialized_us": 116.64208984375,
+      "original_us": 119.87783203125001,
+      "rust_us": null,
+      "original_ratio": 0.9730080021245587,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "uniform",
+      "operation": "query3",
+      "specialized_us": 399.7736328125,
+      "original_us": 392.8431640625,
+      "rust_us": null,
+      "original_ratio": 1.0176418209199063,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "build",
+      "specialized_us": 5752.730078125001,
+      "original_us": 5889.55,
+      "rust_us": null,
+      "original_ratio": 0.9767690363652571,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "queries",
+      "specialized_us": 342.77249374389646,
+      "original_us": 344.0099746704101,
+      "rust_us": null,
+      "original_ratio": 0.9964027760308426,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query0",
+      "specialized_us": 0.5434638977050781,
+      "original_us": 0.5358402252197265,
+      "rust_us": null,
+      "original_ratio": 1.0142275106021117,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query1",
+      "specialized_us": 0.5951725006103517,
+      "original_us": 0.6183727264404297,
+      "rust_us": null,
+      "original_ratio": 0.9624818093714664,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query2",
+      "specialized_us": 82.57070312500001,
+      "original_us": 84.45473632812501,
+      "rust_us": null,
+      "original_ratio": 0.9776917993585923,
+      "rust_ratio": null
+    },
+    {
+      "size": 100000,
+      "distribution": "clustered",
+      "operation": "query3",
+      "specialized_us": 254.742578125,
+      "original_us": 262.20624999999995,
+      "rust_us": null,
+      "original_ratio": 0.9715351107191382,
+      "rust_ratio": null
+    }
+  ],
+  "adopted": false,
+  "regime_passed": false
+}

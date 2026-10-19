@@ -1,0 +1,41 @@
+{
+  "workers": 6,
+  "complete": true,
+  "slow_observations": [
+    {
+      "label": "000",
+      "mode": "specialized",
+      "job": [
+        1,
+        "specialized"
+      ],
+      "query_us": 268.6840728759766,
+      "slow": true,
+      "pid": 118996,
+      "main_os_tid": 77712,
+      "events_lost": 0,
+      "main_samples": 233,
+      "final_consumer_tiers": {
+        "QuickJitted": 19
+      },
+      "median_observed_sample_interval_ms": 31.7524,
+      "consumer_versions": [
+        {
+          "address": "0x7ffc65560f00",
+          "bytes": 364,
+          "tier": "QuickJitted"
+        },
+        {
+          "address": "0x7ffc655622a0",
+          "bytes": 109,
+          "tier": "OptimizedTier1OSR"
+        }
+      ]
+    }
+  ],
+  "zero_reported_event_loss": true,
+  "adopted": false,
+  "diagnostic_only": true,
+  "library_speedup_claim": false,
+  "prior_failed_guards_unchanged": true
+}
