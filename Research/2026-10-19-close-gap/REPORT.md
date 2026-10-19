@@ -1066,3 +1066,229 @@ and a frozen budget before data. Such a cut is caller/runtime research, never
 a library-only speedup claim. Specialized classes returning the original large
 backend directly remain an untested option authorized by the user. Full external
 competitors, integration and cleanup remain outstanding; goal remains active.
+
+## D23 caller/runtime localization
+
+Resumed main8bd2428 clean; previous goal turn is progress (fresh confirmations,
+retained contradictory failures, rejected R22, verified artifact checkpoint).
+Personal lifecycle/DotNetLab gates reread. Lab workspace/profiles rediscovered
+unchanged (workspace56ac7483d5f244c5bfeec9f6cfbb43fe, policy10ee442...); no
+controller/profiler/native configuration changes. Fixed inherited COMPlus/DOTNET
+tiering/QuickJit/MinOpts/Stress/R2R override checks found none in the host shell.
+Continue external .NET10.0.13 dependency-library rig, not lab promotion.
+
+Freeze D23 before data: exactly original/R21 library binaries, three scalar
+consumer policies (historical list foreach, CollectionsMarshal span foreach,
+AggressiveOptimization on the original consumer lambda with identical body).
+No SIMD consumer here, no search/source changes. The attribute is a deliberate
+runtime diagnostic: it bypasses initial tier and loses dynamic PGO according to
+Microsoft's .NET10 API contract; it is not a production recommendation or a
+library speedup. Windows GetThreadTimes measures user+kernel CPU accounting,
+not hardware cycles. Primary contracts:
+https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.methodimploptions?view=net-10.0
+https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getthreadtimes
+
+Add identical per-calibration-block CPU/thread/wall/GC-count observers to all
+three callers, outside each repeated-action loop. Buffer observations and emit
+after all timing; no per-query observer, profiler or diagnostic output in the
+measured run. CPU counters include boundary work/OS granularity; process CPU
+includes all target threads and is not query-method CPU attribution. Preserve
+all calibration/final blocks and observer-inclusive allocation (not library
+allocation). Query-group minimum300ms reduces coarse CPU accounting ambiguity;
+construction remains>=1s, mixed warmup3s. Record actual process/start/affinity,
+runtime/GC/ISA/control flags, warmup count and reflected lambda flags. Exact
+IDs/timed checksums, both hardware dispatches, actual emitted optimized caller
+precede36 fixed jobs: three shuffled blocks x three policies x two10k fixtures
+x two libraries, seed191104. All stop/failure policies unchanged.
+
+Predictions: if scalar-list enumeration/tiering is implicated, alternate scalar
+policies may remove the slow class with identical traversal/results; if they
+also vary, do not attribute it to the enumerator. Slow final block threadCPU/
+wall>=.8 contradicts mostly waiting/descheduling; <=.5 requires wait/background
+localization. These are coarse diagnostic distinctions, not statistical gates
+or exact GC/JIT/stall attribution. No captured code is presumed bound to an
+old slow quiet interval. D23 never replaces previous failures or qualifies
+production adoption. After the fixed budget, use the evidence to choose the
+next cut or a stable, explicitly disclosed full-application benchmark regime.
+
+D23 build session27848 terminal: all24 policy/library/distribution/hardware
+exact-result validations pass, including timed-group oracles. Actual R21 list
+consumer Tier1 815bytes/frame192/XMM6..9 saves; span Tier1 894/frame232/same
+saves; explicitly optimized original-body consumer FullOpts101bytes/frame32/no
+nonvolatile XMM saves. Reflected method flags verify the attribute's actual
+application. Preserve code-only output separately from36-process observations.
+Before measurements, fix descriptive slow-class thresholds using prior retained
+fast/slow ranges: complete64-query batch >150us uniform, >100us clustered.
+They select no observations for exclusion and establish no statistical rate.
+All classes/counters remain reported. Begin D23 under shared host lock; no
+builds, scans, diagnostics, commits or external load initiated during the run.
+
+D23 all36 processes terminal, exact IDs/group checks/flags pass. No slow class
+reproduces (0/36 at frozen150/100us thresholds). List original/R21 uniform
+83.042/86.611 us, clustered42.494/41.609; span73.397/75.399 and38.782/42.971;
+explicit optimized84.556/80.254 and41.846/42.983. Final query threadCPU/wall>=.8
+in142/144 blocks, <=.5 in0; this describes these normal blocks and cannot infer
+the absent old slow blocks' CPU share. Nonreproduction across all policies means
+no supported list-enumerator or tier cause; do not declare a remedy or replace
+failed legacy guards. Longer300ms block duration and observation bundle both
+differ from the old100ms quiet caller, so those factors require a controlled cut.
+
+Freeze D24 before new data: two-factor diagnostic, original/R21 unchanged
+libraries x two10k fixtures x three shuffled blocks x four caller regimes:
+exact old caller100ms; only old caller query threshold300ms; D23 list-observer
+caller threshold100ms; exact D23 list-observer caller300ms =48 jobs, seed191105.
+The observation factor includes D23 clocks, buffered metadata and warmup count,
+not a claim about one API's overhead. Three-second warmup/build>=1s unchanged.
+All outputs/old failures/calibration/final blocks retained; no extra attempts
+if the slow class is absent. Predictions: duration-associated variation differs
+consistently between100/300ms at both observer states; observer-associated
+variation differs between observation on/off at both durations. Interactions
+or no slow reproduction prevent unique attribution. Same descriptive150/100us
+slow thresholds, no exclusions/statistics/adoption gate, no source speedup claim.
+Only two new caller builds; reuse exact old100ms and D23 observed300ms binaries.
+Hardware-on/off exact checks and frozen content identities precede data. Read
+actual source/library/runtime identity, not assumptions about equivalent PIDs.
+
+D24 build75233 terminal: both newly built arms pass all16 exact-result/
+timed-group/fallback checks. Identity checks bind quiet100 to the exact old
+goal-legacy caller and observed300 to exact D23 list caller. Other source deltas
+are only100/300ms query calibration constants. Begin the frozen48-process
+diagnostic window with no concurrent scans/builds/commits/code capture.
+
+D24 all48 processes terminal with exact outputs. Two slow observations are
+captured, both original main in observed100 (uniform250.786us, clustered266.449).
+Quiet100 original/R21 uniform77.858/78.917, clustered47.671/48.854; neither slow.
+Other factor contrasts/interactions do not uniquely support duration or observer
+as the cause. No exclusions or old-data substitution. Directly captured slow
+query blocks show threadCPU/wall .879..1.097 (coarse accounting can exceed1),
+processCPU comparable and zeroGC0/1/2 collections. These two slow intervals are
+predominantly CPU execution, not waiting/descheduling/observed GC collections.
+They do not identify code versions, instructions, frequency or cache events.
+Earlier quiet slow blocks still lack such CPU evidence. See duration-observer-
+cut/CPU.md and all calibration data. dotnet-trace is installed and available
+for later sampled-stack localization; no capture or extra configuration occurred.
+
+The reproduction/observer limits are now explicit: slow scalar execution can
+occur in unchanged main itself, and R22 code reduction is no validated remedy.
+Do not turn this into a claim that R21 is universally safe. Exercise the user's
+previous authorization for specialized classes as a distinct architecture:
+add CompactPackedRTree<T> with the exact frozen R21 small implementation, using
+the original PackedRTree<T> as its fallback; keep every existing production
+source file unchanged. Add nongeneric PackedRTree.Create<T> returning the shared
+IReadOnlySpatialIndex. At construction, select compact only for count<2048,
+default capacity16 and AVX2; otherwise return the original concrete PackedRTree
+directly, avoiding the R21 wrapper on large indexes. Selection uses available
+construction information, no foreknowledge of queries or precomputed answers.
+
+This is an isolated-source prototype, not application to production. Before any
+new timing: assert original source hashes, full original tests, full tests rebound
+to Compact, short-precision/reference/concurrency oracles, explicit selection/
+argument/prefix/batch contracts at0/1/16/17/1000/2047/2048/2049 and capacities
+4/5/16/31/128, all six fixtures with normalized/legacy consumers and hardware
+on/off. Inspect actual large caller code. No new performance claim or timing
+budget exists yet. Construction refinement remains separate; after baseline
+architecture verification, freeze its comparison/guardrails before new data.
+
+Specialized build57154 terminal. All original/compact-rebound/full held-out,
+precision, selection/argument/prefix/batch, and24 consumer/fixture/hardware
+oracles pass. Original source hashes remain byte-identical. Actual10k scalar
+factory caller uses original PackedRTree.SearchLevel,508bytes/frame120/no
+nonvolatile XMM saves; normalized750bytes/frame136/onlyXMM6 save. There is no
+inlined Compact search path in this large caller. This proves architecture/code
+selection, not a performance win or absence of runtime/host variability.
+
+User steering: consider other-app CPU/memory interference, then run tests High
+priority. External contention was not ruled out by threadCPU near wall: SMT,
+cache, bandwidth and effective-frequency contention still consume thread time.
+Read-only topology confirms16physical/32logical CPUs, benchmark logical2 shares
+core with3; monitor assigned31 on another physical core. About71GiB physical
+memory available of128GiB, existing High-performance power scheme. CIM inventory
+queries were denied (not interpreted as zero); native topology/psutil available.
+No app stopped/reprioritized/affined, no global setting changed.
+
+First full-process four-sample host pilot was itself expensive (~70% one CPU
+on last interval), so reject it as a continuous observer. Preserve its outputs
+in the active workspace; no benchmark overlapped. Revised pilot takes process
+inventories only before/after a one-Hz lightweight CPU/memory/disk sampling
+window, on own BelowNormal process/core31. Four-second window uses .015625CPU s
+of4.009wall s (~.39% of one logical CPU, coarse accounting). Process inventory
+CPU is outside the sampling window. Data shows other apps active but does not
+establish causal interference or measure cache/bandwidth. Do not equate abundant
+free RAM with absent bandwidth contention. No command lines/environments read.
+
+Priority pilot: four fixed owned workers (factory selection, original and
+specialized exact-fixture checks, native diagnostic) all complete. Windows
+GetPriorityClass on retained process handles reports0x80 High before and after,
+GetProcessAffinityMask4; native/.NET outputs valid. Native pilot timings are
+diagnostic only. Common run helper adds an opt-in high_priority flag, default
+unchanged, and retains actual creation/exit/priority/affinity/user/kernel CPU
+identity. User-authorized priority applies equally to all future competing
+benchmark workers, not a hidden .NET-only advantage.
+
+Freeze R26 specialized-high-default before data: original/R21/specialized/exact
+static Rust x all six fixtures x three shuffled blocks =72 jobs, seed191106.
+All workers High/affinity4, ordinary PGO/three-second managed mixed warmup,
+>=1s managed construction/>=100ms managed query/native blocks. Normalized
+consumer unchanged; specialized differs only by factory construction route.
+Full source/runtime/input/dependency identities and old observations retained.
+Goal gate: all12 specialized/Rust whole-operation medians<=.90; every original
+guard<=1.10 and every small specialized/R21 build/query guard<=1.05. No claim
+that this confirms FullOpts, scalar legacy, fallback performance or all other
+competitors. One-Hz separate-core host observer, no target profiler/disassembly.
+Report SMT sibling busy>10%, physical available<10%, coverage/interval alignment,
+other-app phase CPU and monitor cost. Do not exclude/silently repeat exposed
+observations, subtract observer cost, or splice old/new epochs. Observer window
+CPU>1% one logical flags quality failure with all data still retained. Pure
+before/after inventories occur outside the entire benchmark window. No other
+builds/scans/diagnostics/commits during it. High priority is no guarantee against
+cache/bandwidth/SMT interference or all-app scheduling variability.
+
+R26 all72 workers terminal (exec38890 exit0), each exact-output oracle passes.
+Retained Windows handles report High0x80 and affinity4 for every .NET/Rust
+worker. Initial class is requested in CreateProcess; around-communicate handle
+queries are not continuous samples, and a short child can already have exited
+before the first query. Do not claim continuous priority or code-version capture.
+
+Fresh specialized normalized comparison passes12/12 >=10% static Rust margins,
+all original <=10% regression guards and all small R21 <=5% guards. Minimum
+Rust time reduction12.346% (1k uniform complete queries); 1k uniform build
+14.685 vs16.772us, complete queries10.163 vs11.594us. 1k clustered build16.038
+vs20.357, queries7.512 vs10.449us. Small clustered construction is4.892% slower
+than R21, narrowly within its5% guard; preserve that cost rather than infer
+factory overhead causality. Largest original whole-operation regression is
+10k uniform queries+5.661%, within10%. Larger factory instances return the
+unchanged original type; phase differences are not claimed source improvements.
+All subgroup/min/max observations remain in summary.json and samples.json.
+
+Host observer completed575 samples, .859375CPU s /576.030wall s =.149% of one
+logical CPU (<=1% quality gate passes). Median interval1.001675s, max1.031582s;
+minimum approximate whole-worker lifetime coverage99.9984%. Logical3, sharing
+benchmark logical2's physical core, exceeds10% busy in372/575 samples, max93.8%;
+63/72 workers overlap at least one such interval. Available physical memory
+minimum70.45GiB, none below10%. Substantial observed sibling activity prevents
+a contention-free claim; available RAM does not measure memory bandwidth.
+Preserve other-app phase CPU observations and all per-worker host alignment.
+No exposure-based exclusions, cell replacements, repeated favorable samples,
+causal slowdown inference or observer-cost subtraction. One-Hz lifetime overlap
+includes startup, validation, warmup and calibration and is not query-only
+exposure. Process inventories can omit processes exiting before final inventory;
+no effective-frequency/cache/bandwidth/PMU measurement exists.
+
+R26 is a successful High-priority normalized-consumer research epoch, not an
+all-competitor or universal-workload result. FullOpts, scalar legacy and disabled
+intrinsics performance confirmations of this additive architecture remain;
+earlier R21/R22 failed guards remain failed. No production source changed and
+no adoption/publication follows. Next gate: these matched confirmations, then
+any isolated construction refinement justified by their failure evidence.
+
+Checkpoint provenance: incremental reproduction-20261019-r26.zip preserves280
+paths/145 unique blobs,1,364,442bytes, SHA256
+b7682f6e3b3e1dc7110845e0467807f7f725ec9290334e51dc8ba77ca56c398f.
+All archive entries, sizes and hashes verified after writing; parent R22 archive
+hash checked and retained. Includes exact new callers/libraries/source/focused
+checks and both host-observer pilots, including the rejected expensive pilot.
+Python syntax, R26 disposition assertions, whitespace and unchanged src checks
+pass. Original checkout/integration branch remains main; no task worktree or
+branch exists. Active workspace D:\Workspaces\AI\rtree-close-gap-20261019 remains
+needed for remaining confirmations; no cleanup of active evidence, remote push,
+website update or production implementation adoption occurred.

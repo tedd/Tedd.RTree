@@ -1,0 +1,145 @@
+{
+  "samples": 575,
+  "observer": {
+    "samples": 575,
+    "completed_ns": 1792435454523552100,
+    "observer_window_cpu_s": 0.859375,
+    "observer_window_wall_s": 576.0304764999892,
+    "observer_percent_one_logical": 0.1491891549248638
+  },
+  "observer_quality_pass": true,
+  "minimum_worker_coverage_fraction": 0.9999837207741622,
+  "maximum_sampling_interval_s": 1.0315822,
+  "median_sampling_interval_s": 1.0016746,
+  "smt_sibling_busy_samples": 372,
+  "smt_sibling_max_busy_percent": 93.8,
+  "workers_overlapping_busy_sibling": 63,
+  "low_available_memory_samples": 0,
+  "minimum_available_memory_bytes": 75644010496,
+  "maximum_available_memory_bytes": 77442072576,
+  "inventory_unavailable_cpu_before": 0,
+  "inventory_unavailable_cpu_after": 0,
+  "phase_average_top_surviving_processes": [
+    {
+      "pid": 4,
+      "name": "System",
+      "created_s": 0.0,
+      "cpu_s": 52941.03124999999,
+      "working_set_bytes": 35500032,
+      "private_bytes": 135168,
+      "page_faults": 309705,
+      "cpu_percent_one_logical": 14.485066014678324
+    },
+    {
+      "pid": 23628,
+      "name": "VBCSCompiler.exe",
+      "created_s": 1792433087.7670722,
+      "cpu_s": 246.125,
+      "working_set_bytes": 442793984,
+      "private_bytes": 369852416,
+      "page_faults": 654795,
+      "cpu_percent_one_logical": 11.639929936809217
+    },
+    {
+      "pid": 68100,
+      "name": "firefox.exe",
+      "created_s": 1792396467.2631643,
+      "cpu_s": 1125.984375,
+      "working_set_bytes": 148774912,
+      "private_bytes": 147341312,
+      "page_faults": 263186,
+      "cpu_percent_one_logical": 10.234924466256574
+    },
+    {
+      "pid": 91748,
+      "name": "msedgewebview2.exe",
+      "created_s": 1792413173.0271652,
+      "cpu_s": 1647.25,
+      "working_set_bytes": 171601920,
+      "private_bytes": 121946112,
+      "page_faults": 10929405,
+      "cpu_percent_one_logical": 9.318968976800138
+    },
+    {
+      "pid": 109256,
+      "name": "firefox.exe",
+      "created_s": 1792267033.316807,
+      "cpu_s": 2338.3125,
+      "working_set_bytes": 1236647936,
+      "private_bytes": 1403023360,
+      "page_faults": 34115123,
+      "cpu_percent_one_logical": 8.638081710301549
+    },
+    {
+      "pid": 57212,
+      "name": "firefox.exe",
+      "created_s": 1792267033.5302453,
+      "cpu_s": 1761.359375,
+      "working_set_bytes": 205754368,
+      "private_bytes": 1199534080,
+      "page_faults": 1283584,
+      "cpu_percent_one_logical": 7.670789482497997
+    },
+    {
+      "pid": 42504,
+      "name": "msedgewebview2.exe",
+      "created_s": 1792291256.9657872,
+      "cpu_s": 3398.578125,
+      "working_set_bytes": 294035456,
+      "private_bytes": 513069056,
+      "page_faults": 129233044,
+      "cpu_percent_one_logical": 7.025027352763224
+    },
+    {
+      "pid": 99660,
+      "name": "devenv.exe",
+      "created_s": 1792395347.9659717,
+      "cpu_s": 3023.71875,
+      "working_set_bytes": 1572388864,
+      "private_bytes": 1735716864,
+      "page_faults": 5379643,
+      "cpu_percent_one_logical": 6.327928484681334
+    },
+    {
+      "pid": 16704,
+      "name": "explorer.exe",
+      "created_s": 1792051818.779827,
+      "cpu_s": 8946.0625,
+      "working_set_bytes": 799858688,
+      "private_bytes": 1011204096,
+      "page_faults": 53852192,
+      "cpu_percent_one_logical": 6.090158328126272
+    },
+    {
+      "pid": 95404,
+      "name": "msedgewebview2.exe",
+      "created_s": 1792413172.9167647,
+      "cpu_s": 1046.03125,
+      "working_set_bytes": 94281728,
+      "private_bytes": 98959360,
+      "page_faults": 615527,
+      "cpu_percent_one_logical": 6.090158328126272
+    },
+    {
+      "pid": 7228,
+      "name": "MsMpEng.exe",
+      "created_s": 1792051784.4454913,
+      "cpu_s": 38895.234375,
+      "working_set_bytes": 675033088,
+      "private_bytes": 816533504,
+      "page_faults": 287603305,
+      "cpu_percent_one_logical": 4.933730748517556
+    },
+    {
+      "pid": 83940,
+      "name": "msedgewebview2.exe",
+      "created_s": 1792291254.027674,
+      "cpu_s": 2109.3125,
+      "working_set_bytes": 10457088,
+      "private_bytes": 278573056,
+      "page_faults": 2241376,
+      "cpu_percent_one_logical": 4.504123306560113
+    }
+  ],
+  "limits": "Intervals approximately align OS CPU counters to whole-process UTC lifetimes, including startup/validation/warmup/calibration. Not query-only exposure or causal attribution. One-Hz samples miss shorter events. Phase inventories omit processes that exit before the final inventory. No cache, bandwidth, effective-frequency or PMU evidence. No exclusions or observer-cost subtraction."
+}

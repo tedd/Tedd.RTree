@@ -22,16 +22,46 @@ def save(name,value):
     staged=ROOT/'persistence.json';staged.write_text(json.dumps(value,indent=2),encoding='utf8')
     os.replace(staged,p)
 
-def run(cmd,name,env=None,timeout=300):
+def run(cmd,name,env=None,timeout=300,*,high_priority=False):
     command=list(map(str,cmd));start=time.time_ns()
     p=subprocess.Popen(command,cwd=ROOT,env=env or ENV,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-                       creationflags=subprocess.CREATE_NO_WINDOW)
+                       creationflags=subprocess.CREATE_NO_WINDOW | (subprocess.HIGH_PRIORITY_CLASS if high_priority else 0))
     # Record the process identity before waiting; do not infer OS creation time from this timestamp.
     with (REPORT/'launches.jsonl').open('a',encoding='utf8') as f:
-        f.write(json.dumps(dict(pid=p.pid,launch_ns=start,command=command,log=name))+'\n')
+        f.write(json.dumps(dict(pid=p.pid,launch_ns=start,command=command,log=name,
+            requested_priority='High' if high_priority else 'Inherited'))+'\n')
+    def process_identity():
+        k=ctypes.WinDLL('kernel32',use_last_error=True)
+        k.GetPriorityClass.argtypes=[ctypes.c_void_p];k.GetPriorityClass.restype=ctypes.c_uint
+        k.GetProcessAffinityMask.argtypes=[ctypes.c_void_p,ctypes.POINTER(ctypes.c_size_t),ctypes.POINTER(ctypes.c_size_t)]
+        k.GetProcessTimes.argtypes=[ctypes.c_void_p,*([ctypes.POINTER(ctypes.c_ulonglong)]*4)]
+        handle=ctypes.c_void_p(int(p._handle))  # CPython retains the owned process handle through communicate.
+        priority=k.GetPriorityClass(handle)
+        if not priority:raise ctypes.WinError(ctypes.get_last_error())
+        affinity=ctypes.c_size_t();system=ctypes.c_size_t()
+        if not k.GetProcessAffinityMask(handle,ctypes.byref(affinity),ctypes.byref(system)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        created,exited,kernel,user=(ctypes.c_ulonglong() for _ in range(4))
+        if not k.GetProcessTimes(handle,*map(ctypes.byref,(created,exited,kernel,user))):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return dict(pid=p.pid,priority_class=priority,affinity=affinity.value,
+                    process_creation_ns=(created.value-116444736000000000)*100,
+                    process_exit_ns=(exited.value-116444736000000000)*100 if exited.value else None,
+                    kernel_ticks=kernel.value,user_ticks=user.value)
+    before=None
+    if high_priority:
+        try:
+            before=process_identity()
+            if before['priority_class']!=0x80:raise RuntimeError(('High priority not applied',before))
+        except BaseException:
+            p.kill();p.wait();raise
     try:out,err=p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:p.kill();p.wait();raise
     log=REPORT/name;log.parent.mkdir(parents=True,exist_ok=True);log.write_bytes(out+b'\nSTDERR:\n'+err)
+    if high_priority:
+        after=process_identity()
+        save(name+'.process.json',dict(requested_priority='High',before=before,after=after,completed_ns=time.time_ns()))
+        if after['priority_class']!=0x80:raise RuntimeError(('High priority changed',after))
     if p.returncode:raise RuntimeError((command,p.returncode,out[-2000:],err[-2000:]))
     return out.decode('utf8',errors='replace')
 

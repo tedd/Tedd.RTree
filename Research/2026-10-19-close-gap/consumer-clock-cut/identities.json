@@ -1,0 +1,1514 @@
+[
+  {
+    "block": 1,
+    "policy": "optimized",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/000.txt",
+    "identity": {
+      "pid": 63528,
+      "process_start_utc": "2026-10-19T17:54:58.3669462Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "list",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/001.txt",
+    "identity": {
+      "pid": 72208,
+      "process_start_utc": "2026-10-19T17:55:12.0287177Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "span",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/002.txt",
+    "identity": {
+      "pid": 94632,
+      "process_start_utc": "2026-10-19T17:55:23.9273412Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "list",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/003.txt",
+    "identity": {
+      "pid": 83204,
+      "process_start_utc": "2026-10-19T17:55:37.0478372Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "optimized",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/004.txt",
+    "identity": {
+      "pid": 3480,
+      "process_start_utc": "2026-10-19T17:55:49.2971465Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "list",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/005.txt",
+    "identity": {
+      "pid": 81536,
+      "process_start_utc": "2026-10-19T17:56:01.9512592Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "optimized",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/006.txt",
+    "identity": {
+      "pid": 66160,
+      "process_start_utc": "2026-10-19T17:56:13.7262073Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "span",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/007.txt",
+    "identity": {
+      "pid": 105348,
+      "process_start_utc": "2026-10-19T17:56:27.143238Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "span",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/008.txt",
+    "identity": {
+      "pid": 120884,
+      "process_start_utc": "2026-10-19T17:56:38.2079328Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "optimized",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/009.txt",
+    "identity": {
+      "pid": 7012,
+      "process_start_utc": "2026-10-19T17:56:48.647857Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "optimized",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/010.txt",
+    "identity": {
+      "pid": 45580,
+      "process_start_utc": "2026-10-19T17:57:02.3512471Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "optimized",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/011.txt",
+    "identity": {
+      "pid": 93516,
+      "process_start_utc": "2026-10-19T17:57:16.7261497Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "optimized",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/012.txt",
+    "identity": {
+      "pid": 40248,
+      "process_start_utc": "2026-10-19T17:57:31.0720387Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "optimized",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/013.txt",
+    "identity": {
+      "pid": 85580,
+      "process_start_utc": "2026-10-19T17:57:44.5590183Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "optimized",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/014.txt",
+    "identity": {
+      "pid": 122956,
+      "process_start_utc": "2026-10-19T17:57:56.6582695Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "span",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/015.txt",
+    "identity": {
+      "pid": 75416,
+      "process_start_utc": "2026-10-19T17:58:11.6636177Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "span",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/016.txt",
+    "identity": {
+      "pid": 117180,
+      "process_start_utc": "2026-10-19T17:58:25.7958048Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "list",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/017.txt",
+    "identity": {
+      "pid": 29004,
+      "process_start_utc": "2026-10-19T17:58:38.5367906Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "optimized",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/018.txt",
+    "identity": {
+      "pid": 81740,
+      "process_start_utc": "2026-10-19T17:58:51.7940071Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "optimized",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/019.txt",
+    "identity": {
+      "pid": 28572,
+      "process_start_utc": "2026-10-19T17:59:04.6144449Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "optimized",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/020.txt",
+    "identity": {
+      "pid": 25524,
+      "process_start_utc": "2026-10-19T17:59:18.4559664Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "AggressiveOptimization",
+          "flags": 512
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "list",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/021.txt",
+    "identity": {
+      "pid": 56852,
+      "process_start_utc": "2026-10-19T17:59:32.7887224Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "span",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/022.txt",
+    "identity": {
+      "pid": 105068,
+      "process_start_utc": "2026-10-19T17:59:46.8303313Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "list",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/023.txt",
+    "identity": {
+      "pid": 59116,
+      "process_start_utc": "2026-10-19T18:00:01.0737026Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "list",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/024.txt",
+    "identity": {
+      "pid": 54060,
+      "process_start_utc": "2026-10-19T18:00:14.1751651Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "list",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/025.txt",
+    "identity": {
+      "pid": 86828,
+      "process_start_utc": "2026-10-19T18:00:26.913261Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "span",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/026.txt",
+    "identity": {
+      "pid": 58144,
+      "process_start_utc": "2026-10-19T18:00:39.2792064Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "span",
+    "distribution": "clustered",
+    "mode": "original",
+    "log": "consumer-clock-cut/027.txt",
+    "identity": {
+      "pid": 81700,
+      "process_start_utc": "2026-10-19T18:00:52.1313903Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "span",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/028.txt",
+    "identity": {
+      "pid": 40496,
+      "process_start_utc": "2026-10-19T18:01:07.2880285Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "list",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/029.txt",
+    "identity": {
+      "pid": 99016,
+      "process_start_utc": "2026-10-19T18:01:20.7799193Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "span",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/030.txt",
+    "identity": {
+      "pid": 76508,
+      "process_start_utc": "2026-10-19T18:01:33.6255843Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "list",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/031.txt",
+    "identity": {
+      "pid": 42672,
+      "process_start_utc": "2026-10-19T18:01:48.0087779Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "list",
+    "distribution": "uniform",
+    "mode": "r21",
+    "log": "consumer-clock-cut/032.txt",
+    "identity": {
+      "pid": 79492,
+      "process_start_utc": "2026-10-19T18:02:01.2598748Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 0,
+    "policy": "list",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/033.txt",
+    "identity": {
+      "pid": 90016,
+      "process_start_utc": "2026-10-19T18:02:14.3396476Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 2,
+    "policy": "span",
+    "distribution": "clustered",
+    "mode": "r21",
+    "log": "consumer-clock-cut/034.txt",
+    "identity": {
+      "pid": 63760,
+      "process_start_utc": "2026-10-19T18:02:27.8329948Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  },
+  {
+    "block": 1,
+    "policy": "span",
+    "distribution": "uniform",
+    "mode": "original",
+    "log": "consumer-clock-cut/035.txt",
+    "identity": {
+      "pid": 53488,
+      "process_start_utc": "2026-10-19T18:02:39.0385272Z",
+      "affinity": 4,
+      "framework": ".NET 10.0.13",
+      "server_gc": false,
+      "latency_mode": "Interactive",
+      "avx2": true,
+      "controls": {
+        "DOTNET_TieredCompilation": "1",
+        "DOTNET_TieredPGO": "1",
+        "DOTNET_EnableHWIntrinsic": "1",
+        "COMPlus_TieredCompilation": null,
+        "COMPlus_TieredPGO": null,
+        "COMPlus_EnableHWIntrinsic": null,
+        "DOTNET_TC_QuickJit": null,
+        "DOTNET_TC_QuickJitForLoops": null,
+        "COMPlus_TC_QuickJit": null,
+        "COMPlus_TC_QuickJitForLoops": null,
+        "DOTNET_JitMinOpts": null,
+        "COMPlus_JitMinOpts": null,
+        "DOTNET_JitStress": null,
+        "COMPlus_JitStress": null,
+        "CORECLR_ENABLE_PROFILING": "0",
+        "COR_ENABLE_PROFILING": "0"
+      },
+      "consumers": [
+        {
+          "type": "Indexes+<>c__DisplayClass3_1",
+          "method": "<Prepare>b__2",
+          "implementation": "IL",
+          "flags": 0
+        }
+      ]
+    }
+  }
+]
