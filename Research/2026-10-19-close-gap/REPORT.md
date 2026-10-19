@@ -591,3 +591,40 @@ requested QueryGroup code is FullOpts 81 bytes and requested Prepared.Query
 FullOpts 69 bytes. Four diagnostic runs are retained and excluded from timings.
 Build controller session 13188 is terminal. Freeze the implemented 90-job
 factorial under the already declared seed 191093; no quiet data exists yet.
+
+## Caller-factorial disposition
+
+All 90 jobs completed, with exact IDs/individual checksums and independent timed-
+group checksums. Reject every remedy under the frozen criteria; retain the
+unchanged caller. Group-only small uniform ratio 1.0288 (fails primary) and 10k
+uniform query guard 1.4482x; Prepared-only primary 1.0220 (fails), no guards;
+both primary 0.8927 (10.73% lower queries), but 100k clustered construction
+guard 1.2380x. Both nominally wins all twelve static-Rust cells, with a minimum
+3.04% margin, but this is not an adoption pass. Unchanged control small uniform
+queries 11.966 us, group 12.311, prepared 12.229, both 10.682, Rust 11.620.
+The additive small-uniform interaction is -1.8916 us descriptively; individual
+flags do not predict their combination. No statistical causal decomposition.
+
+No library code changed between factorial arms. The construction difference
+therefore has no demonstrated library-source cause; profiles, warmup/GC state,
+code placement and uncontrolled host state remain alternatives. Do not erase
+that guard or infer a measured GC/clock explanation. The prior isolated R13
+diagnostic did not explain the spread. A future clean comparison may require
+better controlled construction state, but must keep the present observations.
+
+Research checkpoint 6d71964 is on main, without production src modifications or
+remote push. Session 84398 is terminal. Goal remains active; no verified source
+yet satisfies the ordinary-runtime margin and all adoption duties.
+
+Next implementation priority is the already recorded lossless float-bound
+candidate, preserving double fallback and exact arbitrary-double queries. Its
+source, detailed test/measurement protocol and actual code still need to be
+prepared before observations. Construction counter-candidate M02: use bounded
+stack spans for the small backend's numeric order/key scratch instead of two
+heap arrays, with existing initialization and full-write invariants retained.
+At <=2047 entries, those spans plus extents/histogram need <26 KiB along this
+constructor call chain. Stack/probe cost is an explicit counter-risk; no
+SkipLocalsInit or unsafe compilation flag is proposed without separate evidence.
+These source mechanisms must be measured independently before combination.
+Frozen R15 fallback/legacy phases and the complete external matrix remain
+pending; no source has been promoted and no website result is updated.

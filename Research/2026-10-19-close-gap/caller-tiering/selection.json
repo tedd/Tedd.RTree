@@ -1,0 +1,48 @@
+{
+  "selected": "unchanged",
+  "dispositions": {
+    "group": {
+      "primary_ratio": 1.0287849100844544,
+      "guard_failures": [
+        {
+          "size": 10000,
+          "distribution": "uniform",
+          "operation": "queries",
+          "ratio": 1.448208912951372
+        }
+      ],
+      "passed": false,
+      "static_rust_cells_won": 10,
+      "smallest_rust_time_reduction": -0.2091044764582859,
+      "library_algorithm_change": false,
+      "independently_confirmed": false
+    },
+    "prepared": {
+      "primary_ratio": 1.0219711662513582,
+      "guard_failures": [],
+      "passed": false,
+      "static_rust_cells_won": 11,
+      "smallest_rust_time_reduction": -0.05242336790300617,
+      "library_algorithm_change": false,
+      "independently_confirmed": false
+    },
+    "both": {
+      "primary_ratio": 0.8926759952561566,
+      "guard_failures": [
+        {
+          "size": 100000,
+          "distribution": "clustered",
+          "operation": "build",
+          "ratio": 1.2379529014489472
+        }
+      ],
+      "passed": false,
+      "static_rust_cells_won": 12,
+      "smallest_rust_time_reduction": 0.03040963403272401,
+      "library_algorithm_change": false,
+      "independently_confirmed": false
+    }
+  },
+  "small_uniform_additive_interaction_us": -1.8916168212890607,
+  "inference": "Descriptive caller-only factorial; no independence, significance or index-algorithm speedup claim."
+}

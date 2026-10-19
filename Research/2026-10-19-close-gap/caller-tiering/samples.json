@@ -1,0 +1,4502 @@
+[
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 20.7576171875,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 1.0050132751464842,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 1.2158065795898438,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 2.579412841796875,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 3.300262451171875,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 20.4967529296875,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.18845367431640625,
+    "repetitions": 1048576,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.2699993133544922,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 2.58035888671875,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 7.420428466796875,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 366.013134765625,
+    "repetitions": 4096,
+    "allocated": 501836.50390625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 1.8104843139648437,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 2.436900329589844,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 20.41641845703125,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 31.811791992187498,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 16.502154541015628,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.8960296630859376,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 1.116112518310547,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 2.546366882324219,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 3.2865570068359373,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 355.8525146484375,
+    "repetitions": 4096,
+    "allocated": 501827.392578125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 3.0883056640624997,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 3.953970336914063,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 26.54677734375,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 58.664453125,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 3379.449609375,
+    "repetitions": 512,
+    "allocated": 5013968.8125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 2.5811386108398438,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 7.335827636718751,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 99.82255859375,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 270.10390625,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 365.628857421875,
+    "repetitions": 4096,
+    "allocated": 501845.1640625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 2.0239532470703123,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 2.4743026733398437,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 20.32200927734375,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 31.132373046875,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 430.6571044921875,
+    "repetitions": 4096,
+    "allocated": 501840.4609375
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 4.789572143554688,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 5.512234497070312,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 31.9840576171875,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 63.21103515625,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 16.7992919921875,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.6578487396240235,
+    "repetitions": 262144,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.6778980255126953,
+    "repetitions": 262144,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 2.3199371337890624,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 7.964263916015625,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 3246.30859375,
+    "repetitions": 512,
+    "allocated": 5014143.609375
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.5536621093749999,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.6037059783935547,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 56.041943359375,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 149.63837890625,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 368.432958984375,
+    "repetitions": 4096,
+    "allocated": 501834.921875
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 2.1363449096679688,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 3.0137664794921877,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 18.3712158203125,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 31.641015624999998,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 15.318978118896485,
+    "repetitions": 131072,
+    "allocated": 48112.00030517578
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 1.2290763854980469,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 1.5652175903320313,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 2.9652282714843747,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 6.551116943359375,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 16.78416748046875,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.6494293212890625,
+    "repetitions": 262144,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.6842247009277344,
+    "repetitions": 262144,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 2.3337860107421875,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 7.9631713867187495,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 425.6973876953125,
+    "repetitions": 4096,
+    "allocated": 501843.0390625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 0.8649116516113281,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 0.7532123565673828,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 4.971371459960938,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 15.1655029296875,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 426.324755859375,
+    "repetitions": 4096,
+    "allocated": 501832.7734375
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.6604469299316407,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.5760749816894531,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 4.9474365234375,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 15.31942138671875,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 3277.9587890625003,
+    "repetitions": 512,
+    "allocated": 5014309.859375
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.49630317687988285,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 0.5897312164306641,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 60.3421875,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 149.47480468749998,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 408.498095703125,
+    "repetitions": 4096,
+    "allocated": 501836.18359375
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 3.2805419921874996,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 4.32098388671875,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 20.71875,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 35.381518554687496,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 362.25712890625,
+    "repetitions": 2048,
+    "allocated": 501824.15625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 1.9455001831054688,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 2.5273086547851564,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 20.2087890625,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 33.4795654296875,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 3397.154296875,
+    "repetitions": 512,
+    "allocated": 5014005.03125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.5422271728515625,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.6092365264892577,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 56.183740234375,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 144.39267578125,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 17.014244079589844,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.7309844970703125,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.7851150512695312,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 2.4006027221679687,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 3.605154418945313,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 3389.1416015625,
+    "repetitions": 512,
+    "allocated": 5014219.046875
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.510586166381836,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.5602207183837891,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 56.998828124999996,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 148.7240234375,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 457.266015625,
+    "repetitions": 4096,
+    "allocated": 501839.162109375
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 0.8787925720214844,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 0.7224945068359375,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 5.087420654296875,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 14.66800537109375,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 556.4078125,
+    "repetitions": 256,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.3198080062866211,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.253955078125,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 8.498834228515625,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 58.072802734375,
+    "repetitions": 2048,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 3189.3783203125,
+    "repetitions": 512,
+    "allocated": 5014239.96875
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 2.6548370361328124,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 7.232122802734375,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 97.80742187499999,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 266.76914062500003,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 3433.63203125,
+    "repetitions": 512,
+    "allocated": 5014256.03125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 2.5975006103515628,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 7.112738037109375,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 122.246923828125,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 322.4669921875,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 582.84140625,
+    "repetitions": 256,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.3257478713989258,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.2567268371582031,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 8.667486572265625,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 57.164111328124996,
+    "repetitions": 2048,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 16.273767089843748,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 1.3489677429199218,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 1.2565040588378906,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 2.6515472412109378,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 5.42491455078125,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 17.46794891357422,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.8788131713867188,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 1.142510223388672,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 2.7060791015624996,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 3.2922607421874996,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 679.880078125,
+    "repetitions": 256,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 1.4136772155761719,
+    "repetitions": 131072,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 1.6625564575195313,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 15.309912109375,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 57.912890625,
+    "repetitions": 2048,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 3522.37109375,
+    "repetitions": 512,
+    "allocated": 5014091.703125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 0.5019393920898437,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 0.7725929260253906,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 54.634375,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 146.24785156250002,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 16.83729705810547,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.592557144165039,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.8517692565917969,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 2.3222274780273438,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 3.0619934082031253,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 3240.0455078125,
+    "repetitions": 512,
+    "allocated": 5014183.984375
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.5377975463867187,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 0.5537090301513672,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 56.438720703125,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 147.168359375,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 4057.9585937499996,
+    "repetitions": 512,
+    "allocated": 5014093.328125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.6930332183837891,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.8435195922851563,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 76.614501953125,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 155.35615234375,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 640.989453125,
+    "repetitions": 256,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 1.683837890625,
+    "repetitions": 131072,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 1.6176406860351562,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 15.317663574218749,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 59.539013671875,
+    "repetitions": 2048,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 3223.6408203125,
+    "repetitions": 512,
+    "allocated": 5014245.03125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 2.6452514648437497,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 7.3369384765625,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 96.7353515625,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 266.64609375,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 17.12545623779297,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 0.8073211669921875,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 1.0188934326171875,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 2.454698181152344,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 3.1470458984375,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 392.43623046874995,
+    "repetitions": 4096,
+    "allocated": 501835.869140625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 1.907879638671875,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 2.455387878417969,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 17.537402343750003,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 31.3354248046875,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 16.2294677734375,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 1.4887306213378906,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 1.6177154541015626,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 2.979815673828125,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 5.879931640625,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 433.19187011718753,
+    "repetitions": 4096,
+    "allocated": 501839.9296875
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.9196304321289063,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 0.7748176574707031,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 5.043426513671875,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 14.87021484375,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 3662.2353515625,
+    "repetitions": 512,
+    "allocated": 5014203.046875
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.5080966949462891,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 0.5926280975341798,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 70.216259765625,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 165.62734375,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 16.33185272216797,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.5504436492919922,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.7813320159912109,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 2.154547119140625,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 3.0229141235351564,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 377.1538818359375,
+    "repetitions": 4096,
+    "allocated": 501836.23828125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 2.2161865234375,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 2.6839111328125,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 18.02388916015625,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 31.0135009765625,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 576.51328125,
+    "repetitions": 256,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.32890930175781247,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.2568994522094727,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 8.691339111328125,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 58.10126953125,
+    "repetitions": 2048,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 15.98297119140625,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 1.441399383544922,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 1.8388000488281249,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 3.2485015869140623,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 5.939089965820313,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 3253.7326171875,
+    "repetitions": 512,
+    "allocated": 5014190.015625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 2.481138610839844,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 7.027233886718751,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 97.54755859375,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 278.56328125,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 3824.7205078125003,
+    "repetitions": 512,
+    "allocated": 5014164.875
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 0.5040653228759765,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 0.5594413757324219,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 56.916943359375,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 146.25234375000002,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 3177.182421875,
+    "repetitions": 512,
+    "allocated": 5014209.578125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 2.5935699462890622,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 6.9853515625,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 101.25253906249999,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 267.9228515625,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 16.636241149902343,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 0.9663978576660156,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 1.103185272216797,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 2.838226318359375,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 3.29168701171875,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 435.70498046875,
+    "repetitions": 4096,
+    "allocated": 501840.515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.9167037963867187,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 0.7821815490722656,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 5.330426025390625,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 14.52921142578125,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 431.1488525390625,
+    "repetitions": 4096,
+    "allocated": 501835.72265625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.6195259094238281,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.48193969726562497,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 5.261962890625,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 14.79053955078125,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 18.11863250732422,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.9440269470214844,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 1.1302505493164063,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 2.5738647460937503,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 3.2455657958984374,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 427.6590576171875,
+    "repetitions": 4096,
+    "allocated": 501836.822265625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.6097969055175781,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.5131752014160157,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 5.085299682617188,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 15.2149169921875,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 7714.3125,
+    "repetitions": 16,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 1.8043807983398437,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 4.348287963867187,
+    "repetitions": 32768,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 150.71123046875,
+    "repetitions": 1024,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 1059.75234375,
+    "repetitions": 128,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 373.9402587890625,
+    "repetitions": 4096,
+    "allocated": 501832.921875
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 2.1894989013671875,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 2.9170654296875,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 18.5387939453125,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 31.2365234375,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 4047.5007812500003,
+    "repetitions": 512,
+    "allocated": 5014206.703125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 3.1041992187500003,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 7.425885009765625,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 106.746240234375,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 284.94140625,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 636.4445312500001,
+    "repetitions": 256,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 1.3328033447265624,
+    "repetitions": 131072,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 1.61058349609375,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 15.288659667968748,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 57.8060546875,
+    "repetitions": 2048,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 15.052558898925781,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 1.3485900878906252,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 1.5342651367187499,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 2.9804656982421873,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 6.36578369140625,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 16.38956298828125,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.6143672943115234,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.7653095245361328,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 2.3148422241210938,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 3.0622833251953123,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 15.333860778808594,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 1.4510528564453125,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 1.580816650390625,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 3.2067108154296875,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 5.6697540283203125,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 6788.3875,
+    "repetitions": 16,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.2702762603759766,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.30466537475585936,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 204.346875,
+    "repetitions": 512,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 1078.60390625,
+    "repetitions": 128,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 3631.5125,
+    "repetitions": 512,
+    "allocated": 5014261.390625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 4.214071655273438,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 6.865692138671875,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 101.382080078125,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 266.3876953125,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 6815.54375,
+    "repetitions": 16,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.2707563400268555,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.3632791519165039,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 210.5556640625,
+    "repetitions": 512,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 1114.259375,
+    "repetitions": 128,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 20.7598388671875,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.18262767791748047,
+    "repetitions": 1048576,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.2699422836303711,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 2.571929931640625,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 7.339709472656249,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 365.7835205078125,
+    "repetitions": 4096,
+    "allocated": 501848.107421875
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 4.2360107421875,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 6.8773345947265625,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 30.369311523437503,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 72.77900390625,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 4135.955468749999,
+    "repetitions": 256,
+    "allocated": 5014049.4375
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.7962009429931641,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.8029521942138672,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 66.115478515625,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 163.54345703125,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 20.38682861328125,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.18714876174926756,
+    "repetitions": 1048576,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.27344417572021484,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 2.905841064453125,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 8.257147216796875,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 430.7693359375,
+    "repetitions": 4096,
+    "allocated": 501830.927734375
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.6984066009521485,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.5191631317138672,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 4.749072265625,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 15.0105224609375,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 458.825341796875,
+    "repetitions": 4096,
+    "allocated": 501838.943359375
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 0.8124153137207031,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 0.8374004364013672,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 5.931344604492188,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 14.96173095703125,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 435.67392578125003,
+    "repetitions": 4096,
+    "allocated": 501840.76171875
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.6944961547851562,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.5770484924316407,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 4.842477416992188,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 15.29644775390625,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 3339.0482421875,
+    "repetitions": 512,
+    "allocated": 5014139.640625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 0.5045368194580079,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 0.6505157470703125,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 57.875634765625,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 155.446875,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 18.974929809570312,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.9508003234863281,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.8128898620605469,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 2.8599945068359376,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 3.2276947021484377,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 7833.6125,
+    "repetitions": 16,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 1.8046127319335938,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 4.772052001953125,
+    "repetitions": 32768,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 149.4751953125,
+    "repetitions": 1024,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 1069.49296875,
+    "repetitions": 128,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 3399.7810546875,
+    "repetitions": 512,
+    "allocated": 5014151.5
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 3.363307189941406,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 7.9306396484374995,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 109.76953125,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 264.54238281249997,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 440.547021484375,
+    "repetitions": 4096,
+    "allocated": 501841.7734375
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 0.9149894714355469,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 0.7803474426269531,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 5.3018310546875,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 14.8043212890625,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 15.533901977539063,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 1.3423881530761719,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 1.5473281860351562,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 3.154672241210937,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 6.015374755859375,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 15.30072021484375,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 1.2955474853515625,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 1.3892929077148437,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 2.9957214355468746,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 5.683505249023438,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 3455.4244140625,
+    "repetitions": 512,
+    "allocated": 5014063.03125
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 2.5786590576171875,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 7.586181640625,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 116.24580078125001,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 1,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 341.118359375,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 16.695565795898435,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.6377441406250001,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.8031711578369141,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 2.59345703125,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 3.1889190673828125,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 16.729284667968752,
+    "repetitions": 8192,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.6629257202148438,
+    "repetitions": 262144,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.6872413635253906,
+    "repetitions": 262144,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 2.3142807006835935,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 7.938641357421876,
+    "repetitions": 16384,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "build",
+    "us": 6748.98125,
+    "repetitions": 16,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 0.2667928695678711,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 0.30626564025878905,
+    "repetitions": 524288,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 202.7435546875,
+    "repetitions": 512,
+    "allocated": null
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 1077.00859375,
+    "repetitions": 128,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "build",
+    "us": 7709.6375,
+    "repetitions": 16,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query0",
+    "us": 1.8034332275390625,
+    "repetitions": 65536,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query1",
+    "us": 4.344842529296875,
+    "repetitions": 32768,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query2",
+    "us": 149.3666015625,
+    "repetitions": 1024,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "rust",
+    "operation": "query3",
+    "us": 1080.6359375000002,
+    "repetitions": 128,
+    "allocated": null
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 14.959390258789062,
+    "repetitions": 131072,
+    "allocated": 48112.00030517578
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 1.2730072021484375,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 1.2157913208007813,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 2.9567123413085934,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 5.430776977539063,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "build",
+    "us": 16.740382385253906,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query0",
+    "us": 1.6782218933105468,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query1",
+    "us": 1.7638885498046877,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query2",
+    "us": 3.396051025390625,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 0,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "group",
+    "operation": "query3",
+    "us": 6.668368530273437,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "build",
+    "us": 18.491412353515624,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query0",
+    "us": 1.1419754028320312,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query1",
+    "us": 1.1892707824707032,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query2",
+    "us": 2.7838653564453124,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "both",
+    "operation": "query3",
+    "us": 5.447918701171876,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 3346.1515624999997,
+    "repetitions": 512,
+    "allocated": 5014130.78125
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 2.63192138671875,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 7.215472412109375,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 108.76025390625,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 2,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 260.22734375,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 3305.6888671875,
+    "repetitions": 512,
+    "allocated": 5014171.109375
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 2.5586563110351563,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 10.136834716796875,
+    "repetitions": 16384,
+    "allocated": 0.00244140625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 108.99658203125,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 282.44863281249997,
+    "repetitions": 512,
+    "allocated": 0.078125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "build",
+    "us": 396.540478515625,
+    "repetitions": 4096,
+    "allocated": 501830.10546875
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query0",
+    "us": 2.3177520751953122,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query1",
+    "us": 3.15196533203125,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query2",
+    "us": 32.477880859375006,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 1,
+    "size": 10000,
+    "distribution": "uniform",
+    "mode": "unchanged",
+    "operation": "query3",
+    "us": 41.319189453125,
+    "repetitions": 4096,
+    "allocated": 0.009765625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "build",
+    "us": 15.90324249267578,
+    "repetitions": 65536,
+    "allocated": 48112.00061035156
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query0",
+    "us": 1.4077804565429688,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query1",
+    "us": 1.570721435546875,
+    "repetitions": 65536,
+    "allocated": 0.0006103515625
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query2",
+    "us": 3.5377899169921876,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 1,
+    "size": 1000,
+    "distribution": "uniform",
+    "mode": "prepared",
+    "operation": "query3",
+    "us": 6.63909912109375,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "build",
+    "us": 451.9498779296875,
+    "repetitions": 4096,
+    "allocated": 501844.380859375
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query0",
+    "us": 0.6417884826660156,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query1",
+    "us": 0.7052978515625,
+    "repetitions": 262144,
+    "allocated": 0.000152587890625
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query2",
+    "us": 6.21534423828125,
+    "repetitions": 32768,
+    "allocated": 0.001220703125
+  },
+  {
+    "block": 2,
+    "size": 10000,
+    "distribution": "clustered",
+    "mode": "both",
+    "operation": "query3",
+    "us": 14.48984375,
+    "repetitions": 8192,
+    "allocated": 0.0048828125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "build",
+    "us": 4017.2568359375005,
+    "repetitions": 512,
+    "allocated": 5014079.5625
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query0",
+    "us": 0.7807411193847655,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query1",
+    "us": 0.8535499572753906,
+    "repetitions": 131072,
+    "allocated": 0.00030517578125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query2",
+    "us": 59.974462890625,
+    "repetitions": 2048,
+    "allocated": 0.01953125
+  },
+  {
+    "block": 0,
+    "size": 100000,
+    "distribution": "clustered",
+    "mode": "group",
+    "operation": "query3",
+    "us": 145.478125,
+    "repetitions": 1024,
+    "allocated": 0.0390625
+  }
+]
