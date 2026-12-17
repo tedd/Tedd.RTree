@@ -48,8 +48,7 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
             Span<uint> keys = workspace is null
                 ? (rentedKeys = ArrayPool<uint>.Shared.Rent(Count)).AsSpan(0, Count)
                 : workspace.HilbertKeys(Count);
-            Rectangle extent = source[0].Bounds;
-            for (int i = 1; i < source.Length; i++) extent = Rectangle.Union(extent, source[i].Bounds);
+            Rectangle extent = Rectangle.UnionAll(source);
             _extent = extent;
             double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
             double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
@@ -91,10 +90,8 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
                 int lowerStart = _starts[level - 1], lowerEnd = _starts[level];
                 for (int first = lowerStart, destination = _starts[level]; first < lowerEnd; first += _capacity, destination++)
                 {
-                    int end = first + Math.Min(_capacity, lowerEnd - first);
-                    Rectangle bounds = _boxes[first];
-                    for (int i = first + 1; i < end; i++) bounds = Rectangle.Union(bounds, _boxes[i]);
-                    _boxes[destination] = bounds;
+                    int count = Math.Min(_capacity, lowerEnd - first);
+                    _boxes[destination] = Rectangle.UnionAll(_boxes.AsSpan(first, count));
                 }
             }
         }

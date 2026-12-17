@@ -203,9 +203,7 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
             Span<uint> keys = workspace is null
                 ? (rentedKeys = ArrayPool<uint>.Shared.Rent(itemCount)).AsSpan(0, itemCount)
                 : workspace.HilbertKeys(itemCount);
-            Rectangle extent = items[0].Bounds;
-            for (int i = 1; i < itemCount; i++)
-                extent = Rectangle.Union(extent, items[i].Bounds);
+            Rectangle extent = Rectangle.UnionAll(items);
             // Halving before subtraction keeps the normalization finite even for [-MaxValue, MaxValue].
             double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
             double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
