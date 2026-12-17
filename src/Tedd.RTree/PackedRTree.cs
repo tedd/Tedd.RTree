@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
 
 namespace Tedd.RTree;
@@ -36,52 +38,71 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         }
         ReadOnlySpan<SpatialEntry<T>> source = copy ?? (SpatialEntry<T>[])items;
         workspace?.EnsureCapacity(Count);
-        Span<int> order = workspace is null ? new int[Count] : workspace.Order.AsSpan(0, Count);
-        Span<uint> keys = workspace is null ? new uint[Count] : workspace.HilbertKeys(Count);
-        Rectangle extent = source[0].Bounds;
-        for (int i = 1; i < source.Length; i++) extent = Rectangle.Union(extent, source[i].Bounds);
-        _extent = extent;
-        double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
-        double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
-        double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
-        PackedKeyEncoding.Fill(source, keys, order, minX, minY, width, height, scaleX, scaleY);
-        if (Count < 2048) keys.Sort(order);
-        else
+        int[]? rentedOrder = null, rentedScratch = null;
+        uint[]? rentedKeys = null;
+        try
         {
-            Span<int> scratch = workspace is null ? new int[Count] : workspace.HilbertScatter(Count);
-            HilbertOrder.SortIndices(keys, order, scratch);
-        }
-        Span<int> starts = stackalloc int[32], spans = stackalloc int[32];
-        int levels = 1, total = Count, children = Count, span = 1;
-        starts[0] = 0; spans[0] = 1;
-        while (children > _capacity)
-        {
-            starts[levels] = total;
-            span = checked(span * _capacity);
-            spans[levels++] = span;
-            children = (children - 1) / _capacity + 1;
-            total = checked(total + children);
-        }
-        _starts = starts[..levels].ToArray();
-        _spans = spans[..levels].ToArray();
-        _boxes = new Rectangle[total];
-        _values = new T[Count];
-        for (int i = 0; i < Count; i++)
-        {
-            SpatialEntry<T> entry = source[order[i]];
-            _boxes[i] = entry.Bounds;
-            _values[i] = entry.Item;
-        }
-        for (int level = 1; level < levels; level++)
-        {
-            int lowerStart = _starts[level - 1], lowerEnd = _starts[level];
-            for (int first = lowerStart, destination = _starts[level]; first < lowerEnd; first += _capacity, destination++)
+            Span<int> order = workspace is null
+                ? (rentedOrder = ArrayPool<int>.Shared.Rent(Count)).AsSpan(0, Count)
+                : workspace.Order.AsSpan(0, Count);
+            Span<uint> keys = workspace is null
+                ? (rentedKeys = ArrayPool<uint>.Shared.Rent(Count)).AsSpan(0, Count)
+                : workspace.HilbertKeys(Count);
+            Rectangle extent = source[0].Bounds;
+            for (int i = 1; i < source.Length; i++) extent = Rectangle.Union(extent, source[i].Bounds);
+            _extent = extent;
+            double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
+            double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
+            double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
+            PackedKeyEncoding.Fill(source, keys, order, minX, minY, width, height, scaleX, scaleY);
+            if (Count < 2048) keys.Sort(order);
+            else
             {
-                int end = first + Math.Min(_capacity, lowerEnd - first);
-                Rectangle bounds = _boxes[first];
-                for (int i = first + 1; i < end; i++) bounds = Rectangle.Union(bounds, _boxes[i]);
-                _boxes[destination] = bounds;
+                Span<int> scratch = workspace is null
+                    ? (rentedScratch = ArrayPool<int>.Shared.Rent(Count)).AsSpan(0, Count)
+                    : workspace.HilbertScatter(Count);
+                HilbertOrder.SortIndices(keys, order, scratch);
             }
+            Span<int> starts = stackalloc int[32], spans = stackalloc int[32];
+            int levels = 1, total = Count, children = Count, span = 1;
+            starts[0] = 0; spans[0] = 1;
+            while (children > _capacity)
+            {
+                starts[levels] = total;
+                span = checked(span * _capacity);
+                spans[levels++] = span;
+                children = (children - 1) / _capacity + 1;
+                total = checked(total + children);
+            }
+            _starts = starts[..levels].ToArray();
+            _spans = spans[..levels].ToArray();
+            _boxes = GC.AllocateUninitializedArray<Rectangle>(total);
+            _values = RuntimeHelpers.IsReferenceOrContainsReferences<T>()
+                ? new T[Count]
+                : GC.AllocateUninitializedArray<T>(Count);
+            for (int i = 0; i < Count; i++)
+            {
+                SpatialEntry<T> entry = source[order[i]];
+                _boxes[i] = entry.Bounds;
+                _values[i] = entry.Item;
+            }
+            for (int level = 1; level < levels; level++)
+            {
+                int lowerStart = _starts[level - 1], lowerEnd = _starts[level];
+                for (int first = lowerStart, destination = _starts[level]; first < lowerEnd; first += _capacity, destination++)
+                {
+                    int end = first + Math.Min(_capacity, lowerEnd - first);
+                    Rectangle bounds = _boxes[first];
+                    for (int i = first + 1; i < end; i++) bounds = Rectangle.Union(bounds, _boxes[i]);
+                    _boxes[destination] = bounds;
+                }
+            }
+        }
+        finally
+        {
+            if (rentedOrder is not null) ArrayPool<int>.Shared.Return(rentedOrder);
+            if (rentedKeys is not null) ArrayPool<uint>.Shared.Return(rentedKeys);
+            if (rentedScratch is not null) ArrayPool<int>.Shared.Return(rentedScratch);
         }
     }
 
