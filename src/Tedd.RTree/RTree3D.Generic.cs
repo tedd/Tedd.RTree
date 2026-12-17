@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Numerics;
 
 namespace Tedd.RTree;
@@ -235,9 +236,18 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
     public int Search(Box<TCoordinate> bounds, List<T> results)
     {
         ArgumentNullException.ThrowIfNull(results);
-        if (_root.Count == 0 || !_root.Bounds.Intersects(bounds))
+        return SearchCore(in bounds, results);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private int SearchCore(in Box<TCoordinate> bounds, List<T> results)
+    {
+        Node root = _root;
+        if (root.Count == 0 || !root.Bounds.Intersects(bounds))
             return 0;
-        return Search(_root, bounds, results);
+        if (bounds.Contains(root.Bounds))
+            return CollectValues(root, results);
+        return Search(root, in bounds, results);
     }
 
     /// <summary>Appends matches for each query to its result list and writes the appended counts.</summary>
@@ -260,7 +270,7 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
         long total = 0;
         for (int i = 0; i < queries.Length; i++)
         {
-            int found = Search(queries[i], results[i]);
+            int found = SearchCore(in queries[i], results[i]);
             counts[i] = found;
             total += found;
         }
@@ -271,7 +281,7 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
     public List<T> Search(Box<TCoordinate> bounds)
     {
         List<T> results = [];
-        Search(bounds, results);
+        SearchCore(in bounds, results);
         return results;
     }
 
@@ -297,34 +307,44 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
 
     private static int Search(Node node, in Box<TCoordinate> bounds, List<T> results)
     {
-        // Validate the active prefix once; mutations cannot overlap a search (H-004/H-014).
-        ReadOnlySpan<Box<TCoordinate>> entries = node.Boxes.AsSpan(0, node.Count);
+        int count = node.Count;
+        ReadOnlySpan<Box<TCoordinate>> entries = node.Boxes.AsSpan(0, count);
+        ref Box<TCoordinate> boxRef = ref MemoryMarshal.GetReference(entries);
+        TCoordinate qMinX = bounds.MinX, qMinY = bounds.MinY, qMinZ = bounds.MinZ;
+        TCoordinate qMaxX = bounds.MaxX, qMaxY = bounds.MaxY, qMaxZ = bounds.MaxZ;
         int found = 0;
         if (node.Leaf)
         {
-            for (int i = 0; i < entries.Length; i++)
+            ReadOnlySpan<T> values = node.Values!.AsSpan(0, count);
+            ref T valRef = ref MemoryMarshal.GetReference(values);
+            for (nuint i = 0; i < (nuint)count; i++)
             {
-                ref readonly Box<TCoordinate> entry = ref entries[i];
-                if (entry.Intersects(bounds))
+                ref readonly Box<TCoordinate> entry = ref Unsafe.Add(ref boxRef, i);
+                if (entry.MinX <= qMaxX && entry.MaxX >= qMinX &&
+                    entry.MinY <= qMaxY && entry.MaxY >= qMinY &&
+                    entry.MinZ <= qMaxZ && entry.MaxZ >= qMinZ)
                 {
-                    results.Add(node.Values![i]);
+                    results.Add(Unsafe.Add(ref valRef, i));
                     found++;
                 }
             }
         }
         else
         {
-            for (int i = 0; i < entries.Length; i++)
+            ReadOnlySpan<Node?> children = node.Children!.AsSpan(0, count);
+            ref Node? childRef = ref MemoryMarshal.GetReference(children);
+            for (nuint i = 0; i < (nuint)count; i++)
             {
-                ref readonly Box<TCoordinate> entry = ref entries[i];
-                if (entry.Intersects(bounds))
+                ref readonly Box<TCoordinate> entry = ref Unsafe.Add(ref boxRef, i);
+                if (entry.MinX <= qMaxX && entry.MaxX >= qMinX &&
+                    entry.MinY <= qMaxY && entry.MaxY >= qMinY &&
+                    entry.MinZ <= qMaxZ && entry.MaxZ >= qMinZ)
                 {
-                    // Every descendant lies within this entry. Containment therefore permits
-                    // collecting values without further geometry tests, preserving duplicates.
-                    // Check only intersecting children to limit selective-query overhead (H-013/H-014).
-                    found += bounds.Contains(entry)
-                        ? CollectValues(node.Children![i]!, results)
-                        : Search(node.Children![i]!, bounds, results);
+                    Node child = Unsafe.Add(ref childRef, i)!;
+                    found += (qMinX <= entry.MinX && qMinY <= entry.MinY && qMinZ <= entry.MinZ &&
+                              qMaxX >= entry.MaxX && qMaxY >= entry.MaxY && qMaxZ >= entry.MaxZ)
+                        ? CollectValues(child, results)
+                        : Search(child, in bounds, results);
                 }
             }
         }
