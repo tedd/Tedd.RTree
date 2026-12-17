@@ -92,10 +92,66 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     /// <returns>Whether a matching entry was found and moved.</returns>
     public bool Update(Rectangle oldBounds, T item, Rectangle newBounds)
     {
+        if (Count == 0 || !_root.Bounds.Contains(oldBounds)) return false;
+        int status = TryUpdateInPlace(_root, oldBounds, item, newBounds);
+        if (status > 0) return true;
+        if (status < 0) return false;
         if (!Remove(oldBounds, item)) return false;
         Insert(newBounds, item);
         return true;
     }
+
+    // Returns 1 if updated in place, 0 if found but outside leaf bounds (fallback to remove+insert), -1 if not found.
+    private static int TryUpdateInPlace(Node node, in Rectangle oldBounds, T item, in Rectangle newBounds)
+    {
+        if (node.Leaf)
+        {
+            Rectangle[] boxes = node.Boxes;
+            T[] values = node.Values!;
+            int count = node.Count;
+            for (int i = 0; i < count; i++)
+            {
+                if (boxes[i] != oldBounds || !EqualityComparer<T>.Default.Equals(values[i], item)) continue;
+                if (oldBounds == newBounds) return 1;
+                Rectangle nodeBounds = node.Bounds;
+                if (!nodeBounds.Contains(newBounds)) return 0;
+                boxes[i] = newBounds;
+                if (TouchesBoundary(oldBounds, nodeBounds))
+                    RecomputeBounds(node);
+                return 1;
+            }
+            return -1;
+        }
+
+        Rectangle[] childBoxes = node.Boxes;
+        Node?[] children = node.Children!;
+        int childCount = node.Count;
+        for (int i = 0; i < childCount; i++)
+        {
+            if (!childBoxes[i].Contains(oldBounds)) continue;
+            Node child = children[i]!;
+            int status = TryUpdateInPlace(child, oldBounds, item, newBounds);
+            if (status < 0) continue;
+            if (status > 0)
+            {
+                Rectangle oldChildBounds = childBoxes[i];
+                Rectangle newChildBounds = child.Bounds;
+                if (oldChildBounds != newChildBounds)
+                {
+                    childBoxes[i] = newChildBounds;
+                    if (TouchesBoundary(oldChildBounds, node.Bounds))
+                        RecomputeBounds(node);
+                }
+            }
+            return status;
+        }
+        return -1;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool TouchesBoundary(in Rectangle inner, in Rectangle outer) =>
+        inner.MinX == outer.MinX || inner.MinY == outer.MinY ||
+        inner.MaxX == outer.MaxX || inner.MaxY == outer.MaxY;
 
     /// <summary>Builds a packed tree from a batch. The tree must be empty; later individual updates are allowed.</summary>
     /// <remarks>Uses Hilbert ordering and bottom-up packing. Input order is not modified.</remarks>
