@@ -16,7 +16,7 @@ internal static class IntegerMeasureChecks
         var type = typeof(RTree<int>).Assembly.GetType("Tedd.RTree.SpatialMeasure`1")!.MakeGenericType(typeof(C));
         var area = type.GetMethod("Area", BindingFlags.Static | BindingFlags.NonPublic)!;
         var volume = type.GetMethod("Volume", BindingFlags.Static | BindingFlags.NonPublic)!;
-        var integer = type.GetField("_integer", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var toBigInteger = type.GetMethod("ToBigInteger", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var extents = (from lo in values from hi in values where lo <= hi select (lo, hi)).ToArray();
         // Independently calculate expected products at fixed-width boundaries and full signed ranges.
         for (int i = 0; i < extents.Length; i++)
@@ -26,8 +26,8 @@ internal static class IntegerMeasureChecks
             BigInteger dx = BigInteger.CreateChecked(x.hi) - BigInteger.CreateChecked(x.lo);
             BigInteger dy = BigInteger.CreateChecked(y.hi) - BigInteger.CreateChecked(y.lo);
             BigInteger dz = BigInteger.CreateChecked(z.hi) - BigInteger.CreateChecked(z.lo);
-            var actualArea = (BigInteger)integer.GetValue(area.Invoke(null, [x.lo, x.hi, y.lo, y.hi]))!;
-            var actualVolume = (BigInteger)integer.GetValue(volume.Invoke(null, [x.lo, x.hi, y.lo, y.hi, z.lo, z.hi]))!;
+            var actualArea = (BigInteger)toBigInteger.Invoke(area.Invoke(null, [x.lo, x.hi, y.lo, y.hi]), null)!;
+            var actualVolume = (BigInteger)toBigInteger.Invoke(volume.Invoke(null, [x.lo, x.hi, y.lo, y.hi, z.lo, z.hi]), null)!;
             if (actualArea != dx * dy || actualVolume != dx * dy * dz) throw new Exception("Exact bounded integer metric oracle");
         }
     }
