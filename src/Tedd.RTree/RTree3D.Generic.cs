@@ -332,8 +332,13 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
             if (node.Leaf) node.Values![index] = node.Values[last];
             else node.Children![index] = node.Children[last];
         }
-        node.Boxes[last] = default;
-        if (node.Leaf) node.Values![last] = default!;
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<TCoordinate>())
+            node.Boxes[last] = default;
+        if (node.Leaf)
+        {
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                node.Values![last] = default!;
+        }
         else node.Children![last] = null;
     }
 
@@ -431,12 +436,15 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
         }
 
         Node other = new(node.Leaf, _capacity);
-        bool[] assigned = new bool[length];
+        ulong unassignedLo = length < 64 ? (1UL << length) - 1UL : ulong.MaxValue;
+        ulong unassignedHi = length > 64 ? (length < 128 ? (1UL << (length - 64)) - 1UL : ulong.MaxValue) : 0UL;
+        bool unassigned128 = length == 129;
         Entry first = entries[seedA], second = entries[seedB];
         node.Count = 0;
         Add(node, first);
         Add(other, second);
-        assigned[seedA] = assigned[seedB] = true;
+        ClearBit(seedA, ref unassignedLo, ref unassignedHi, ref unassigned128);
+        ClearBit(seedB, ref unassignedLo, ref unassignedHi, ref unassigned128);
         int remaining = length - 2;
 
         while (remaining > 0)
@@ -444,20 +452,37 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
             if (node.Count + remaining == _minimum || other.Count + remaining == _minimum)
             {
                 Node target = node.Count + remaining == _minimum ? node : other;
-                for (int i = 0; i < length; i++)
-                    if (!assigned[i]) Add(target, entries[i]);
+                ulong m = unassignedLo;
+                while (m != 0)
+                {
+                    int i = BitOperations.TrailingZeroCount(m);
+                    m &= m - 1;
+                    Add(target, entries[i]);
+                }
+                m = unassignedHi;
+                while (m != 0)
+                {
+                    int i = 64 + BitOperations.TrailingZeroCount(m);
+                    m &= m - 1;
+                    Add(target, entries[i]);
+                }
+                if (unassigned128) Add(target, entries[128]);
                 break;
             }
 
             int selected = -1;
             SpatialMeasure<TCoordinate> greatestDifference = SpatialMeasure<TCoordinate>.NegativeInfinity;
-            SpatialMeasure<TCoordinate> areaA = node.Bounds.Area, areaB = other.Bounds.Area;
+            Box<TCoordinate> boundsA = node.Bounds, boundsB = other.Bounds;
+            SpatialMeasure<TCoordinate> areaA = boundsA.Area, areaB = boundsB.Area;
             SpatialMeasure<TCoordinate> enlargementA = SpatialMeasure<TCoordinate>.Zero, enlargementB = SpatialMeasure<TCoordinate>.Zero;
-            for (int i = 0; i < length; i++)
+            ulong mask = unassignedLo;
+            while (mask != 0)
             {
-                if (assigned[i]) continue;
-                SpatialMeasure<TCoordinate> a = Enlargement(node.Bounds, entries[i].Bounds, areaA);
-                SpatialMeasure<TCoordinate> b = Enlargement(other.Bounds, entries[i].Bounds, areaB);
+                int i = BitOperations.TrailingZeroCount(mask);
+                mask &= mask - 1;
+                ref readonly Box<TCoordinate> entryBounds = ref entries[i].Bounds;
+                SpatialMeasure<TCoordinate> a = Enlargement(boundsA, entryBounds, areaA);
+                SpatialMeasure<TCoordinate> b = Enlargement(boundsB, entryBounds, areaB);
                 SpatialMeasure<TCoordinate> difference = SpatialMeasure<TCoordinate>.Abs(a - b);
                 if (difference > greatestDifference)
                 {
@@ -467,6 +492,40 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
                     enlargementB = b;
                 }
             }
+            if (length > 64)
+            {
+                mask = unassignedHi;
+                while (mask != 0)
+                {
+                    int i = 64 + BitOperations.TrailingZeroCount(mask);
+                    mask &= mask - 1;
+                    ref readonly Box<TCoordinate> entryBounds = ref entries[i].Bounds;
+                    SpatialMeasure<TCoordinate> a = Enlargement(boundsA, entryBounds, areaA);
+                    SpatialMeasure<TCoordinate> b = Enlargement(boundsB, entryBounds, areaB);
+                    SpatialMeasure<TCoordinate> difference = SpatialMeasure<TCoordinate>.Abs(a - b);
+                    if (difference > greatestDifference)
+                    {
+                        greatestDifference = difference;
+                        selected = i;
+                        enlargementA = a;
+                        enlargementB = b;
+                    }
+                }
+                if (unassigned128)
+                {
+                    ref readonly Box<TCoordinate> entryBounds = ref entries[128].Bounds;
+                    SpatialMeasure<TCoordinate> a = Enlargement(boundsA, entryBounds, areaA);
+                    SpatialMeasure<TCoordinate> b = Enlargement(boundsB, entryBounds, areaB);
+                    SpatialMeasure<TCoordinate> difference = SpatialMeasure<TCoordinate>.Abs(a - b);
+                    if (difference > greatestDifference)
+                    {
+                        greatestDifference = difference;
+                        selected = 128;
+                        enlargementA = a;
+                        enlargementB = b;
+                    }
+                }
+            }
 
             Node destination = enlargementA < enlargementB ? node :
                 enlargementB < enlargementA ? other :
@@ -474,14 +533,27 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
                 areaB < areaA ? other :
                 node.Count <= other.Count ? node : other;
             Add(destination, entries[selected]);
-            assigned[selected] = true;
+            ClearBit(selected, ref unassignedLo, ref unassignedHi, ref unassigned128);
             remaining--;
         }
-        // The vacated slots otherwise retain values and child nodes after a split.
-        Array.Clear(node.Boxes, node.Count, length - node.Count);
-        if (node.Leaf) Array.Clear(node.Values!, node.Count, length - node.Count);
+        // The vacated slots otherwise retain managed references after a split.
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<TCoordinate>())
+            Array.Clear(node.Boxes, node.Count, length - node.Count);
+        if (node.Leaf)
+        {
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                Array.Clear(node.Values!, node.Count, length - node.Count);
+        }
         else Array.Clear(node.Children!, node.Count, length - node.Count);
         return other;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void ClearBit(int index, ref ulong lo, ref ulong hi, ref bool bit128)
+    {
+        if (index < 64) lo &= ~(1UL << index);
+        else if (index < 128) hi &= ~(1UL << (index - 64));
+        else bit128 = false;
     }
 
     private static SpatialMeasure<TCoordinate> Enlargement(in Box<TCoordinate> current, in Box<TCoordinate> added, SpatialMeasure<TCoordinate> before)
