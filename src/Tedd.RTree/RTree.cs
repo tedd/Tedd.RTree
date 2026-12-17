@@ -361,7 +361,6 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         int count = node.Count;
         ReadOnlySpan<Rectangle> entries = node.Boxes.AsSpan(0, count);
         ref Rectangle boxRef = ref MemoryMarshal.GetReference(entries);
-        double qMinX = bounds.MinX, qMinY = bounds.MinY, qMaxX = bounds.MaxX, qMaxY = bounds.MaxY;
         int found = 0;
         if (node.Leaf)
         {
@@ -370,7 +369,7 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
             for (nuint i = 0; i < (nuint)count; i++)
             {
                 ref readonly Rectangle entry = ref Unsafe.Add(ref boxRef, i);
-                if (entry.MinX <= qMaxX && entry.MaxX >= qMinX && entry.MinY <= qMaxY && entry.MaxY >= qMinY)
+                if (entry.Intersects(bounds))
                 {
                     results.Add(Unsafe.Add(ref valRef, i));
                     found++;
@@ -384,10 +383,10 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
             for (nuint i = 0; i < (nuint)count; i++)
             {
                 ref readonly Rectangle entry = ref Unsafe.Add(ref boxRef, i);
-                if (entry.MinX <= qMaxX && entry.MaxX >= qMinX && entry.MinY <= qMaxY && entry.MaxY >= qMinY)
+                if (entry.Intersects(bounds))
                 {
                     Node child = Unsafe.Add(ref childRef, i)!;
-                    found += (qMinX <= entry.MinX && qMinY <= entry.MinY && qMaxX >= entry.MaxX && qMaxY >= entry.MaxY)
+                    found += bounds.Contains(entry)
                         ? CollectValues(child, results)
                         : Search(child, in bounds, results);
                 }

@@ -314,8 +314,6 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
         int count = node.Count;
         ReadOnlySpan<Box<TCoordinate>> entries = node.Boxes.AsSpan(0, count);
         ref Box<TCoordinate> boxRef = ref MemoryMarshal.GetReference(entries);
-        TCoordinate qMinX = bounds.MinX, qMinY = bounds.MinY, qMinZ = bounds.MinZ;
-        TCoordinate qMaxX = bounds.MaxX, qMaxY = bounds.MaxY, qMaxZ = bounds.MaxZ;
         int found = 0;
         if (node.Leaf)
         {
@@ -324,9 +322,7 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
             for (nuint i = 0; i < (nuint)count; i++)
             {
                 ref readonly Box<TCoordinate> entry = ref Unsafe.Add(ref boxRef, i);
-                if (entry.MinX <= qMaxX && entry.MaxX >= qMinX &&
-                    entry.MinY <= qMaxY && entry.MaxY >= qMinY &&
-                    entry.MinZ <= qMaxZ && entry.MaxZ >= qMinZ)
+                if (entry.Intersects(bounds))
                 {
                     results.Add(Unsafe.Add(ref valRef, i));
                     found++;
@@ -340,13 +336,10 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
             for (nuint i = 0; i < (nuint)count; i++)
             {
                 ref readonly Box<TCoordinate> entry = ref Unsafe.Add(ref boxRef, i);
-                if (entry.MinX <= qMaxX && entry.MaxX >= qMinX &&
-                    entry.MinY <= qMaxY && entry.MaxY >= qMinY &&
-                    entry.MinZ <= qMaxZ && entry.MaxZ >= qMinZ)
+                if (entry.Intersects(bounds))
                 {
                     Node child = Unsafe.Add(ref childRef, i)!;
-                    found += (qMinX <= entry.MinX && qMinY <= entry.MinY && qMinZ <= entry.MinZ &&
-                              qMaxX >= entry.MaxX && qMaxY >= entry.MaxY && qMaxZ >= entry.MaxZ)
+                    found += bounds.Contains(entry)
                         ? CollectValues(child, results)
                         : Search(child, in bounds, results);
                 }

@@ -313,7 +313,6 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         int count = node.Count;
         ReadOnlySpan<Rectangle2D<TCoordinate>> entries = node.Boxes.AsSpan(0, count);
         ref Rectangle2D<TCoordinate> boxRef = ref MemoryMarshal.GetReference(entries);
-        TCoordinate qMinX = bounds.MinX, qMinY = bounds.MinY, qMaxX = bounds.MaxX, qMaxY = bounds.MaxY;
         int found = 0;
         if (node.Leaf)
         {
@@ -322,7 +321,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
             for (nuint i = 0; i < (nuint)count; i++)
             {
                 ref readonly Rectangle2D<TCoordinate> entry = ref Unsafe.Add(ref boxRef, i);
-                if (entry.MinX <= qMaxX && entry.MaxX >= qMinX && entry.MinY <= qMaxY && entry.MaxY >= qMinY)
+                if (entry.Intersects(bounds))
                 {
                     results.Add(Unsafe.Add(ref valRef, i));
                     found++;
@@ -336,10 +335,10 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
             for (nuint i = 0; i < (nuint)count; i++)
             {
                 ref readonly Rectangle2D<TCoordinate> entry = ref Unsafe.Add(ref boxRef, i);
-                if (entry.MinX <= qMaxX && entry.MaxX >= qMinX && entry.MinY <= qMaxY && entry.MaxY >= qMinY)
+                if (entry.Intersects(bounds))
                 {
                     Node child = Unsafe.Add(ref childRef, i)!;
-                    found += (qMinX <= entry.MinX && qMinY <= entry.MinY && qMaxX >= entry.MaxX && qMaxY >= entry.MaxY)
+                    found += bounds.Contains(entry)
                         ? CollectValues(child, results)
                         : Search(child, in bounds, results);
                 }
