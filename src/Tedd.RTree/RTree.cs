@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Tedd.RTree;
 
 /// <summary>A mutable two-dimensional R-tree with incremental updates and packed bulk loading.</summary>
@@ -21,6 +23,9 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         internal Node? Child = child;
         internal T Value = value;
     }
+
+    [InlineArray(129)]
+    private struct SplitEntryBuffer { private Entry _element0; }
 
     private readonly int _capacity;
     private readonly int _minimum;
@@ -332,8 +337,11 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
             if (node.Leaf) node.Values![index] = node.Values[last];
             else node.Children![index] = node.Children[last];
         }
-        node.Boxes[last] = default;
-        if (node.Leaf) node.Values![last] = default!;
+        if (node.Leaf)
+        {
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                node.Values![last] = default!;
+        }
         else node.Children![last] = null;
     }
 
@@ -406,21 +414,25 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     private Node Split(Node node)
     {
         int length = node.Count;
-        Entry[] entries = new Entry[length];
+        SplitEntryBuffer entriesBuffer = default;
+        Span<Entry> entries = entriesBuffer;
         Span<double> entryAreas = stackalloc double[length];
         for (int i = 0; i < length; i++)
         {
-            entries[i] = ReadEntry(node, i);
-            entryAreas[i] = entries[i].Bounds.Area;
+            Entry e = ReadEntry(node, i);
+            entries[i] = e;
+            entryAreas[i] = e.Bounds.Area;
         }
         int seedA = 0, seedB = 1;
         double worstWaste = double.NegativeInfinity;
         for (int i = 0; i < length - 1; i++)
         {
+            ref readonly Rectangle bi = ref entries[i].Bounds;
+            double areaI = entryAreas[i];
             for (int j = i + 1; j < length; j++)
             {
-                double waste = Rectangle.Union(entries[i].Bounds, entries[j].Bounds).Area -
-                    entryAreas[i] - entryAreas[j];
+                double waste = Rectangle.Union(bi, entries[j].Bounds).Area -
+                    areaI - entryAreas[j];
                 if (waste > worstWaste)
                 {
                     worstWaste = waste;
@@ -431,7 +443,7 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         }
 
         Node other = new(node.Leaf, _capacity);
-        bool[] assigned = new bool[length];
+        Span<bool> assigned = stackalloc bool[length];
         Entry first = entries[seedA], second = entries[seedB];
         node.Count = 0;
         Add(node, first);
@@ -451,13 +463,15 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
 
             int selected = -1;
             double greatestDifference = double.NegativeInfinity;
-            double areaA = node.Bounds.Area, areaB = other.Bounds.Area;
+            Rectangle boundsA = node.Bounds, boundsB = other.Bounds;
+            double areaA = boundsA.Area, areaB = boundsB.Area;
             double enlargementA = 0, enlargementB = 0;
             for (int i = 0; i < length; i++)
             {
                 if (assigned[i]) continue;
-                double a = Enlargement(node.Bounds, entries[i].Bounds, areaA);
-                double b = Enlargement(other.Bounds, entries[i].Bounds, areaB);
+                ref readonly Rectangle entryBounds = ref entries[i].Bounds;
+                double a = Enlargement(boundsA, entryBounds, areaA);
+                double b = Enlargement(boundsB, entryBounds, areaB);
                 double difference = Math.Abs(a - b);
                 if (difference > greatestDifference)
                 {
@@ -477,9 +491,12 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
             assigned[selected] = true;
             remaining--;
         }
-        // The vacated slots otherwise retain values and child nodes after a split.
-        Array.Clear(node.Boxes, node.Count, length - node.Count);
-        if (node.Leaf) Array.Clear(node.Values!, node.Count, length - node.Count);
+        // The vacated slots otherwise retain managed references after a split.
+        if (node.Leaf)
+        {
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                Array.Clear(node.Values!, node.Count, length - node.Count);
+        }
         else Array.Clear(node.Children!, node.Count, length - node.Count);
         return other;
     }
