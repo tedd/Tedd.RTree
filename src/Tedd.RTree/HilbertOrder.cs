@@ -1,3 +1,6 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
 namespace Tedd.RTree;
 
 // Fast 16-bit Hilbert transform, derived from the public-domain algorithm by
@@ -6,28 +9,73 @@ internal static class HilbertOrder
 {
     internal static void SortIndices(ReadOnlySpan<uint> keys, Span<int> order, Span<int> scratch)
     {
-        Span<int> offsets = stackalloc int[256];
-        // Four stable byte passes leave the final permutation in the original order buffer.
-        // Every scratch position is written before it becomes a source in the next pass.
-        for (int shift = 0; shift < 32; shift += 8)
+        int n = order.Length;
+        if (n <= 1) return;
+
+        Span<int> hist = stackalloc int[256 * 4];
+
+        ref uint keysRef = ref MemoryMarshal.GetReference(keys);
+        ref int h0 = ref MemoryMarshal.GetReference(hist);
+        ref int h1 = ref Unsafe.Add(ref h0, 256);
+        ref int h2 = ref Unsafe.Add(ref h0, 512);
+        ref int h3 = ref Unsafe.Add(ref h0, 768);
+
+        // Build all four byte histograms in one sequential pass over keys (no random gathers).
+        for (nuint i = 0; i < (nuint)n; i++)
         {
-            offsets.Clear();
-            for (int i = 0; i < order.Length; i++) offsets[(int)(keys[order[i]] >> shift) & 255]++;
+            uint k = Unsafe.Add(ref keysRef, i);
+            Unsafe.Add(ref h0, (nuint)(k & 255))++;
+            Unsafe.Add(ref h1, (nuint)((k >> 8) & 255))++;
+            Unsafe.Add(ref h2, (nuint)((k >> 16) & 255))++;
+            Unsafe.Add(ref h3, (nuint)(k >> 24))++;
+        }
+
+        Span<int> src = order;
+        Span<int> dst = scratch;
+        int passes = 0;
+
+        for (int pass = 0; pass < 4; pass++)
+        {
+            int shift = pass << 3;
+            ref int offsets = ref Unsafe.Add(ref h0, pass << 8);
+
+            // Check if all keys fall into one bucket (uniform byte -> skip pass) and compute prefix sums.
             int total = 0;
-            for (int bucket = 0; bucket < offsets.Length; bucket++)
+            bool skip = false;
+            for (nuint bucket = 0; bucket < 256; bucket++)
             {
-                int count = offsets[bucket];
-                offsets[bucket] = total;
+                ref int slot = ref Unsafe.Add(ref offsets, bucket);
+                int count = slot;
+                if (count == n)
+                {
+                    skip = true;
+                    break;
+                }
+                slot = total;
                 total += count;
             }
-            for (int i = 0; i < order.Length; i++)
+            if (skip) continue;
+
+            ref int srcRef = ref MemoryMarshal.GetReference(src);
+            ref int dstRef = ref MemoryMarshal.GetReference(dst);
+            for (nuint i = 0; i < (nuint)n; i++)
             {
-                int index = order[i];
-                int bucket = (int)(keys[index] >> shift) & 255;
-                scratch[offsets[bucket]++] = index;
+                int index = Unsafe.Add(ref srcRef, i);
+                nuint bucket = (Unsafe.Add(ref keysRef, (nuint)index) >> shift) & 255;
+                ref int pos = ref Unsafe.Add(ref offsets, bucket);
+                Unsafe.Add(ref dstRef, (nuint)pos) = index;
+                pos++;
             }
-            Span<int> swap = order; order = scratch; scratch = swap;
+
+            Span<int> swap = src;
+            src = dst;
+            dst = swap;
+            passes++;
         }
+
+        // If an odd number of passes executed, copy final permutation back to caller's order buffer.
+        if ((passes & 1) != 0)
+            src.CopyTo(order);
     }
 
     internal static uint Encode(uint x, uint y)
