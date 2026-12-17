@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 
 namespace Tedd.RTree;
 
@@ -59,7 +61,19 @@ public readonly struct Rectangle : IEquatable<Rectangle>
         }
     }
 
-    internal static Rectangle Union(in Rectangle a, in Rectangle b) => new(a, b);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static Rectangle Union(in Rectangle a, in Rectangle b)
+    {
+        if (Sse2.IsSupported)
+        {
+            ref double ra = ref Unsafe.As<Rectangle, double>(ref Unsafe.AsRef(in a));
+            ref double rb = ref Unsafe.As<Rectangle, double>(ref Unsafe.AsRef(in b));
+            Vector128<double> min = Sse2.Min(Vector128.LoadUnsafe(ref ra), Vector128.LoadUnsafe(ref rb));
+            Vector128<double> max = Sse2.Max(Vector128.LoadUnsafe(ref ra, 2), Vector128.LoadUnsafe(ref rb, 2));
+            return Unsafe.BitCast<Vector256<double>, Rectangle>(Vector256.Create(min, max));
+        }
+        return new(a, b);
+    }
 
     /// <inheritdoc />
     public bool Equals(Rectangle other) => MinX == other.MinX && MinY == other.MinY &&
