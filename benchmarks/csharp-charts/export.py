@@ -9,7 +9,7 @@ managed=list(csv.DictReader((folder/'summary.csv').open()))
 native=list(csv.DictReader((root/'benchmarks/results/mutation-regressions/cross/summary.csv').open()))
 labels={'candidate':'Tedd.RTree (C#)','rbush':'RBush (C#)','nts':'NTS STRtree (C#)','rtree':'RTree (C#)','enyim':'Enyim RTree (C#)',
         'static':'static_aabb2d_index (Rust)','geo-hilbert':'geo-index Hilbert (Rust)','geo-str':'geo-index STR (Rust)'}
-versions={'candidate':'source af521db / NuGet 1.0.14','rbush':'4.0.0','nts':'2.6.0','rtree':'1.1.0','enyim':'1.0.5','static':'2.1.0','geo-hilbert':'0.4.0','geo-str':'0.4.0'}
+versions={'candidate':'source ef92ba2 / NuGet 1.0.22+','rbush':'4.0.0','nts':'2.6.0','rtree':'1.1.0','enyim':'1.0.5','static':'2.1.0','geo-hilbert':'0.4.0','geo-str':'0.4.0'}
 results=[]
 for size in (1000,10000,100000):
     for distribution in ('uniform','clustered'):
@@ -24,7 +24,7 @@ for size in (1000,10000,100000):
                     medianUs=float(selected['median_us']),minUs=float(selected['min_us']),maxUs=float(selected['max_us']),mode=selected['library'],
                     record='mutation-regressions/cross' if is_native else 'csharp-charts'))
 assert len(results)==96
-payload=dict(date='2026-10-18',libraries=versions,records=['csharp-charts','mutation-regressions/cross'],capabilities=capabilities,results=results)
+payload=dict(date='2026-12-17',libraries=versions,records=['csharp-charts','mutation-regressions/cross'],capabilities=capabilities,results=results)
 (root/'site/assets/spatial-comparison.json').write_text(json.dumps(payload,indent=2)+'\n',encoding='utf8',newline='\n')
 
 def subset(size,distribution,operation):
@@ -51,7 +51,7 @@ for operation,title,unit in (('build','Build throughput','M entries/s'),('querie
     section+='</div></figure>\n'
 section+='</div>\n'+render(results)
 section+='''
-      <div class="results-panel"><div class="results-heading"><h3>All measured fixtures</h3><p>Median elapsed time · lower is better</p></div><div class="table-scroll"><table class="package-results"><caption>Eight-library 2D comparison, measured 18 October 2026</caption><thead><tr><th scope="col">Entries</th><th scope="col">Distribution</th><th scope="col">Operation</th>'''
+      <div class="results-panel"><div class="results-heading"><h3>All measured fixtures</h3><p>Median elapsed time · lower is better</p></div><div class="table-scroll"><table class="package-results"><caption>Eight-library 2D comparison, C# measured 17 December 2026</caption><thead><tr><th scope="col">Entries</th><th scope="col">Distribution</th><th scope="col">Operation</th>'''
 section+=''.join(f'<th scope="col">{html.escape(label)}</th>' for label in labels.values())+'</tr></thead><tbody>\n'
 for size in (1000,10000,100000):
     for distribution in ('uniform','clustered'):
@@ -65,7 +65,7 @@ for size in (1000,10000,100000):
                 section+=f'<td class="{classes}">{time}</td>'
             section+='</tr>\n'
 section+='''</tbody></table></div></div>
-      <p class="benchmark-method">18 October 2026 · Ryzen 9 5950X · Windows 11 · .NET 10.0.13 · Rust 1.93.1 · one CPU affinity · node capacity 16. Six deterministic 2D fixtures; 64 windows with widths 0, 20, 200 and 1,000. Five fresh-process blocks per variant, calibrated to at least 100 ms. Every returned ID is consumed. Aggregate medians use each process’s sum of four query groups. C# and Rust measurements come from separate sessions with identical geometry and runtime settings; the records include ranges and source identities.</p>
+      <p class="benchmark-method">C# measured 17 December 2026 (.NET 10.0.16); Rust retained from 18 October 2026 (Rust 1.93.1) · Ryzen 9 5950X · Windows 11 · one CPU affinity · node capacity 16. Six deterministic 2D fixtures; 64 windows with widths 0, 20, 200 and 1,000. Five fresh-process blocks per variant, calibrated to at least 100 ms. Every returned ID is consumed. Aggregate medians use each process’s sum of four query groups. C# and Rust measurements come from separate sessions with identical geometry and runtime settings; the records include ranges and source identities.</p>
       <p class="benchmark-method">Each library runs independently. Tedd reuses a result list. RBush 4.0.0, NTS 2.6.0 and Enyim 1.0.5 use bulk construction; RTree 1.1.0 uses incremental insertion with exact float coordinates at z = 0. NTS receives its better whole-workload median from list and reusable visitor queries. Enyim’s published .NET Framework binary is measured as distributed, including its disabled optimizations. NTS STRtree and the Rust indexes do not accept inserts after construction.</p>
       <p class="benchmark-method">Rust builds use native CPU optimization, thin LTO, and preallocated scratch/output where supported. Each Rust score is the lower whole-workload median of direct execution and optimized interop. Short, allocation-free interop calls suppress GC transitions; direct Rust removes interop entirely. Native builds include destruction; managed reclamation occurs through GC. SharpTrees 1.0.6 is unranked because its result IDs fail validation.</p>
       <p class="benchmark-method">Tedd.RTree supports individual inserts, removals, and moves after bulk loading. The comparison records include managed allocation, ranges and mutation measurements. These fixtures describe specific workloads rather than a universal fastest index.</p>
@@ -86,10 +86,10 @@ source=source.replace('app.js?v=csharp-eight','app.js?v=capabilities-1').replace
 source=source.replace('Compare Tedd.RTree (C#), static_aabb2d_index (Rust), and geo-index (Rust) on six published fixtures.','Compare eight C# and Rust spatial indexes on six published fixtures.')
 page.write_text(source,encoding='utf8',newline='\n')
 record=['# C# libraries in the shared 2D comparison','',
-    'Measured 18 October 2026. All five C# chart scores use this complete fresh 180-process record. The three Rust scores retain the separate same-day [optimized direct/interop record](MUTABLE-PACKED.md). Geometry, runtime and timing settings match; sessions were not interleaved. No rescaling or selection between old/new Tedd timings is performed. Small differences need further measurement.','',
+    'C# measured 17 December 2026 (.NET 10.0.16). All five C# chart scores use this complete fresh 180-process record. The three Rust scores retain the separate [optimized direct/interop record](MUTABLE-PACKED.md). Geometry, runtime and timing settings match; sessions were not interleaved. No rescaling or selection between old/new Tedd timings is performed. Small differences need further measurement.','',
     '## APIs and construction','',
     '| Library | Version | Construction / query API |','|---|---|---|',
-    '| Tedd.RTree | Source af521db (NuGet 1.0.14 code) | BulkLoad; reused result list |',
+    '| Tedd.RTree | Source ef92ba2 (NuGet 1.0.22+) | BulkLoad; reused result list |',
     '| RBush | 4.0.0 | BulkLoad; Search collection |',
     '| NTS STRtree | 2.6.0 | Insert batch + Build; better median of Query list / reusable IItemVisitor |',
     '| RTree | 1.1.0 | Incremental Add; Intersects collection; exact float z=0 embedding |',
@@ -104,7 +104,7 @@ for n in (1000,10000,100000):
             q=next(r for r in results if (r['size'],r['distribution'],r['library'],r['operation'])==(n,distribution,library,'queries'))
             record.append(f'| {n:,} | {distribution} | {label} | {b["medianUs"]/1000:.3f} | {b["mode"]} | {q["medianUs"]:.2f} | {q["mode"]} |')
 record+=['','## Method and limits','',
-    'Ryzen 9 5950X, Windows 11, SDK 10.0.402/CoreCLR 10.0.13, Release x64, tiering disabled, affinity mask 4, capacity 16. Five shuffled fresh processes for every mode/fixture, seed 49217. Each operation calibrates to at least 100ms and measures one block. Construction precedes four query-width groups; the sum within each process forms its 64-query observation. The LCG seed 73211 and exact file bytes match the Rust fixture; this is not the older System.Random BenchmarkDotNet fixture. Geometry and item/query adapters are prepared before timing. Construction includes each API’s required working copies. Every returned ID is consumed, including visitor callbacks, rather than merely counting matching nodes.','',
+    'Ryzen 9 5950X, Windows 11, CoreCLR 10.0.16, Release x64, tiering disabled, affinity mask 4, capacity 16. Five shuffled fresh processes for every mode/fixture, seed 49217. Each operation calibrates to at least 100ms and measures one block. Construction precedes four query-width groups; the sum within each process forms its 64-query observation. The LCG seed 73211 and exact file bytes match the Rust fixture; this is not the older System.Random BenchmarkDotNet fixture. Geometry and item/query adapters are prepared before timing. Construction includes each API’s required working copies. Every returned ID is consumed, including visitor callbacks, rather than merely counting matching nodes.','',
     'All 180 processes check exact sorted result IDs against independent brute-force scans and check the timed checksum for every window before timing. All 24 empty/negative/contact/duplicate/reversed-input boundary cases pass. The sum visitor is reused and does not materialize a result list; allocating collection APIs retain their native allocation. This comparison includes those public API differences. No competitor implementation is rewritten.','',
     'Medians and min/max describe five process blocks. Fresh PIDs do not establish statistical independence; desktop activity, thermal/frequency variation and GC remain uncontrolled. Native and managed rows are separate sessions, not a paired statistical experiment. No significance, universal fastest ranking or tail latency is claimed. Current-thread allocation is not retained memory or working set. NTS and Rust selection uses complete mode medians per operation, never favorable individual samples.','',
     'The [contemporaneous Tedd reference](results/csharp-charts/tedd-reference.json) reports its complete fresh/previous ratios without normalization; earlier data remain unchanged. [Protocol](../Research/2026-10-18-csharp-charts/PROTOCOL.md), [full timing/allocation/ranges](results/csharp-charts/summary.csv), [raw observations](results/csharp-charts/samples.json), [process identities](results/csharp-charts/processes.json), [boundary results](results/csharp-charts/boundaries.json), [worker](csharp-charts/Worker.cs).','',

@@ -2598,41 +2598,45 @@
   ],
   "hashes": {
     "baseline": {
-      "Bench.dll": "409a75004529be5303e3d2a427731389735693bbc0577d64719206f206a7d932",
-      "Tedd.RTree.dll": "423ceb9a4d5bc30ddf3f0510ac25651dae3a3233558c8705e9a48e1a8d2b63c4"
+      "Bench.dll": "43a0a095320babfbd8f5ba2390da01f8e444918ec742fb1afe755c38d4599997",
+      "Tedd.RTree.dll": "e8a6cbc12192c2a1849f6f700318f46e18fc7c723177d180937b44109c1b622d"
     },
     "candidate": {
-      "Bench.dll": "409a75004529be5303e3d2a427731389735693bbc0577d64719206f206a7d932",
-      "Tedd.RTree.dll": "be3116c8f4c420e588571e5c5faa8f546469f32bcba68175fe2c9d7950d41dba"
+      "Bench.dll": "43a0a095320babfbd8f5ba2390da01f8e444918ec742fb1afe755c38d4599997",
+      "Tedd.RTree.dll": "dd7a307b0ab96590ceb5f34df3a204325f62f8663da7e0aad93797970e4ea5ee"
     }
   },
-  "source_revision": "cf34a58439a990a07ff129f282988dbbc4854163",
+  "source_revision": "ef92ba288cd9d8ad2f2447c2b40b49987670ec05",
   "source_hashes": {
     "src\\Tedd.RTree\\Box.cs": "e223a42b36af91b3c334b14282a6e28da8eab3484b83c3cfc0c4232450cdda86",
     "src\\Tedd.RTree\\BulkLoadWorkspace.cs": "a13f18bea29deadef1183789f7a9ca0da9fb6985701fe66c475c25725d323862",
-    "src\\Tedd.RTree\\ConcurrentRTree.cs": "c63857e3b99e149261915e188e00ed172fa6a6d28564d38005571bfd39b7a98d",
-    "src\\Tedd.RTree\\ConcurrentRTree2D.Generic.cs": "17365ac4a3f32aec9965559bedeb204ed696dc56ef5ad675faf6147fddc611b0",
-    "src\\Tedd.RTree\\ConcurrentRTree3D.Generic.cs": "f46743f34212eab8d6c37ad6ab8390e1482d9717024f29644850f5c620be8cb0",
-    "src\\Tedd.RTree\\HilbertOrder.cs": "395b1796f3f3230aef9443fef4fa4a6c813f90456b7bf9f20b5cf1f3c70607c7",
-    "src\\Tedd.RTree\\Rectangle.cs": "ed4aeae702b4844aeb2c4f79938bb33018368b21eaca8a5441f25c399577626e",
+    "src\\Tedd.RTree\\ConcurrentRTree.cs": "79ec35d57ae9f0e431ec74250906e59e04ee1c202e2f11edf93eb0eb0c939644",
+    "src\\Tedd.RTree\\ConcurrentRTree2D.Generic.cs": "e062792e73154c2c7f127990b14226e4191c37fb568dc3757d23a792a33b44a3",
+    "src\\Tedd.RTree\\ConcurrentRTree3D.Generic.cs": "31f4a18973bce461e0f1bc7b077d6dc1b9239f30c0fada567d849111a1a09512",
+    "src\\Tedd.RTree\\HilbertOrder.cs": "a5678e7faa1cb73e7876499d3d50d046ed4342e21d150bc7ea97d9471f587f38",
+    "src\\Tedd.RTree\\IReadOnlySpatialIndex.cs": "847d4eea4220eeeb33b70fcfbfdc7ef4fc49120e8a4799502305e518aa984156",
+    "src\\Tedd.RTree\\PackedHilbertOrder.cs": "f35a1fe13848689971b47abb69cd2b73fa28208c1885cc0a750c9e40eadb9515",
+    "src\\Tedd.RTree\\PackedKeyEncoding.cs": "7c2bd0b64e09570acb9505a3b40a922b92137e56d336c67da4e0517feda7613c",
+    "src\\Tedd.RTree\\PackedRTree.cs": "22418d5a8b17065c93099a3544ff70c361ad6e1e855c011aebb2e834a4a3ee95",
+    "src\\Tedd.RTree\\Rectangle.cs": "b63731d3182a9d41c24821187e9540f141242072e3b8bc1e3764a8cb6850d2d1",
     "src\\Tedd.RTree\\Rectangle2D.Generic.cs": "a78b501de9804f39716f832d472ab4ed2b9e14409c08d3340a5ef370d944f3bf",
-    "src\\Tedd.RTree\\RTree.cs": "3cf09c3663593c9ac4ec388c7e70a08f084804500c3bac87c5ac1d99f8e2b3e8",
-    "src\\Tedd.RTree\\RTree2D.Generic.cs": "7508b34655ad2457b50ffcf2d42c46390f78f6fa1152322eeddde7ebd21abf69",
-    "src\\Tedd.RTree\\RTree3D.Generic.cs": "877e432d74b4c462c2e10041fc149469a2e182b69f710bd1afe2612b2866f1a1",
-    "src\\Tedd.RTree\\SnapshotRTree.cs": "0bedbd89f8df2056f925cd62b30231f798524aae1f246f1d949e3350115f37f2",
-    "src\\Tedd.RTree\\SnapshotRTree2D.Generic.cs": "aabc7cb41399a5a15ce7f4e9dd4eb027f07866dffdb6632f9fa3680f2fb19e5c",
-    "src\\Tedd.RTree\\SnapshotRTree3D.Generic.cs": "906397c20d1beb19adc893343d8f97475c49e0a471ae11fc148d1bcf487f3c56",
+    "src\\Tedd.RTree\\RTree.cs": "148c5ed9ad7f7f4d45f96ed4f98a8b19c53f42567629405e119aeb7f6e874dfa",
+    "src\\Tedd.RTree\\RTree2D.Generic.cs": "2d984c5a40506799d3b579bcbfc57c5deadf0709bac9359bb2e1c42781589a67",
+    "src\\Tedd.RTree\\RTree3D.Generic.cs": "36a3a628bbcfa994066114e65d6e09d11b6dfc9f054d48139fb3a4576a442ab7",
+    "src\\Tedd.RTree\\SnapshotRTree.cs": "f24bbd6875b201dcda8d3e0c6930565dd2e1a62e22c52e0e8c35fe2aeccd403e",
+    "src\\Tedd.RTree\\SnapshotRTree2D.Generic.cs": "11981154e593ad6faaba67f199653b89ffdd54911dc681cde27b1a823dacf0f3",
+    "src\\Tedd.RTree\\SnapshotRTree3D.Generic.cs": "a56d8f6cca27bd32a21a6a3411576dadb1f17603516c803f02590729bddff7a8",
     "src\\Tedd.RTree\\SpatialEntry.cs": "9d6edc0bbad391c047ec923b077af648e3cb9f4a1077341d5bff25883a1e94a4",
     "src\\Tedd.RTree\\SpatialEntry2D.Generic.cs": "b2d455610192ae3bdf9c6e68496a2989204744720860d1af963e72f7be662c76",
     "src\\Tedd.RTree\\SpatialEntry3D.cs": "f38be1e66478e7b44ee45d89bd384c80eda4e9178f4a10b25115c17de703e4a6",
-    "src\\Tedd.RTree\\SpatialKeyAxis.cs": "962ca928c319cb6dad28e9426ece9d3a9cfb60d4c2b5e821b717770d93355b1f",
-    "src\\Tedd.RTree\\SpatialMeasure.cs": "fde64fb19ca24d0fec27353bf8fff28d676c2d89fbcff2b19573f879a0399ac2",
-    "src\\Tedd.RTree\\SpatialOrder3D.cs": "97b4ceb0a4d5749d27c24795ae1036387e1c0104b716e999a9abb7fd86bbef0d",
-    "src\\Tedd.RTree\\Tedd.RTree.csproj": "e545630fc33f2c5644c4eadc7cdb43126e7622b50deb0cff26d3fee0d1b16aab"
+    "src\\Tedd.RTree\\SpatialKeyAxis.cs": "10c9942cf8401b91fe88fde784260abb5edc42dc881a02b8ff8d59a8d9e14f22",
+    "src\\Tedd.RTree\\SpatialMeasure.cs": "86f2c1275c56c101468ee9333819e872142b8c7e8d201147d9905e81fc11b23a",
+    "src\\Tedd.RTree\\SpatialOrder3D.cs": "02d52ef5f15b5734f89ba3cf14fbaf1f032169699da4d13068f84d989cba0eac",
+    "src\\Tedd.RTree\\Tedd.RTree.csproj": "3216c6f3caa507209f247b9d4fe5d966bd2c96ed6b853729a4b6864bd58fb720"
   },
   "affinity": 4,
   "tiering": false,
   "calibration_ms": 100,
-  "runtime": "10.0.13",
+  "runtime": "10.0.16",
   "observer": "no diagnostic capture during timing"
 }
