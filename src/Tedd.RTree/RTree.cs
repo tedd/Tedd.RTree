@@ -181,6 +181,10 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         {
             BulkLoadPacked(array, workspace);
         }
+        else if (items is List<SpatialEntry<T>> list)
+        {
+            BulkLoadPacked(CollectionsMarshal.AsSpan(list), workspace);
+        }
         else
         {
             // Retain IReadOnlyList's indexed contract, including custom lists without enumeration.

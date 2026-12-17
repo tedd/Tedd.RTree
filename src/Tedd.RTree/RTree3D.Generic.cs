@@ -129,6 +129,10 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
         {
             BulkLoadPacked(array, workspace);
         }
+        else if (items is List<SpatialEntry3D<TCoordinate, T>> list)
+        {
+            BulkLoadPacked(CollectionsMarshal.AsSpan(list), workspace);
+        }
         else
         {
             // Retain IReadOnlyList's indexed contract, including custom lists without enumeration.

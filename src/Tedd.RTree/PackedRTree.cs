@@ -31,13 +31,21 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         _capacity = maxEntries;
         Count = items.Count;
         if (Count == 0) { _boxes = []; _values = []; _starts = []; _spans = []; return; }
-        SpatialEntry<T>[]? copy = null;
-        if (items is not SpatialEntry<T>[])
+        ReadOnlySpan<SpatialEntry<T>> source;
+        if (items is SpatialEntry<T>[] array)
         {
-            copy = new SpatialEntry<T>[Count];
-            for (int i = 0; i < copy.Length; i++) copy[i] = items[i];
+            source = array;
         }
-        ReadOnlySpan<SpatialEntry<T>> source = copy ?? (SpatialEntry<T>[])items;
+        else if (items is List<SpatialEntry<T>> list)
+        {
+            source = CollectionsMarshal.AsSpan(list);
+        }
+        else
+        {
+            SpatialEntry<T>[] copy = new SpatialEntry<T>[Count];
+            for (int i = 0; i < copy.Length; i++) copy[i] = items[i];
+            source = copy;
+        }
         workspace?.EnsureCapacity(Count);
         int[]? rentedOrder = null, rentedScratch = null;
         uint[]? rentedKeys = null;

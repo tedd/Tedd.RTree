@@ -129,6 +129,10 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         {
             BulkLoadPacked(array, workspace);
         }
+        else if (items is List<SpatialEntry2D<TCoordinate, T>> list)
+        {
+            BulkLoadPacked(CollectionsMarshal.AsSpan(list), workspace);
+        }
         else
         {
             // Retain IReadOnlyList's indexed contract, including custom lists without enumeration.
