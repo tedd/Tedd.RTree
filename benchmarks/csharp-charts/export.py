@@ -1,5 +1,5 @@
 """Publish eight independently executed libraries; never merge different fixture generators."""
-import csv, html, json, re
+import csv, html, json, math, re
 from pathlib import Path
 from capabilities import capabilities, render
 
@@ -50,8 +50,82 @@ for operation,title,unit in (('build','Build throughput','M entries/s'),('querie
         section+=f'<div class="bar-row{" comparison-ours" if own else ""}"><span>{html.escape(r["label"])}</span><div class="bar-track"><i class="bar {"ours" if own else "other"}" style="width:{rate/peak*100:.2f}%"></i></div><b>{value}</b></div>\n'
     section+='</div></figure>\n'
 section+='</div>\n'+render(results)
+def fmt_tick(v, unit):
+    if unit == 'ms':
+        return f'{v:g} ms' if v >= 1 else f'{v:.2f} ms' if v >= 0.01 else f'{v:.3f} ms'
+    return f'{int(v):,} µs' if v >= 1000 else f'{v:g} µs'
+
+def render_fixtures_line_graph(results):
+    styles = {
+        'candidate':   ('#0d8a7e', False, 3.0, 4.5),
+        'static':      ('#2563eb', True,  2.0, 3.2),
+        'geo-hilbert': ('#7c3aed', True,  2.0, 3.2),
+        'geo-str':     ('#c026d3', True,  2.0, 3.2),
+        'rbush':       ('#d97706', False, 1.9, 3.0),
+        'nts':         ('#dc2626', False, 1.9, 3.0),
+        'rtree':       ('#64748b', False, 1.9, 3.0),
+        'enyim':       ('#92400e', False, 1.9, 3.0),
+    }
+    categories = [
+        (1000, 'uniform', '1k Uni'), (1000, 'clustered', '1k Clus'),
+        (10000, 'uniform', '10k Uni'), (10000, 'clustered', '10k Clus'),
+        (100000, 'uniform', '100k Uni'), (100000, 'clustered', '100k Clus'),
+    ]
+    legend = '<div class="line-legend">'
+    for lib, label in labels.items():
+        color, dashed, _, _ = styles[lib]
+        ours = ' ours' if lib == 'candidate' else ''
+        dash_cls = ' dashed' if dashed else ''
+        legend += f'<span class="line-legend-item{ours}"><i class="line-swatch{dash_cls}" style="color:{color}"></i>{html.escape(label)}</span>'
+    legend += '</div>\n'
+
+    cards = ['<div class="line-chart-grid">']
+    for op, title, subtitle, scale, unit in (
+        ('build', 'Construction time', 'Median ms · log scale · lower is better', 1000.0, 'ms'),
+        ('queries', '64 intersection queries', 'Median µs · log scale · lower is better', 1.0, 'µs'),
+    ):
+        vals = [r['medianUs'] / scale for r in results if r['operation'] == op]
+        lo_exp = math.floor(math.log10(min(vals)))
+        hi_exp = math.ceil(math.log10(max(vals)))
+        w, h, pad_l, pad_r, pad_t, pad_b = 620, 270, 68, 22, 16, 38
+        pw, ph = w - pad_l - pad_r, h - pad_t - pad_b
+        xs = [pad_l + i * pw / (len(categories) - 1) for i in range(len(categories))]
+        def y_pos(v):
+            t = (math.log10(max(v, 1e-9)) - lo_exp) / (hi_exp - lo_exp)
+            return pad_t + ph * (1.0 - t)
+
+        svg = [f'<svg class="line-svg" viewBox="0 0 {w} {h}" role="img" aria-label="{html.escape(title)} across six fixtures">']
+        for exp in range(lo_exp, hi_exp + 1):
+            tv = 10 ** exp
+            y = y_pos(tv)
+            svg.append(f'<line class="grid-line" x1="{pad_l}" y1="{y:.1f}" x2="{w - pad_r}" y2="{y:.1f}"/>')
+            svg.append(f'<text x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end">{html.escape(fmt_tick(tv, unit))}</text>')
+        svg.append(f'<line class="axis-line" x1="{pad_l}" y1="{pad_t + ph}" x2="{w - pad_r}" y2="{pad_t + ph}"/>')
+        for x, (_, _, cat_label) in zip(xs, categories):
+            svg.append(f'<text x="{x:.1f}" y="{h - 12}" text-anchor="middle">{cat_label}</text>')
+
+        # Draw competitors first, Tedd.RTree last so it sits cleanly on top.
+        draw_order = [k for k in labels if k != 'candidate'] + ['candidate']
+        for lib in draw_order:
+            color, dashed, sw, rad = styles[lib]
+            pts = []
+            dots = []
+            for x, (size, dist, cat_label) in zip(xs, categories):
+                v = next(r['medianUs'] for r in results if (r['size'], r['distribution'], r['operation'], r['library']) == (size, dist, op, lib)) / scale
+                y = y_pos(v)
+                pts.append(f'{x:.1f},{y:.1f}')
+                val_txt = f'{v:.3f} ms' if unit == 'ms' else f'{v:.2f} µs'
+                dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rad}" fill="{color}"><title>{html.escape(labels[lib])} · {size:,} {dist}: {val_txt}</title></circle>')
+            dash_attr = ' stroke-dasharray="5 3"' if dashed else ''
+            svg.append(f'<polyline class="series-line" points="{" ".join(pts)}" stroke="{color}" stroke-width="{sw}"{dash_attr}/>')
+            svg.extend(dots)
+        svg.append('</svg>')
+        cards.append(f'<div class="line-chart-card"><h4>{title}</h4><p>{subtitle}</p>{"".join(svg)}</div>')
+    cards.append('</div>')
+    return legend + '\n'.join(cards)
+
 section+='''
-      <div class="results-panel"><div class="results-heading"><h3>All measured fixtures</h3><p>Median elapsed time · lower is better</p></div><div class="table-scroll"><table class="package-results"><caption>Eight-library 2D comparison, C# measured 17 December 2026</caption><thead><tr><th scope="col">Entries</th><th scope="col">Distribution</th><th scope="col">Operation</th>'''
+      <div class="results-panel" data-tab-panel="fixtures"><div class="results-heading"><div class="results-heading-copy"><h3>All measured fixtures</h3><p>Median elapsed time · lower is better</p></div><div class="view-tabs" role="tablist" aria-label="All measured fixtures view"><button type="button" class="view-tab" role="tab" aria-selected="true" data-view="graph">Graph</button><button type="button" class="view-tab" role="tab" aria-selected="false" data-view="table">Table</button></div></div><div class="line-chart-panel" role="tabpanel" data-panel="graph">''' + render_fixtures_line_graph(results) + '''</div><div class="table-scroll" role="tabpanel" data-panel="table" hidden><table class="package-results"><caption>Eight-library 2D comparison, C# measured 17 December 2026</caption><thead><tr><th scope="col">Entries</th><th scope="col">Distribution</th><th scope="col">Operation</th>'''
 section+=''.join(f'<th scope="col">{html.escape(label)}</th>' for label in labels.values())+'</tr></thead><tbody>\n'
 for size in (1000,10000,100000):
     for distribution in ('uniform','clustered'):
@@ -82,7 +156,7 @@ query=next(r['medianUs'] for r in results if (r['size'],r['distribution'],r['ope
 hero=f'        <p class="hero-evidence">For 100,000 uniform 2D rectangles, Tedd.RTree bulk loading takes <strong>{build:.3f} ms</strong> and 64 queries take <strong>{query:.2f} µs</strong>. <a href="#benchmarks">Compare eight C# and Rust indexes</a>.</p>'
 source=re.sub(r'        <p class="hero-evidence"[^>]*>.*?</p>',lambda _:hero,source,count=1)
 source=source.replace('app.js?v=cf34a58','app.js?v=csharp-eight').replace('styles.css?v=cf34a58','styles.css?v=csharp-eight')
-source=source.replace('app.js?v=csharp-eight','app.js?v=capabilities-1').replace('styles.css?v=csharp-eight','styles.css?v=capabilities-2').replace('styles.css?v=capabilities-1','styles.css?v=capabilities-2')
+source=source.replace('app.js?v=csharp-eight','app.js?v=tabs-1').replace('app.js?v=capabilities-1','app.js?v=tabs-1').replace('styles.css?v=csharp-eight','styles.css?v=tabs-1').replace('styles.css?v=capabilities-1','styles.css?v=tabs-1').replace('styles.css?v=capabilities-2','styles.css?v=tabs-1')
 source=source.replace('Compare Tedd.RTree (C#), static_aabb2d_index (Rust), and geo-index (Rust) on six published fixtures.','Compare eight C# and Rust spatial indexes on six published fixtures.')
 page.write_text(source,encoding='utf8',newline='\n')
 record=['# C# libraries in the shared 2D comparison','',
