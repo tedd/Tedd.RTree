@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Runtime.CompilerServices;
 
 namespace Tedd.RTree;
@@ -192,51 +193,91 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     {
         int itemCount = items.Length;
         workspace?.EnsureCapacity(itemCount);
-        Span<int> order = workspace is null ? new int[itemCount] : workspace.Order.AsSpan(0, itemCount);
-        Span<uint> keys = workspace is null ? new uint[itemCount] : workspace.HilbertKeys(itemCount);
-        Rectangle extent = items[0].Bounds;
-        for (int i = 0; i < itemCount; i++)
-            extent = Rectangle.Union(extent, items[i].Bounds);
-        // Halving before subtraction keeps the normalization finite even for [-MaxValue, MaxValue].
-        double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
-        double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
-        double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
-        PackedKeyEncoding.Fill(items, keys, order, minX, minY, width, height, scaleX, scaleY);
-        // Primitive keys avoid virtual comparisons through an indirect coordinate lookup.
-        if (itemCount < 2048)
-            keys.Sort(order);
-        else
+        int[]? rentedOrder = null, rentedScatter = null;
+        uint[]? rentedKeys = null;
+        try
         {
-            Span<int> scatter = workspace is null ? new int[itemCount] : workspace.HilbertScatter(itemCount);
-            HilbertOrder.SortIndices(keys, order, scatter);
-        }
-        Node[] level = new Node[(itemCount - 1) / _capacity + 1];
-        for (int n = 0, start = 0; n < level.Length; n++, start += _capacity)
-        {
-            Node node = new(true, _capacity);
-            int end = Math.Min(start + _capacity, itemCount);
-            for (int i = start; i < end; i++)
+            Span<int> order = workspace is null
+                ? (rentedOrder = ArrayPool<int>.Shared.Rent(itemCount)).AsSpan(0, itemCount)
+                : workspace.Order.AsSpan(0, itemCount);
+            Span<uint> keys = workspace is null
+                ? (rentedKeys = ArrayPool<uint>.Shared.Rent(itemCount)).AsSpan(0, itemCount)
+                : workspace.HilbertKeys(itemCount);
+            Rectangle extent = items[0].Bounds;
+            for (int i = 1; i < itemCount; i++)
+                extent = Rectangle.Union(extent, items[i].Bounds);
+            // Halving before subtraction keeps the normalization finite even for [-MaxValue, MaxValue].
+            double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
+            double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
+            double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
+            PackedKeyEncoding.Fill(items, keys, order, minX, minY, width, height, scaleX, scaleY);
+            // Primitive keys avoid virtual comparisons through an indirect coordinate lookup.
+            if (itemCount < 2048)
+                keys.Sort(order);
+            else
             {
-                SpatialEntry<T> item = items[order[i]];
-                Add(node, new Entry(item.Bounds, null, item.Item));
+                Span<int> scatter = workspace is null
+                    ? (rentedScatter = ArrayPool<int>.Shared.Rent(itemCount)).AsSpan(0, itemCount)
+                    : workspace.HilbertScatter(itemCount);
+                HilbertOrder.SortIndices(keys, order, scatter);
             }
-            level[n] = node;
-        }
-        while (level.Length > 1)
-        {
-            Node[] parents = new Node[(level.Length - 1) / _capacity + 1];
-            for (int n = 0, start = 0; n < parents.Length; n++, start += _capacity)
+            Node[] level = new Node[(itemCount - 1) / _capacity + 1];
+            for (int n = 0, start = 0; n < level.Length; n++, start += _capacity)
             {
-                Node parent = new(false, _capacity);
-                int end = Math.Min(start + _capacity, level.Length);
-                for (int i = start; i < end; i++)
-                    Add(parent, new Entry(level[i].Bounds, level[i], default!));
-                parents[n] = parent;
+                Node node = new(true, _capacity);
+                int count = Math.Min(_capacity, itemCount - start);
+                Rectangle[] boxes = node.Boxes;
+                T[] values = node.Values!;
+                SpatialEntry<T> first = items[order[start]];
+                Rectangle bounds = first.Bounds;
+                boxes[0] = bounds;
+                values[0] = first.Item;
+                for (int j = 1; j < count; j++)
+                {
+                    SpatialEntry<T> item = items[order[start + j]];
+                    boxes[j] = item.Bounds;
+                    values[j] = item.Item;
+                    bounds = Rectangle.Union(bounds, item.Bounds);
+                }
+                node.Count = count;
+                node.Bounds = bounds;
+                level[n] = node;
             }
-            level = parents;
+            while (level.Length > 1)
+            {
+                Node[] parents = new Node[(level.Length - 1) / _capacity + 1];
+                for (int n = 0, start = 0; n < parents.Length; n++, start += _capacity)
+                {
+                    Node parent = new(false, _capacity);
+                    int count = Math.Min(_capacity, level.Length - start);
+                    Rectangle[] boxes = parent.Boxes;
+                    Node?[] children = parent.Children!;
+                    Node firstChild = level[start];
+                    Rectangle bounds = firstChild.Bounds;
+                    boxes[0] = bounds;
+                    children[0] = firstChild;
+                    for (int j = 1; j < count; j++)
+                    {
+                        Node child = level[start + j];
+                        boxes[j] = child.Bounds;
+                        children[j] = child;
+                        bounds = Rectangle.Union(bounds, child.Bounds);
+                    }
+                    parent.Count = count;
+                    parent.Bounds = bounds;
+                    parents[n] = parent;
+                }
+                level = parents;
+            }
+            _root = level[0];
+            Count = itemCount;
         }
-        _root = level[0];
-        Count = itemCount;
+        finally
+        {
+            if (rentedOrder is not null) ArrayPool<int>.Shared.Return(rentedOrder);
+            if (rentedKeys is not null) ArrayPool<uint>.Shared.Return(rentedKeys);
+            if (rentedScatter is not null) ArrayPool<int>.Shared.Return(rentedScatter);
+        }
     }
 
     /// <summary>Appends intersecting items to <paramref name="results"/> and returns the number appended.</summary>
