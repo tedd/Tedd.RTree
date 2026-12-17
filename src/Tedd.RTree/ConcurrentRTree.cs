@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Threading;
 
 namespace Tedd.RTree;
@@ -62,9 +64,8 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
         _lock.EnterWriteLock();
         try
         {
-            if (_locations.ContainsKey(item)) return false;
+            if (!_locations.TryAdd(item, bounds)) return false;
             _tree.Insert(bounds, item);
-            _locations.Add(item, bounds);
             return true;
         }
         finally { _lock.ExitWriteLock(); }
@@ -78,11 +79,13 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
         _lock.EnterWriteLock();
         try
         {
-            if (!_locations.TryGetValue(item, out Rectangle oldBounds)) return false;
+            ref Rectangle slot = ref CollectionsMarshal.GetValueRefOrNullRef(_locations, item);
+            if (Unsafe.IsNullRef(ref slot)) return false;
+            Rectangle oldBounds = slot;
             if (oldBounds == newBounds) return true;
             if (!_tree.Update(oldBounds, item, newBounds))
                 throw new InvalidOperationException("The location map and tree disagree.");
-            _locations[item] = newBounds;
+            slot = newBounds;
             return true;
         }
         finally { _lock.ExitWriteLock(); }
@@ -96,10 +99,9 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
         _lock.EnterWriteLock();
         try
         {
-            if (!_locations.TryGetValue(item, out Rectangle bounds)) return false;
+            if (!_locations.Remove(item, out Rectangle bounds)) return false;
             if (!_tree.Remove(bounds, item))
                 throw new InvalidOperationException("The location map and tree disagree.");
-            _locations.Remove(item);
             return true;
         }
         finally { _lock.ExitWriteLock(); }

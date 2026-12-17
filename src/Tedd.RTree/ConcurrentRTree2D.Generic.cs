@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Threading;
 
 namespace Tedd.RTree;
@@ -64,9 +66,8 @@ public sealed class ConcurrentRTree2D<TCoordinate, T> : IDisposable, IReadOnlySp
         _lock.EnterWriteLock();
         try
         {
-            if (_locations.ContainsKey(item)) return false;
+            if (!_locations.TryAdd(item, bounds)) return false;
             _tree.Insert(bounds, item);
-            _locations.Add(item, bounds);
             return true;
         }
         finally { _lock.ExitWriteLock(); }
@@ -80,11 +81,13 @@ public sealed class ConcurrentRTree2D<TCoordinate, T> : IDisposable, IReadOnlySp
         _lock.EnterWriteLock();
         try
         {
-            if (!_locations.TryGetValue(item, out Rectangle2D<TCoordinate> oldBounds)) return false;
+            ref Rectangle2D<TCoordinate> slot = ref CollectionsMarshal.GetValueRefOrNullRef(_locations, item);
+            if (Unsafe.IsNullRef(ref slot)) return false;
+            Rectangle2D<TCoordinate> oldBounds = slot;
             if (oldBounds == newBounds) return true;
             if (!_tree.Update(oldBounds, item, newBounds))
                 throw new InvalidOperationException("The location map and tree disagree.");
-            _locations[item] = newBounds;
+            slot = newBounds;
             return true;
         }
         finally { _lock.ExitWriteLock(); }
@@ -98,10 +101,9 @@ public sealed class ConcurrentRTree2D<TCoordinate, T> : IDisposable, IReadOnlySp
         _lock.EnterWriteLock();
         try
         {
-            if (!_locations.TryGetValue(item, out Rectangle2D<TCoordinate> bounds)) return false;
+            if (!_locations.Remove(item, out Rectangle2D<TCoordinate> bounds)) return false;
             if (!_tree.Remove(bounds, item))
                 throw new InvalidOperationException("The location map and tree disagree.");
-            _locations.Remove(item);
             return true;
         }
         finally { _lock.ExitWriteLock(); }
