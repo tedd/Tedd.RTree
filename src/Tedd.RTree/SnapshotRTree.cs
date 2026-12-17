@@ -13,12 +13,12 @@ public sealed class SnapshotRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
     private readonly int _maxEntries;
     private readonly Lock _writer = new();
     private readonly BulkLoadWorkspace _workspace = new();
-    private RTree<T> _current;
+    private PackedRTree<T> _current;
 
     /// <param name="maxEntries">Maximum entries per node, from 4 to 128.</param>
     public SnapshotRTree(int maxEntries = 16)
     {
-        _current = new RTree<T>(maxEntries);
+        _current = new PackedRTree<T>([], maxEntries);
         _maxEntries = maxEntries;
     }
 
@@ -34,8 +34,7 @@ public sealed class SnapshotRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         ArgumentNullException.ThrowIfNull(items);
         lock (_writer)
         {
-            RTree<T> next = new(_maxEntries);
-            next.BulkLoad(items, _workspace);
+            PackedRTree<T> next = new(items, _maxEntries, _workspace);
             Volatile.Write(ref _current, next);
         }
     }
