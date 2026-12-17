@@ -82,7 +82,7 @@ query=next(r['medianUs'] for r in results if (r['size'],r['distribution'],r['ope
 hero=f'        <p class="hero-evidence">For 100,000 uniform 2D rectangles, Tedd.RTree bulk loading takes <strong>{build:.3f} ms</strong> and 64 queries take <strong>{query:.2f} µs</strong>. <a href="#benchmarks">Compare eight C# and Rust indexes</a>.</p>'
 source=re.sub(r'        <p class="hero-evidence"[^>]*>.*?</p>',lambda _:hero,source,count=1)
 source=source.replace('app.js?v=cf34a58','app.js?v=csharp-eight').replace('styles.css?v=cf34a58','styles.css?v=csharp-eight')
-source=source.replace('app.js?v=csharp-eight','app.js?v=capabilities-1').replace('styles.css?v=csharp-eight','styles.css?v=capabilities-1')
+source=source.replace('app.js?v=csharp-eight','app.js?v=capabilities-1').replace('styles.css?v=csharp-eight','styles.css?v=capabilities-2').replace('styles.css?v=capabilities-1','styles.css?v=capabilities-2')
 source=source.replace('Compare Tedd.RTree (C#), static_aabb2d_index (Rust), and geo-index (Rust) on six published fixtures.','Compare eight C# and Rust spatial indexes on six published fixtures.')
 page.write_text(source,encoding='utf8',newline='\n')
 record=['# C# libraries in the shared 2D comparison','',

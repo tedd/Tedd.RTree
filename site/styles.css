@@ -192,6 +192,17 @@ tbody .table-divider > * { border-top: 2px solid #9fbbb4; }
 .capability-results { min-width: 950px; }
 .capability-results a { text-decoration: underline; text-underline-offset: 3px; }
 .capability-results small { display: block; margin-top: .25rem; color: var(--muted); font-weight: 400; }
+.capability-matrix thead tr.cap-groups th { text-align: center; padding: .55rem .5rem; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--aqua-dark); border-bottom: 1px solid #d2e4de; }
+.capability-matrix thead tr.cap-groups th:first-child { text-align: left; padding-left: 1rem; vertical-align: bottom; color: var(--ink); letter-spacing: normal; text-transform: none; font-size: .74rem; }
+.capability-matrix thead tr.cap-subheaders th { text-align: center; padding: .5rem .45rem; font-size: .71rem; font-weight: 600; white-space: nowrap; border-top: 0; }
+.capability-matrix thead tr.cap-subheaders code { font-size: .72rem; font-weight: 600; }
+.capability-matrix .cap-group-start { border-left: 1px solid #d8e5e1; }
+.capability-matrix td.cap-cell { text-align: center; padding: .65rem .45rem; }
+.capability-matrix tbody tr.comparison-ours { background: #e8f6f1; }
+.cap-box { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 4px; font-size: .78rem; font-weight: 700; line-height: 1; }
+.cap-yes { background: var(--aqua); color: #fff; }
+.cap-no { background: transparent; border: 1.5px solid #cfdcd8; }
+.cap-partial { width: auto; padding: 0 .35rem; background: #fff4e2; border: 1px solid #dfb98a; color: #7c5120; font-size: .65rem; font-weight: 700; }
 .capability-note { margin: 1rem 0 0; color: var(--muted); font-size: .82rem; }
 .capability-note a { color: var(--aqua-dark); text-decoration: underline; }
 .coordinate-benchmark { max-width: 1450px; margin: 3rem auto 0; padding-top: 2rem; border-top: 1px solid var(--line); }
