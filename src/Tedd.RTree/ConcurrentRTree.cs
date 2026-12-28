@@ -187,7 +187,7 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
                 if (slice.Length > 0)
                 {
                     next.BulkLoad(slice);
-                    ShardBounds[s] = Rectangle.UnionAll(slice);
+                    ShardBounds[s] = next.RootBounds;
                 }
                 shards[s].Tree = next;
                 shards[s].ItemCount = slice.Length;
