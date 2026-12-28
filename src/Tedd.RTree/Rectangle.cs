@@ -32,6 +32,19 @@ public readonly struct Rectangle : IEquatable<Rectangle>
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private Rectangle(double minX, double minY, double maxX, double maxY, bool _)
+    {
+        MinX = minX;
+        MinY = minY;
+        MaxX = maxX;
+        MaxY = maxY;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static Rectangle CreateUnchecked(double minX, double minY, double maxX, double maxY) =>
+        new(minX, minY, maxX, maxY, false);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private Rectangle(in Rectangle a, in Rectangle b)
     {
         // Both operands already have finite, ordered coordinates. Min/Max preserve that invariant.
