@@ -25,6 +25,9 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
     [InlineArray(129)]
     private struct SplitAreaBuffer { private SpatialMeasure<TCoordinate> _element0; }
 
+    [InlineArray(17)]
+    private struct SplitValBuffer17 { private T _element0; }
+
     [InlineArray(32)]
     private struct SearchStack16 { private ulong _0; }
 
@@ -1431,33 +1434,117 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         if (payload >= 0)
         {
             ref TCoordinate c0 = ref _coords[coordBase];
+            if (Avx2.IsSupported && typeof(TCoordinate) == typeof(int) && count > 0)
+            {
+                Rectangle2D<int> ob = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<int>>(ref Unsafe.AsRef(in bounds));
+                ref int ic0 = ref Unsafe.As<TCoordinate, int>(ref c0);
+                ref T vals = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_values), (nuint)payload);
+                var vMinX = Vector256.Create(ob.MinX); var vMaxX = Vector256.Create(ob.MaxX);
+                var vMinY = Vector256.Create(ob.MinY); var vMaxY = Vector256.Create(ob.MaxY);
+                for (int off = 0; off < count; off += 8)
+                {
+                    nuint u = (nuint)off;
+                    var eqX = Avx2.And(Avx2.CompareEqual(Vector256.LoadUnsafe(ref ic0, u), vMinX),
+                                       Avx2.CompareEqual(Vector256.LoadUnsafe(ref ic0, stride + u), vMaxX));
+                    var eqY = Avx2.And(Avx2.CompareEqual(Vector256.LoadUnsafe(ref ic0, (stride * 2) + u), vMinY),
+                                       Avx2.CompareEqual(Vector256.LoadUnsafe(ref ic0, (stride * 3) + u), vMaxY));
+                    uint m = (uint)Avx.MoveMask(Avx2.And(eqX, eqY).AsSingle());
+                    int rem = count - off;
+                    if (rem < 8) m &= (1u << rem) - 1u;
+                    while (m != 0)
+                    {
+                        int slot = off + BitOperations.TrailingZeroCount(m);
+                        m &= m - 1;
+                        if (!EqualityComparer<T>.Default.Equals(Unsafe.Add(ref vals, (nuint)slot), item)) continue;
+                        RemoveAt(nodeId, slot);
+                        if (_nodeCounts[nodeId] == 0) _nodeBounds[nodeId] = default;
+                        else if (TouchesBoundary(in bounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
+                        return true;
+                    }
+                }
+                return false;
+            }
+
             for (int i = 0; i < count; i++)
             {
                 if (ReadSlot(ref c0, stride, (nuint)i) != bounds ||
                     !EqualityComparer<T>.Default.Equals(_values[payload + i], item)) continue;
                 RemoveAt(nodeId, i);
-                RecomputeBounds(nodeId);
+                if (_nodeCounts[nodeId] == 0) _nodeBounds[nodeId] = default;
+                else if (TouchesBoundary(in bounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
                 return true;
             }
             return false;
         }
 
         int childBase = ~payload;
+        if (Avx2.IsSupported && typeof(TCoordinate) == typeof(int) && count > 0)
+        {
+            Rectangle2D<int> ob = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<int>>(ref Unsafe.AsRef(in bounds));
+            ref int ic0 = ref Unsafe.As<TCoordinate, int>(ref _coords[coordBase]);
+            var vMinX = Vector256.Create(ob.MinX); var vMaxX = Vector256.Create(ob.MaxX);
+            var vMinY = Vector256.Create(ob.MinY); var vMaxY = Vector256.Create(ob.MaxY);
+            for (int off = 0; off < count; off += 8)
+            {
+                nuint u = (nuint)off;
+                var failX = Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref ic0, u), vMinX),
+                                    Avx2.CompareGreaterThan(vMaxX, Vector256.LoadUnsafe(ref ic0, stride + u)));
+                var failY = Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref ic0, (stride * 2) + u), vMinY),
+                                    Avx2.CompareGreaterThan(vMaxY, Vector256.LoadUnsafe(ref ic0, (stride * 3) + u)));
+                uint m = (~(uint)Avx.MoveMask(Avx2.Or(failX, failY).AsSingle())) & 0xFFu;
+                int rem = count - off;
+                if (rem < 8) m &= (1u << rem) - 1u;
+                while (m != 0)
+                {
+                    int slot = off + BitOperations.TrailingZeroCount(m);
+                    m &= m - 1;
+                    int childId = _children[childBase + slot];
+                    Rectangle2D<TCoordinate> oldChildBounds = ReadSlot(ref _coords[coordBase], stride, (nuint)slot);
+                    if (!RemoveNode(childId, in bounds, item, reinserts)) continue;
+                    if (_nodeCounts[childId] < _minimum)
+                    {
+                        CollectLeafEntriesAndFree(childId, reinserts);
+                        RemoveAt(nodeId, slot);
+                        if (_nodeCounts[nodeId] == 0) _nodeBounds[nodeId] = default;
+                        else if (TouchesBoundary(in oldChildBounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
+                    }
+                    else
+                    {
+                        Rectangle2D<TCoordinate> newChildBounds = _nodeBounds[childId];
+                        if (oldChildBounds != newChildBounds)
+                        {
+                            WriteSlot(ref _coords[coordBase], stride, (nuint)slot, in newChildBounds);
+                            if (TouchesBoundary(in oldChildBounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
+                        }
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
         for (int i = 0; i < count; i++)
         {
-            if (!ReadSlot(ref _coords[coordBase], stride, (nuint)i).Contains(bounds)) continue;
+            Rectangle2D<TCoordinate> oldChildBounds = ReadSlot(ref _coords[coordBase], stride, (nuint)i);
+            if (!oldChildBounds.Contains(bounds)) continue;
             int childId = _children[childBase + i];
             if (!RemoveNode(childId, in bounds, item, reinserts)) continue;
             if (_nodeCounts[childId] < _minimum)
             {
                 CollectLeafEntriesAndFree(childId, reinserts);
                 RemoveAt(nodeId, i);
+                if (_nodeCounts[nodeId] == 0) _nodeBounds[nodeId] = default;
+                else if (TouchesBoundary(in oldChildBounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
             }
             else
             {
-                WriteSlot(ref _coords[coordBase], stride, (nuint)i, in _nodeBounds[childId]);
+                Rectangle2D<TCoordinate> newChildBounds = _nodeBounds[childId];
+                if (oldChildBounds != newChildBounds)
+                {
+                    WriteSlot(ref _coords[coordBase], stride, (nuint)i, in newChildBounds);
+                    if (TouchesBoundary(in oldChildBounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
+                }
             }
-            RecomputeBounds(nodeId);
             return true;
         }
         return false;
@@ -1481,6 +1568,24 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
             _values[payload + last] = default!;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int HorizontalMinInt(Vector256<int> v)
+    {
+        Vector128<int> lo = Sse41.Min(v.GetLower(), v.GetUpper());
+        lo = Sse41.Min(lo, Sse2.Shuffle(lo, 0xEE));
+        lo = Sse41.Min(lo, Sse2.Shuffle(lo, 0x55));
+        return lo.ToScalar();
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int HorizontalMaxInt(Vector256<int> v)
+    {
+        Vector128<int> lo = Sse41.Max(v.GetLower(), v.GetUpper());
+        lo = Sse41.Max(lo, Sse2.Shuffle(lo, 0xEE));
+        lo = Sse41.Max(lo, Sse2.Shuffle(lo, 0x55));
+        return lo.ToScalar();
+    }
+
     private void RecomputeBounds(int nodeId)
     {
         int count = _nodeCounts[nodeId];
@@ -1491,6 +1596,35 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         }
         nuint stride = (nuint)_stride;
         ref TCoordinate c0 = ref _coords[nodeId * _nodeCoordSpan];
+        if (Avx2.IsSupported && typeof(TCoordinate) == typeof(int) && count >= 8)
+        {
+            ref int ic0 = ref Unsafe.As<TCoordinate, int>(ref c0);
+            nuint last = (nuint)(count - 8);
+            var vMinX = Vector256.LoadUnsafe(ref ic0, 0);
+            var vMaxX = Vector256.LoadUnsafe(ref ic0, stride);
+            var vMinY = Vector256.LoadUnsafe(ref ic0, stride * 2);
+            var vMaxY = Vector256.LoadUnsafe(ref ic0, stride * 3);
+            for (nuint off = 8; off < last; off += 8)
+            {
+                vMinX = Avx2.Min(vMinX, Vector256.LoadUnsafe(ref ic0, off));
+                vMaxX = Avx2.Max(vMaxX, Vector256.LoadUnsafe(ref ic0, stride + off));
+                vMinY = Avx2.Min(vMinY, Vector256.LoadUnsafe(ref ic0, (stride * 2) + off));
+                vMaxY = Avx2.Max(vMaxY, Vector256.LoadUnsafe(ref ic0, (stride * 3) + off));
+            }
+            if (last > 0)
+            {
+                vMinX = Avx2.Min(vMinX, Vector256.LoadUnsafe(ref ic0, last));
+                vMaxX = Avx2.Max(vMaxX, Vector256.LoadUnsafe(ref ic0, stride + last));
+                vMinY = Avx2.Min(vMinY, Vector256.LoadUnsafe(ref ic0, (stride * 2) + last));
+                vMaxY = Avx2.Max(vMaxY, Vector256.LoadUnsafe(ref ic0, (stride * 3) + last));
+            }
+            Rectangle2D<int> r = Rectangle2D<int>.CreateUnchecked(
+                HorizontalMinInt(vMinX), HorizontalMinInt(vMinY),
+                HorizontalMaxInt(vMaxX), HorizontalMaxInt(vMaxY));
+            _nodeBounds[nodeId] = Unsafe.As<Rectangle2D<int>, Rectangle2D<TCoordinate>>(ref r);
+            return;
+        }
+
         TCoordinate minX = Unsafe.Add(ref c0, 0);
         TCoordinate maxX = Unsafe.Add(ref c0, stride);
         TCoordinate minY = Unsafe.Add(ref c0, stride * 2);
@@ -1574,6 +1708,78 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         int count = _nodeCounts[nodeId];
         nuint stride = (nuint)_stride;
         ref TCoordinate c0 = ref _coords[nodeId * _nodeCoordSpan];
+
+        if (typeof(TCoordinate) == typeof(int))
+        {
+            Rectangle2D<int> q = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<int>>(ref Unsafe.AsRef(in bounds));
+            ref int ic0 = ref Unsafe.As<TCoordinate, int>(ref c0);
+            int qMinX = q.MinX, qMaxX = q.MaxX, qMinY = q.MinY, qMaxY = q.MaxY;
+            int best = 0;
+            ulong bestEnl = ulong.MaxValue, bestArea = ulong.MaxValue;
+            // In 2D int, (2^32 - 1) * (2^32 - 1) <= ulong.MaxValue ALWAYS -> 100% exact without range guard!
+            for (nuint i = 0; i < (nuint)count; i++)
+            {
+                int x0 = Unsafe.Add(ref ic0, i), x1 = Unsafe.Add(ref ic0, stride + i);
+                int y0 = Unsafe.Add(ref ic0, (stride * 2) + i), y1 = Unsafe.Add(ref ic0, (stride * 3) + i);
+                ulong area = (ulong)((long)x1 - x0) * (ulong)((long)y1 - y0);
+                ulong ux = (ulong)((long)(x1 > qMaxX ? x1 : qMaxX) - (x0 < qMinX ? x0 : qMinX));
+                ulong uy = (ulong)((long)(y1 > qMaxY ? y1 : qMaxY) - (y0 < qMinY ? y0 : qMinY));
+                ulong enl = ux * uy - area;
+                if (enl < bestEnl || (enl == bestEnl && area < bestArea)) { best = (int)i; bestEnl = enl; bestArea = area; }
+            }
+            return best;
+        }
+        if (typeof(TCoordinate) == typeof(double))
+        {
+            Rectangle2D<double> q = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<double>>(ref Unsafe.AsRef(in bounds));
+            ref double dc0 = ref Unsafe.As<TCoordinate, double>(ref c0);
+            int best = 0;
+            double bestEnl = double.PositiveInfinity, bestArea = double.PositiveInfinity;
+            for (nuint i = 0; i < (nuint)count; i++)
+            {
+                double x0 = Unsafe.Add(ref dc0, i), x1 = Unsafe.Add(ref dc0, stride + i);
+                double y0 = Unsafe.Add(ref dc0, (stride * 2) + i), y1 = Unsafe.Add(ref dc0, (stride * 3) + i);
+                double area = (x1 - x0) * (y1 - y0);
+                if (!double.IsFinite(area)) area = double.MaxValue;
+                double uArea = ((x1 > q.MaxX ? x1 : q.MaxX) - (x0 < q.MinX ? x0 : q.MinX)) *
+                               ((y1 > q.MaxY ? y1 : q.MaxY) - (y0 < q.MinY ? y0 : q.MinY));
+                if (!double.IsFinite(uArea)) uArea = double.MaxValue;
+                double enl = uArea > area ? uArea - area : 0.0;
+                if (enl < bestEnl || (enl == bestEnl && area < bestArea)) { best = (int)i; bestEnl = enl; bestArea = area; }
+            }
+            return best;
+        }
+        if (typeof(TCoordinate) == typeof(float))
+        {
+            Rectangle2D<float> q = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<float>>(ref Unsafe.AsRef(in bounds));
+            ref float fc0 = ref Unsafe.As<TCoordinate, float>(ref c0);
+            double qMinX = q.MinX, qMaxX = q.MaxX, qMinY = q.MinY, qMaxY = q.MaxY;
+            int best = 0;
+            double bestEnl = double.PositiveInfinity, bestArea = double.PositiveInfinity;
+            for (nuint i = 0; i < (nuint)count; i++)
+            {
+                double x0 = Unsafe.Add(ref fc0, i), x1 = Unsafe.Add(ref fc0, stride + i);
+                double y0 = Unsafe.Add(ref fc0, (stride * 2) + i), y1 = Unsafe.Add(ref fc0, (stride * 3) + i);
+                double area = (x1 - x0) * (y1 - y0);
+                if (!double.IsFinite(area)) area = double.MaxValue;
+                double uArea = ((x1 > qMaxX ? x1 : qMaxX) - (x0 < qMinX ? x0 : qMinX)) *
+                               ((y1 > qMaxY ? y1 : qMaxY) - (y0 < qMinY ? y0 : qMinY));
+                if (!double.IsFinite(uArea)) uArea = double.MaxValue;
+                double enl = uArea > area ? uArea - area : 0.0;
+                if (enl < bestEnl || (enl == bestEnl && area < bestArea)) { best = (int)i; bestEnl = enl; bestArea = area; }
+            }
+            return best;
+        }
+
+        return ChooseSubtreeSlow(nodeId, in bounds);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int ChooseSubtreeSlow(int nodeId, in Rectangle2D<TCoordinate> bounds)
+    {
+        int count = _nodeCounts[nodeId];
+        nuint stride = (nuint)_stride;
+        ref TCoordinate c0 = ref _coords[nodeId * _nodeCoordSpan];
         int best = 0;
         SpatialMeasure<TCoordinate> bestEnlargement = SpatialMeasure<TCoordinate>.PositiveInfinity;
         SpatialMeasure<TCoordinate> bestArea = SpatialMeasure<TCoordinate>.PositiveInfinity;
@@ -1594,6 +1800,192 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
     }
 
     private int Split(int nodeId, in Entry extra)
+    {
+        if (typeof(TCoordinate) == typeof(int) && _nodeCounts[nodeId] <= 16)
+        {
+            Rectangle2D<int> nb = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<int>>(ref _nodeBounds[nodeId]);
+            Rectangle2D<int> eb = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<int>>(ref Unsafe.AsRef(in extra.Bounds));
+            ulong udx = (ulong)((long)Math.Max(nb.MaxX, eb.MaxX) - Math.Min(nb.MinX, eb.MinX));
+            ulong udy = (ulong)((long)Math.Max(nb.MaxY, eb.MaxY) - Math.Min(nb.MinY, eb.MinY));
+            // Every area <= (2^30 - 1)^2 < 2^60, so unionArea - areaI - areaJ fits in signed long with zero overflow.
+            if ((udx | udy) <= 0x3FFFFFFFUL)
+                return SplitInt32Fast17(nodeId, in extra);
+        }
+        return SplitSlow(nodeId, in extra);
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SplitInt32Fast17(int nodeId, in Entry extra)
+    {
+        int payload = _nodePayloads[nodeId];
+        bool isLeaf = payload >= 0;
+        int oldCount = _nodeCounts[nodeId];
+        int length = oldCount + 1;
+
+        Span<int> minX = stackalloc int[17];
+        Span<int> maxX = stackalloc int[17];
+        Span<int> minY = stackalloc int[17];
+        Span<int> maxY = stackalloc int[17];
+        Span<long> areas = stackalloc long[17];
+        Span<int> childIds = stackalloc int[17];
+        SplitValBuffer17 valBuf;
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>()) valBuf = default;
+        else Unsafe.SkipInit(out valBuf);
+        Span<T> vals = valBuf;
+
+        nuint stride = (nuint)_stride;
+        ref int srcC0 = ref Unsafe.As<TCoordinate, int>(ref _coords[nodeId * _nodeCoordSpan]);
+        for (int i = 0; i < oldCount; i++)
+        {
+            nuint u = (nuint)i;
+            int x0 = Unsafe.Add(ref srcC0, u), x1 = Unsafe.Add(ref srcC0, stride + u);
+            int y0 = Unsafe.Add(ref srcC0, (stride * 2) + u), y1 = Unsafe.Add(ref srcC0, (stride * 3) + u);
+            minX[i] = x0; maxX[i] = x1; minY[i] = y0; maxY[i] = y1;
+            areas[i] = (long)(uint)(x1 - x0) * (uint)(y1 - y0);
+            if (isLeaf) vals[i] = _values[payload + i];
+            else childIds[i] = _children[~payload + i];
+        }
+
+        Rectangle2D<int> eb = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<int>>(ref Unsafe.AsRef(in extra.Bounds));
+        minX[oldCount] = eb.MinX; maxX[oldCount] = eb.MaxX;
+        minY[oldCount] = eb.MinY; maxY[oldCount] = eb.MaxY;
+        areas[oldCount] = (long)(uint)(eb.MaxX - eb.MinX) * (uint)(eb.MaxY - eb.MinY);
+        if (isLeaf) vals[oldCount] = extra.Value;
+        else childIds[oldCount] = extra.ChildId;
+
+        int seedA = 0, seedB = 1;
+        long worstWaste = long.MinValue;
+        for (int i = 0; i < length - 1; i++)
+        {
+            int ix0 = minX[i], ix1 = maxX[i], iy0 = minY[i], iy1 = maxY[i];
+            long ai = areas[i];
+            for (int j = i + 1; j < length; j++)
+            {
+                long ux = (uint)((ix1 > maxX[j] ? ix1 : maxX[j]) - (ix0 < minX[j] ? ix0 : minX[j]));
+                long uy = (uint)((iy1 > maxY[j] ? iy1 : maxY[j]) - (iy0 < minY[j] ? iy0 : minY[j]));
+                long waste = ux * uy - ai - areas[j];
+                if (waste > worstWaste) { worstWaste = waste; seedA = i; seedB = j; }
+            }
+        }
+
+        int otherId = AllocateNode(isLeaf);
+        int otherPayload = _nodePayloads[otherId];
+        int countA = 1, countB = 1;
+        ref int cA = ref Unsafe.As<TCoordinate, int>(ref _coords[nodeId * _nodeCoordSpan]);
+        ref int cB = ref Unsafe.As<TCoordinate, int>(ref _coords[otherId * _nodeCoordSpan]);
+
+        int aMinX = minX[seedA], aMaxX = maxX[seedA], aMinY = minY[seedA], aMaxY = maxY[seedA];
+        long aArea = areas[seedA];
+        WriteSlotInt(ref cA, stride, 0, aMinX, aMaxX, aMinY, aMaxY);
+        if (isLeaf) _values[payload] = vals[seedA]; else _children[~payload] = childIds[seedA];
+
+        int bMinX = minX[seedB], bMaxX = maxX[seedB], bMinY = minY[seedB], bMaxY = maxY[seedB];
+        long bArea = areas[seedB];
+        WriteSlotInt(ref cB, stride, 0, bMinX, bMaxX, bMinY, bMaxY);
+        if (isLeaf) _values[otherPayload] = vals[seedB]; else _children[~otherPayload] = childIds[seedB];
+
+        uint unassigned = ((1u << length) - 1u) & ~(1u << seedA) & ~(1u << seedB);
+        int remaining = length - 2;
+
+        while (remaining > 0)
+        {
+            if (countA + remaining == _minimum)
+            {
+                while (unassigned != 0)
+                {
+                    int i = BitOperations.TrailingZeroCount(unassigned);
+                    unassigned &= unassigned - 1;
+                    int x0 = minX[i], x1 = maxX[i], y0 = minY[i], y1 = maxY[i];
+                    WriteSlotInt(ref cA, stride, (nuint)countA, x0, x1, y0, y1);
+                    if (isLeaf) _values[payload + countA] = vals[i]; else _children[~payload + countA] = childIds[i];
+                    if (x0 < aMinX) aMinX = x0; if (x1 > aMaxX) aMaxX = x1;
+                    if (y0 < aMinY) aMinY = y0; if (y1 > aMaxY) aMaxY = y1;
+                    countA++;
+                }
+                break;
+            }
+            if (countB + remaining == _minimum)
+            {
+                while (unassigned != 0)
+                {
+                    int i = BitOperations.TrailingZeroCount(unassigned);
+                    unassigned &= unassigned - 1;
+                    int x0 = minX[i], x1 = maxX[i], y0 = minY[i], y1 = maxY[i];
+                    WriteSlotInt(ref cB, stride, (nuint)countB, x0, x1, y0, y1);
+                    if (isLeaf) _values[otherPayload + countB] = vals[i]; else _children[~otherPayload + countB] = childIds[i];
+                    if (x0 < bMinX) bMinX = x0; if (x1 > bMaxX) bMaxX = x1;
+                    if (y0 < bMinY) bMinY = y0; if (y1 > bMaxY) bMaxY = y1;
+                    countB++;
+                }
+                break;
+            }
+
+            int selected = -1;
+            long greatestDiff = long.MinValue;
+            long enlA = 0, enlB = 0;
+            uint mask = unassigned;
+            while (mask != 0)
+            {
+                int i = BitOperations.TrailingZeroCount(mask);
+                mask &= mask - 1;
+                int x0 = minX[i], x1 = maxX[i], y0 = minY[i], y1 = maxY[i];
+                long a = (long)(uint)((aMaxX > x1 ? aMaxX : x1) - (aMinX < x0 ? aMinX : x0)) *
+                         (uint)((aMaxY > y1 ? aMaxY : y1) - (aMinY < y0 ? aMinY : y0)) - aArea;
+                long b = (long)(uint)((bMaxX > x1 ? bMaxX : x1) - (bMinX < x0 ? bMinX : x0)) *
+                         (uint)((bMaxY > y1 ? bMaxY : y1) - (bMinY < y0 ? bMinY : y0)) - bArea;
+                long diff = a >= b ? a - b : b - a;
+                if (diff > greatestDiff) { greatestDiff = diff; selected = i; enlA = a; enlB = b; }
+            }
+
+            bool toA = enlA < enlB || (enlA == enlB && (aArea < bArea || (aArea == bArea && countA <= countB)));
+            int sx0 = minX[selected], sx1 = maxX[selected], sy0 = minY[selected], sy1 = maxY[selected];
+            if (toA)
+            {
+                WriteSlotInt(ref cA, stride, (nuint)countA, sx0, sx1, sy0, sy1);
+                if (isLeaf) _values[payload + countA] = vals[selected]; else _children[~payload + countA] = childIds[selected];
+                if (sx0 < aMinX) aMinX = sx0; if (sx1 > aMaxX) aMaxX = sx1;
+                if (sy0 < aMinY) aMinY = sy0; if (sy1 > aMaxY) aMaxY = sy1;
+                aArea = (long)(uint)(aMaxX - aMinX) * (uint)(aMaxY - aMinY);
+                countA++;
+            }
+            else
+            {
+                WriteSlotInt(ref cB, stride, (nuint)countB, sx0, sx1, sy0, sy1);
+                if (isLeaf) _values[otherPayload + countB] = vals[selected]; else _children[~otherPayload + countB] = childIds[selected];
+                if (sx0 < bMinX) bMinX = sx0; if (sx1 > bMaxX) bMaxX = sx1;
+                if (sy0 < bMinY) bMinY = sy0; if (sy1 > bMaxY) bMaxY = sy1;
+                bArea = (long)(uint)(bMaxX - bMinX) * (uint)(bMaxY - bMinY);
+                countB++;
+            }
+            unassigned &= ~(1u << selected);
+            remaining--;
+        }
+
+        _nodeCounts[nodeId] = countA;
+        _nodeCounts[otherId] = countB;
+        Rectangle2D<int> finalA = Rectangle2D<int>.CreateUnchecked(aMinX, aMinY, aMaxX, aMaxY);
+        Rectangle2D<int> finalB = Rectangle2D<int>.CreateUnchecked(bMinX, bMinY, bMaxX, bMaxY);
+        _nodeBounds[nodeId] = Unsafe.As<Rectangle2D<int>, Rectangle2D<TCoordinate>>(ref finalA);
+        _nodeBounds[otherId] = Unsafe.As<Rectangle2D<int>, Rectangle2D<TCoordinate>>(ref finalB);
+
+        if (isLeaf && RuntimeHelpers.IsReferenceOrContainsReferences<T>() && countA < oldCount)
+            Array.Clear(_values, payload + countA, oldCount - countA);
+
+        return otherId;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void WriteSlotInt(ref int c0, nuint stride, nuint slot, int x0, int x1, int y0, int y1)
+    {
+        Unsafe.Add(ref c0, slot) = x0;
+        Unsafe.Add(ref c0, stride + slot) = x1;
+        Unsafe.Add(ref c0, (stride * 2) + slot) = y0;
+        Unsafe.Add(ref c0, (stride * 3) + slot) = y1;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SplitSlow(int nodeId, in Entry extra)
     {
         int payload = _nodePayloads[nodeId];
         bool isLeaf = payload >= 0;
