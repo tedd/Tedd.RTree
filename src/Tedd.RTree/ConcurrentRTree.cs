@@ -492,11 +492,16 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
 
     /// <summary>Appends intersecting values to <paramref name="results"/> and returns the number appended.</summary>
     /// <remarks>Each concurrent search must use a separate result list.</remarks>
+    [SkipLocalsInit]
     public int Search(Rectangle bounds, List<T> results)
     {
         ArgumentNullException.ThrowIfNull(results);
         BoxBlock4[]? blocks = Volatile.Read(ref _shardBoundsBlocks);
         if (blocks is null) return 0;
+
+        RTree<T>.OptimisticBuffer optBuf;
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>()) optBuf = default;
+        else Unsafe.SkipInit(out optBuf);
 
         int active = Volatile.Read(ref _activeShards);
         if (active == 1)
@@ -505,10 +510,7 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
             if (bounds.MinX > b0.MaxX0 || bounds.MaxX < b0.MinX0 ||
                 bounds.MinY > b0.MaxY0 || bounds.MaxY < b0.MinY0)
                 return 0;
-            Shard s0 = _shards[0]!;
-            int token = s0.RwLock.EnterRead();
-            try { return s0.Tree.Search(bounds, results); }
-            finally { s0.RwLock.ExitRead(token); }
+            return SearchShard(_shards[0]!, in bounds, results, ref optBuf);
         }
 
         // Single L1D-resident AVX2 check tests all <=16 shard outer bounds with zero pointer chases.
@@ -521,12 +523,40 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
         {
             int s = BitOperations.TrailingZeroCount(mask);
             mask &= mask - 1;
-            Shard shard = shards[s]!;
-            int token = shard.RwLock.EnterRead();
-            try { found += shard.Tree.Search(bounds, results); }
-            finally { shard.RwLock.ExitRead(token); }
+            found += SearchShard(shards[s]!, in bounds, results, ref optBuf);
         } while (mask != 0);
         return found;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int SearchShard(Shard shard, in Rectangle bounds, List<T> results, ref RTree<T>.OptimisticBuffer optBuf)
+    {
+        // Zero-write optimistic seqlock fast path: zero LOCK XADD, zero cache-line dirtying.
+        if (shard.RwLock.TryBeginOptimisticRead(out long seq))
+        {
+            RTree<T> tree = Volatile.Read(ref shard.Tree);
+            if (tree.TrySearchOptimistic16(in bounds, ref optBuf, out int optCount) &&
+                shard.RwLock.ValidateOptimisticRead(seq))
+            {
+                if (optCount > 0)
+                {
+                    if (optCount == 1)
+                        results.Add(Unsafe.As<RTree<T>.OptimisticBuffer, T>(ref optBuf));
+                    else
+                        results.AddRange(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<RTree<T>.OptimisticBuffer, T>(ref optBuf), optCount));
+                }
+                return optCount;
+            }
+        }
+        return SearchShardSlow(shard, in bounds, results);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int SearchShardSlow(Shard shard, in Rectangle bounds, List<T> results)
+    {
+        int token = shard.RwLock.EnterRead();
+        try { return shard.Tree.Search(bounds, results); }
+        finally { shard.RwLock.ExitRead(token); }
     }
 
     private readonly struct UnlockedShardBatchRunner(Shard?[] shards, BoxBlock4[]? blocks) : SearchBatchExecutor.ISearchRunner<Rectangle, T>

@@ -1,112 +1,129 @@
-using System.Numerics;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics.X86;
 
 namespace Tedd.RTree;
 
 /// <summary>
-/// Cache-line-striped distributed reader-writer lock (Big-Reader Lock) that eliminates cross-core
-/// and cross-CCD cache-line bouncing on concurrent reads.
-/// Readers increment their CPU-indexed 64-byte-padded stripe (staying in L1 Modified state locally)
-/// and observe a read-mostly writer flag (staying in L1 Shared state across all cores).
+/// Hybrid Optimistic Seqlock + RW lock eliminating cross-core and cross-CCD cache-line bouncing on
+/// concurrent reads AND eliminating reader-stripe scans on concurrent writes.
+/// - Fast-path readers read a shared cache-line-isolated sequence counter (_seq) with ZERO atomic
+///   RMWs and ZERO cache-line writes (lines stay Shared across all cores/CCDs).
+/// - Writers acquire a lightweight Lock, increment _seq to odd (full fence), and only wait if
+///   fallback/batch readers (_slowReaderCount > 0) are active — avoiding any stripe scan when idle.
 /// </summary>
 internal sealed class ScalableRwLock
 {
-    [StructLayout(LayoutKind.Explicit, Size = 64)]
-    private struct ReaderStripe
-    {
-        [FieldOffset(0)] public int Readers;
-    }
-
-    private readonly ReaderStripe[] _stripes;
-    private readonly int _stripeMask;
     private readonly Lock _writerLock = new();
 
-    // Separate cache line padding around _writerActive so writer flag stays isolated from object header and lock.
+    // Cache-line isolation between writer lock/state and read-mostly sequence counter (PAR-01).
 #pragma warning disable CS0169
     private long _pad0, _pad1, _pad2, _pad3, _pad4, _pad5, _pad6, _pad7;
-    private int _writerActive;
+    private long _seq;
     private long _pad8, _pad9, _pad10, _pad11, _pad12, _pad13, _pad14, _pad15;
+    private int _writerActive;
+    private int _slowReaderCount;
+    private long _pad16, _pad17, _pad18, _pad19, _pad20, _pad21, _pad22, _pad23;
 #pragma warning restore CS0169
 
     internal ScalableRwLock(int desiredStripes = 0)
     {
-        int count = desiredStripes > 0
-            ? (int)BitOperations.RoundUpToPowerOf2((uint)Math.Clamp(desiredStripes, 4, 64))
-            : (int)BitOperations.RoundUpToPowerOf2((uint)Math.Clamp(L3Topology.Current.TotalLogicalProcessors, 4, 64));
-        _stripes = new ReaderStripe[count];
-        _stripeMask = count - 1;
+        _ = desiredStripes;
     }
 
+    /// <summary>Begins a zero-write optimistic read if no writer is currently active.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal bool TryBeginOptimisticRead(out long seq)
+    {
+        long s = Volatile.Read(ref _seq);
+        if ((s & 1L) != 0)
+        {
+            seq = 0;
+            return false;
+        }
+        seq = s;
+        return true;
+    }
+
+    /// <summary>Verifies that no write overlapped the optimistic read.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal bool ValidateOptimisticRead(long seq)
+    {
+        // x86/x64 TSO guarantees hardware LoadLoad ordering; Volatile.Read provides the compiler barrier.
+        // Non-x86 (e.g. ARM64) requires an explicit barrier before re-reading _seq.
+        if (!X86Base.IsSupported)
+            Thread.MemoryBarrier();
+        return Volatile.Read(ref _seq) == seq;
+    }
+
+    /// <summary>Acquires a blocking shared read lock (used for broad queries, SearchBatch, and optimistic fallbacks).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal int EnterRead()
     {
-        int stripe = Thread.GetCurrentProcessorId() & _stripeMask;
-        ref int slot = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_stripes), (nuint)stripe).Readers;
         if (Volatile.Read(ref _writerActive) == 0)
         {
-            // Full fence (lock xadd) publishes reader presence before re-checking _writerActive (Dekker).
-            Interlocked.Increment(ref slot);
+            // Full fence publishes slow reader presence before re-checking _writerActive (Dekker).
+            Interlocked.Increment(ref _slowReaderCount);
             if (Volatile.Read(ref _writerActive) == 0)
-                return stripe;
-            Interlocked.Decrement(ref slot);
+                return 0;
+            Interlocked.Decrement(ref _slowReaderCount);
         }
-        return EnterReadSlow(stripe);
+        return EnterReadSlow();
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private int EnterReadSlow(int stripe)
+    private int EnterReadSlow()
     {
-        ref int slot = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_stripes), (nuint)stripe).Readers;
         var spin = new SpinWait();
         while (true)
         {
             while (Volatile.Read(ref _writerActive) != 0)
             {
-                // Avoid Windows 15.6ms Thread.Sleep(1) during microsecond tree updates; yield cleanly first.
                 if (spin.Count < 128) spin.SpinOnce(sleep1Threshold: -1);
                 else spin.SpinOnce();
             }
-            Interlocked.Increment(ref slot);
+            Interlocked.Increment(ref _slowReaderCount);
             if (Volatile.Read(ref _writerActive) == 0)
-                return stripe;
-            Interlocked.Decrement(ref slot);
+                return 0;
+            Interlocked.Decrement(ref _slowReaderCount);
             if (spin.Count < 128) spin.SpinOnce(sleep1Threshold: -1);
             else spin.SpinOnce();
         }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal void ExitRead(int stripe)
+    internal void ExitRead(int token)
     {
-        Interlocked.Decrement(ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_stripes), (nuint)stripe).Readers);
+        _ = token;
+        Interlocked.Decrement(ref _slowReaderCount);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void EnterWrite()
     {
         _writerLock.Enter();
         Volatile.Write(ref _writerActive, 1);
-        // Full fence publishes _writerActive = 1 before scanning reader stripes (Dekker).
-        Thread.MemoryBarrier();
-        ref ReaderStripe s0 = ref MemoryMarshal.GetArrayDataReference(_stripes);
-        int len = _stripes.Length;
-        for (nuint i = 0; i < (nuint)len; i++)
+        // Full fence publishes BOTH _writerActive = 1 AND odd _seq before reading _slowReaderCount (Dekker).
+        Interlocked.Increment(ref _seq);
+        if (Volatile.Read(ref _slowReaderCount) != 0)
+            WaitForSlowReaders();
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void WaitForSlowReaders()
+    {
+        var spin = new SpinWait();
+        while (Volatile.Read(ref _slowReaderCount) != 0)
         {
-            ref int r = ref Unsafe.Add(ref s0, i).Readers;
-            if (Volatile.Read(ref r) != 0)
-            {
-                var spin = new SpinWait();
-                while (Volatile.Read(ref r) != 0)
-                {
-                    if (spin.Count < 128) spin.SpinOnce(sleep1Threshold: -1);
-                    else spin.SpinOnce();
-                }
-            }
+            if (spin.Count < 128) spin.SpinOnce(sleep1Threshold: -1);
+            else spin.SpinOnce();
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void ExitWrite()
     {
+        // Release store publishes all tree writes before _seq becomes even, then clears _writerActive.
+        Volatile.Write(ref _seq, _seq + 1);
         Volatile.Write(ref _writerActive, 0);
         _writerLock.Exit();
     }
