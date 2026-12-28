@@ -85,11 +85,11 @@ internal sealed class L3Topology
 
     /// <summary>
     /// Assigns an L3 domain for worker <paramref name="workerIndex"/> out of <paramref name="totalWorkers"/>.
-    /// When all workers fit inside the last L3 domain (BitOperations.PopCount(mask) >= totalWorkers),
+    /// When <paramref name="preferLastL3Only"/> is true and BitOperations.PopCount(lastMask) >= totalWorkers,
     /// confines every shard thread to the last L3 domain. When spilling across multiple L3 domains,
-    /// fills domains from highest index down to 0 so Core 0 is used last and siblings stay L3-local.
+    /// fills domains from highest index down to 0 by physical core capacity so Core 0 is used last.
     /// </summary>
-    internal bool TryGetWorkerDomain(int workerIndex, int totalWorkers, out ushort group, out ulong mask)
+    internal bool TryGetWorkerDomain(int workerIndex, int totalWorkers, bool preferLastL3Only, out ushort group, out ulong mask)
     {
         if (!IsPinningSupported || Domains.Length == 0 || totalWorkers <= 0)
         {
@@ -98,26 +98,32 @@ internal sealed class L3Topology
             return false;
         }
 
-        if (TryGetLastL3Confinement(totalWorkers, out group, out mask))
+        if (preferLastL3Only && TryGetLastL3Confinement(totalWorkers, out group, out mask))
             return true;
 
-        // Multi-L3 spillover: distribute workers across L3 domains from last domain backwards.
+        if (!preferLastL3Only && totalWorkers <= LastDomain.PhysicalCount && TryGetLastL3Confinement(totalWorkers, out group, out mask))
+            return true;
+
+        // Multi-L3 spillover: fill each L3 domain up to its physical core count from highest L3 down to 0,
+        // then fill SMT logical capacity on a second pass if totalWorkers > TotalPhysicalCores.
         int remaining = workerIndex;
-        for (int d = Domains.Length - 1; d >= 0; d--)
+        for (int pass = 0; pass < 2; pass++)
         {
-            L3Domain dom = Domains[d];
-            int cap = dom.LogicalCount;
-            if (cap <= 0) continue;
-            if (remaining < cap)
+            for (int d = Domains.Length - 1; d >= 0; d--)
             {
-                group = dom.Group;
-                mask = dom.LogicalMask;
-                return true;
+                L3Domain dom = Domains[d];
+                int cap = pass == 0 ? dom.PhysicalCount : (dom.LogicalCount - dom.PhysicalCount);
+                if (cap <= 0) continue;
+                if (remaining < cap)
+                {
+                    group = dom.Group;
+                    mask = pass == 0 ? dom.PhysicalMask : dom.LogicalMask;
+                    return true;
+                }
+                remaining -= cap;
             }
-            remaining -= cap;
         }
 
-        // Oversubscribed beyond total allowed logical threads: leave unpinned for OS scheduler.
         group = 0;
         mask = 0;
         return false;

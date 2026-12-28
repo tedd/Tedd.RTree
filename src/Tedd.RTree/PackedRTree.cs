@@ -73,10 +73,11 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
             return;
         }
 
+        SpatialEntry<T>[]? sourceArray = items as SpatialEntry<T>[];
         ReadOnlySpan<SpatialEntry<T>> source;
-        if (items is SpatialEntry<T>[] array)
+        if (sourceArray is not null)
         {
-            source = array;
+            source = sourceArray;
         }
         else if (items is List<SpatialEntry<T>> list)
         {
@@ -84,9 +85,9 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         }
         else
         {
-            SpatialEntry<T>[] copy = new SpatialEntry<T>[Count];
-            for (int i = 0; i < copy.Length; i++) copy[i] = items[i];
-            source = copy;
+            sourceArray = new SpatialEntry<T>[Count];
+            for (int i = 0; i < sourceArray.Length; i++) sourceArray[i] = items[i];
+            source = sourceArray;
         }
 
         workspace?.EnsureCapacity(Count);
@@ -94,29 +95,6 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         uint[]? rentedKeys = null;
         try
         {
-            Span<int> order = workspace is null
-                ? (rentedOrder = ArrayPool<int>.Shared.Rent(Count)).AsSpan(0, Count)
-                : workspace.Order.AsSpan(0, Count);
-            Span<uint> keys = workspace is null
-                ? (rentedKeys = ArrayPool<uint>.Shared.Rent(Count)).AsSpan(0, Count)
-                : workspace.HilbertKeys(Count);
-
-            Rectangle extent = Rectangle.UnionAll(source);
-            _extent = extent;
-            double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
-            double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
-            double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
-            PackedKeyEncoding.Fill(source, keys, order, minX, minY, width, height, scaleX, scaleY);
-
-            if (Count < 2048) keys.Sort(order);
-            else
-            {
-                Span<int> scratch = workspace is null
-                    ? (rentedScratch = ArrayPool<int>.Shared.Rent(Count)).AsSpan(0, Count)
-                    : workspace.HilbertScatter(Count);
-                HilbertOrder.SortIndices(keys, order, scratch);
-            }
-
             Span<int> levelBlockStarts = stackalloc int[32];
             Span<int> levelNodes = stackalloc int[32];
             Span<int> spans = stackalloc int[32];
@@ -144,15 +122,57 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
                 ? new T[Count]
                 : GC.AllocateUninitializedArray<T>(Count);
 
-            PackLeafLevel(source, order, levelNodes[0]);
+            int[] orderArray = workspace is null
+                ? (rentedOrder = ArrayPool<int>.Shared.Rent(Count))
+                : workspace.Order;
+            uint[] keysArray = workspace is null
+                ? (rentedKeys = ArrayPool<uint>.Shared.Rent(Count))
+                : workspace.HilbertKeysArray;
 
-            for (int level = 1; level < levels; level++)
+            long lastL3Bytes = L3Topology.Current.LastDomain.CacheSizeBytes;
+            bool allowMultiL3 = lastL3Bytes > 0 ? (long)Count * 80 > lastL3Bytes : Count >= 262_144;
+            int buildWorkers = sourceArray is not null
+                ? AdaptiveShardExecutor.ChooseWorkerCount(Count, minUnitsPerWorker: 4096, allowMultiL3: allowMultiL3, physicalCoresOnly: true, isBarrierHeavy: true)
+                : 1;
+
+            if (buildWorkers > 1 && Count >= 8192)
             {
-                PackBranchLevel(
-                    _levelBlockStarts[level - 1],
-                    levelNodes[level - 1],
-                    _levelBlockStarts[level],
-                    levelNodes[level]);
+                _extent = RunFusedParallelBuild(sourceArray!, keysArray, orderArray, levelNodes[..levels], buildWorkers);
+            }
+            else
+            {
+                Span<int> order = orderArray.AsSpan(0, Count);
+                Span<uint> keys = keysArray.AsSpan(0, Count);
+                Rectangle extent = Rectangle.UnionAll(source);
+                _extent = extent;
+                double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
+                double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
+                double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
+
+                if (Count < 2048)
+                {
+                    PackedKeyEncoding.Fill(source, keys, order, minX, minY, width, height, scaleX, scaleY);
+                    keys.Sort(order);
+                }
+                else
+                {
+                    PackedKeyEncoding.FillKeysOnly(source, keys, minX, minY, width, height, scaleX, scaleY);
+                    Span<int> scratch = workspace is null
+                        ? (rentedScratch = ArrayPool<int>.Shared.Rent(Count)).AsSpan(0, Count)
+                        : workspace.HilbertScatter(Count);
+                    HilbertOrder.SortIndices(keys, order, scratch);
+                }
+
+                PackLeafLevelRange(source, order, 0, levelNodes[0]);
+                for (int level = 1; level < levels; level++)
+                {
+                    PackBranchLevelRange(
+                        _levelBlockStarts[level - 1],
+                        levelNodes[level - 1],
+                        _levelBlockStarts[level],
+                        0,
+                        levelNodes[level]);
+                }
             }
         }
         finally
@@ -163,7 +183,228 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         }
     }
 
-    private void PackLeafLevel(ReadOnlySpan<SpatialEntry<T>> source, ReadOnlySpan<int> order, int leafNodeCount)
+    // Single-wave fused parallel build: executes extent union, SIMD Hilbert key encoding + MSD-256
+    // histogram, MSD scatter, L1-resident bucket sorting, AoSoA leaf packing, and branch level packing
+    // inside ONE AdaptiveShardExecutor wave synchronized by lock-free spin barriers (zero OS wakeups).
+    private sealed class FusedParallelBuildJob : AdaptiveShardExecutor.IWaveJob
+    {
+        public PackedRTree<T> Tree = null!;
+        public SpatialEntry<T>[] Source = null!;
+        public uint[] Keys = null!;
+        public int[] Order = null!;
+        public ulong[] Packed = null!;
+        public int[] WorkerHists = null!;
+        public int[] BucketStarts = null!;
+        public Rectangle[] Partials = null!;
+        public int[] LevelNodes = null!;
+        public int Levels;
+        public int Count;
+        public int MaxBucketSize;
+        public Rectangle Extent;
+        public double MinX, MinY, Width, Height, ScaleX, ScaleY;
+        public bool DegenerateFallback;
+        public int NextBucket;
+        public readonly AdaptiveShardExecutor.WaveBarrier Barrier = new();
+
+        public unsafe void Execute(int workerId, int workerCount)
+        {
+            int n = Count;
+            int localSense = 0;
+            int start = (int)((long)workerId * n / workerCount);
+            int end = (int)((long)(workerId + 1) * n / workerCount);
+            int len = end - start;
+
+            // Phase 1: Parallel extent reduction.
+            Partials[workerId * 4] = Rectangle.UnionAll(Source.AsSpan(start, len));
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            if (workerId == 0)
+            {
+                Rectangle ext = Partials[0];
+                for (int w = 1; w < workerCount; w++)
+                    ext = Rectangle.Union(ext, Partials[w * 4]);
+                Extent = ext;
+                MinX = ext.MinX * 0.5;
+                MinY = ext.MinY * 0.5;
+                Width = ext.MaxX * 0.5 - MinX;
+                Height = ext.MaxY * 0.5 - MinY;
+                ScaleX = Width > 0 ? 65535 / Width : 0;
+                ScaleY = Height > 0 ? 65535 / Height : 0;
+            }
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            // Phase 2 (Fused): Parallel AVX2 Hilbert key encoding + per-worker MSD-256 top-byte histogram.
+            PackedKeyEncoding.FillKeysAndTopByteHist(
+                Source.AsSpan(start, len),
+                Keys.AsSpan(start, len),
+                WorkerHists.AsSpan(workerId << 8, 256),
+                MinX, MinY, Width, Height, ScaleX, ScaleY);
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            if (workerId == 0)
+            {
+                int running = 0;
+                int maxBucket = 0;
+                int[] wh = WorkerHists;
+                int[] bs = BucketStarts;
+                for (int b = 0; b < 256; b++)
+                {
+                    bs[b] = running;
+                    int bucketTotal = 0;
+                    for (int w = 0; w < workerCount; w++)
+                    {
+                        int idx = (w << 8) + b;
+                        int c = wh[idx];
+                        wh[idx] = running + bucketTotal;
+                        bucketTotal += c;
+                    }
+                    if (bucketTotal > maxBucket) maxBucket = bucketTotal;
+                    running += bucketTotal;
+                }
+                bs[256] = running;
+                MaxBucketSize = maxBucket;
+                DegenerateFallback = maxBucket > (n >> 1) + (n >> 2);
+                NextBucket = 0;
+            }
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            if (DegenerateFallback)
+            {
+                if (workerId == 0)
+                    HilbertOrder.SortIndicesSequential(Keys.AsSpan(0, n), Order.AsSpan(0, n));
+                Barrier.SignalAndWait(workerCount, ref localSense);
+            }
+            else
+            {
+                // Phase 3: Parallel MSD-256 scatter into disjoint bucket ranges as packed ulong (key|index).
+                ref uint keysRef = ref MemoryMarshal.GetArrayDataReference(Keys);
+                ref int offRef = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(WorkerHists), (nuint)(workerId << 8));
+                ref ulong dstRef = ref MemoryMarshal.GetArrayDataReference(Packed);
+                for (nuint i = (nuint)start; i < (nuint)end; i++)
+                {
+                    uint k = Unsafe.Add(ref keysRef, i);
+                    nuint b = k >> 24;
+                    ref int pos = ref Unsafe.Add(ref offRef, b);
+                    Unsafe.Add(ref dstRef, (nuint)pos) = ((ulong)k << 32) | (uint)i;
+                    pos++;
+                }
+                Barrier.SignalAndWait(workerCount, ref localSense);
+
+                // Phase 4: Dynamic work-stealing sort of all 256 L1-resident MSD buckets -> Order[].
+                // Private per-worker bucket scratch (~few KiB) stays in L1D with zero cross-worker sharing.
+                ref ulong packedRef = ref MemoryMarshal.GetArrayDataReference(Packed);
+                ulong[] localScratch = ArrayPool<ulong>.Shared.Rent(Math.Max(64, MaxBucketSize));
+                try
+                {
+                    ref ulong scratchRef = ref MemoryMarshal.GetArrayDataReference(localScratch);
+                    int[] bs = BucketStarts;
+                    Span<int> localHist = stackalloc int[768];
+                    fixed (int* orderPtr = Order)
+                    {
+                        while (true)
+                        {
+                            int bStart = Interlocked.Add(ref NextBucket, 4) - 4;
+                            if (bStart >= 256) break;
+                            int bEnd = Math.Min(256, bStart + 4);
+                            for (int b = bStart; b < bEnd; b++)
+                            {
+                                int lo = bs[b];
+                                int hi = bs[b + 1];
+                                int bLen = hi - lo;
+                                if (bLen == 0) continue;
+                                HilbertOrder.SortBucket24(
+                                    ref Unsafe.Add(ref packedRef, (nuint)lo),
+                                    ref scratchRef,
+                                    orderPtr + lo, bLen, localHist);
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    ArrayPool<ulong>.Shared.Return(localScratch);
+                }
+                Barrier.SignalAndWait(workerCount, ref localSense);
+            }
+
+            // Phase 5: Parallel AoSoA leaf level packing.
+            int leafNodes = LevelNodes[0];
+            int leafStart = (int)((long)workerId * leafNodes / workerCount);
+            int leafEnd = (int)((long)(workerId + 1) * leafNodes / workerCount);
+            Tree.PackLeafLevelRange(Source.AsSpan(0, n), Order.AsSpan(0, n), leafStart, leafEnd);
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            // Phase 6: Bottom-up branch levels (parallel when upperNodes >= 64, else worker 0 finishes top levels).
+            for (int level = 1; level < Levels; level++)
+            {
+                int upperNodes = LevelNodes[level];
+                if (upperNodes >= 64)
+                {
+                    int uStart = (int)((long)workerId * upperNodes / workerCount);
+                    int uEnd = (int)((long)(workerId + 1) * upperNodes / workerCount);
+                    Tree.PackBranchLevelRange(
+                        Tree._levelBlockStarts[level - 1], LevelNodes[level - 1],
+                        Tree._levelBlockStarts[level], uStart, uEnd);
+                    Barrier.SignalAndWait(workerCount, ref localSense);
+                }
+                else
+                {
+                    if (workerId == 0)
+                    {
+                        for (int rem = level; rem < Levels; rem++)
+                        {
+                            Tree.PackBranchLevelRange(
+                                Tree._levelBlockStarts[rem - 1], LevelNodes[rem - 1],
+                                Tree._levelBlockStarts[rem], 0, LevelNodes[rem]);
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    private Rectangle RunFusedParallelBuild(
+        SpatialEntry<T>[] source, uint[] keys, int[] order, ReadOnlySpan<int> levelNodesSpan, int workers)
+    {
+        ulong[] packed = ArrayPool<ulong>.Shared.Rent(Count);
+        int[] workerHists = ArrayPool<int>.Shared.Rent(workers * 256);
+        int[] bucketStarts = ArrayPool<int>.Shared.Rent(257);
+        Rectangle[] partials = ArrayPool<Rectangle>.Shared.Rent(workers * 4);
+        int[] levelNodes = ArrayPool<int>.Shared.Rent(levelNodesSpan.Length);
+        try
+        {
+            workerHists.AsSpan(0, workers * 256).Clear();
+            levelNodesSpan.CopyTo(levelNodes);
+            var job = new FusedParallelBuildJob
+            {
+                Tree = this,
+                Source = source,
+                Keys = keys,
+                Order = order,
+                Packed = packed,
+                WorkerHists = workerHists,
+                BucketStarts = bucketStarts,
+                Partials = partials,
+                LevelNodes = levelNodes,
+                Levels = levelNodesSpan.Length,
+                Count = Count
+            };
+            job.Barrier.Init(workers);
+            AdaptiveShardExecutor.Run(workers, job, confineAllToLastL3: workers <= AdaptiveShardExecutor.LastL3LogicalCount);
+            return job.Extent;
+        }
+        finally
+        {
+            ArrayPool<ulong>.Shared.Return(packed);
+            ArrayPool<int>.Shared.Return(workerHists);
+            ArrayPool<int>.Shared.Return(bucketStarts);
+            ArrayPool<Rectangle>.Shared.Return(partials);
+            ArrayPool<int>.Shared.Return(levelNodes);
+        }
+    }
+
+    private void PackLeafLevelRange(ReadOnlySpan<SpatialEntry<T>> source, ReadOnlySpan<int> order, int nodeStart, int nodeEnd)
     {
         int capacity = _capacity;
         int blocksPerNode = _blocksPerNode;
@@ -173,7 +414,7 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
         ref T valsRef = ref MemoryMarshal.GetArrayDataReference(_values);
 
-        for (int node = 0; node < leafNodeCount; node++)
+        for (int node = nodeStart; node < nodeEnd; node++)
         {
             int itemStart = node * capacity;
             int nodeCount = Math.Min(capacity, totalCount - itemStart);
@@ -254,13 +495,13 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         blk.MaxY0 = r0.MaxY; blk.MaxY1 = r1.MaxY; blk.MaxY2 = r2.MaxY; blk.MaxY3 = r3.MaxY;
     }
 
-    private void PackBranchLevel(int lowerBlockStart, int lowerNodeCount, int upperBlockStart, int upperNodeCount)
+    private void PackBranchLevelRange(int lowerBlockStart, int lowerNodeCount, int upperBlockStart, int nodeStart, int nodeEnd)
     {
         int capacity = _capacity;
         int blocksPerNode = _blocksPerNode;
         ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
 
-        for (int node = 0; node < upperNodeCount; node++)
+        for (int node = nodeStart; node < nodeEnd; node++)
         {
             int childStart = node * capacity;
             int childCount = Math.Min(capacity, lowerNodeCount - childStart);
@@ -740,15 +981,13 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
     /// <inheritdoc/>
     public List<T> Search(Rectangle bounds) { List<T> results = []; SearchCore(in bounds, results); return results; }
 
-    /// <inheritdoc/>
-    public long SearchBatch(ReadOnlySpan<Rectangle> queries, ReadOnlySpan<List<T>> results, Span<int> counts)
+    private readonly struct PackedBatchRunner(PackedRTree<T> tree) : SearchBatchExecutor.ISearchRunner<Rectangle, T>
     {
-        if (results.Length != queries.Length) throw new ArgumentException("Provide one result list per query.", nameof(results));
-        if (counts.Length < queries.Length) throw new ArgumentException("Provide at least one count slot per query.", nameof(counts));
-        for (int i = 0; i < results.Length; i++)
-            if (results[i] is null) throw new ArgumentException("Result lists must not be null.", nameof(results));
-        long found = 0;
-        for (int i = 0; i < queries.Length; i++) { int c = SearchCore(in queries[i], results[i]); counts[i] = c; found += c; }
-        return found;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int SearchOne(in Rectangle bounds, List<T> results) => tree.SearchCore(in bounds, results);
     }
+
+    /// <inheritdoc/>
+    public long SearchBatch(ReadOnlySpan<Rectangle> queries, ReadOnlySpan<List<T>> results, Span<int> counts) =>
+        SearchBatchExecutor.Execute(new PackedBatchRunner(this), queries, results, counts);
 }

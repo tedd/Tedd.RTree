@@ -33,6 +33,7 @@ public sealed class BulkLoadWorkspace
 
     // Both dimensions and every coordinate type use the same temporary primitive buffers.
     // Every active key/order and scatter destination is written before it is read.
+    internal uint[] HilbertKeysArray => _keys;
     internal Span<uint> HilbertKeys(int count) => _keys.AsSpan(0, count);
     internal Span<int> HilbertScatter(int count) => _scatter.AsSpan(0, count);
 }
