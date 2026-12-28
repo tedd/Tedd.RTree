@@ -1,6 +1,9 @@
 using System.Buffers;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 
 namespace Tedd.RTree;
 
@@ -8,30 +11,59 @@ namespace Tedd.RTree;
 /// <remarks>Concurrent searches are safe while the tree is unchanged, provided each search owns its result list. Mutation during a search is not safe.</remarks>
 public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
 {
-    private sealed class Node(bool leaf, int capacity)
+    private struct NodeHeader
     {
-        // Leaves never carry child references; branches never carry user values.
-        internal readonly Rectangle[] Boxes = new Rectangle[capacity + 1];
-        internal readonly T[]? Values = leaf ? new T[capacity + 1] : null;
-        internal readonly Node?[]? Children = leaf ? null : new Node?[capacity + 1];
-        internal readonly bool Leaf = leaf;
-        internal int Count;
-        internal Rectangle Bounds;
+        public Rectangle Bounds;
+        public int Count;
+        // >= 0: leaf payload base index in _values[]; < 0: ~Payload is branch payload base index in _children[].
+        public int Payload;
+
+        public readonly bool IsLeaf
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Payload >= 0;
+        }
     }
 
-    private struct Entry(Rectangle bounds, Node? child, T value)
+    private struct Entry(Rectangle bounds, int childId, T value)
     {
         internal Rectangle Bounds = bounds;
-        internal Node? Child = child;
+        internal int ChildId = childId;
         internal T Value = value;
     }
 
     [InlineArray(129)]
     private struct SplitEntryBuffer { private Entry _element0; }
 
+    [InlineArray(32)]
+    private struct SearchStack16 { private ulong _0; }
+
+    private struct GenericStackFrame
+    {
+        public int NodeId;
+        public ulong MaskLo;
+        public ulong MaskHi;
+    }
+
+    [InlineArray(32)]
+    private struct GenericSearchStack { private GenericStackFrame _0; }
+
     private readonly int _capacity;
     private readonly int _minimum;
-    private Node _root;
+    private readonly int _blocksPerNode;
+
+    private NodeHeader[] _nodes;
+    private BoxBlock4[] _blocks;
+    private T[] _values;
+    private int[] _children;
+    private int _nodeCount;
+    private int _leafPayloadUsed;
+    private int _branchPayloadUsed;
+    private int _root;
+
+    private Stack<int>? _freeNodes;
+    private Stack<int>? _freeLeafPayloads;
+    private Stack<int>? _freeBranchPayloads;
     private List<Entry>? _reinsertScratch;
 
     /// <param name="maxEntries">Maximum entries per node, from 4 to 128.</param>
@@ -42,28 +74,126 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
 
         _capacity = maxEntries;
         _minimum = maxEntries / 2;
-        _root = new Node(true, maxEntries);
+        _blocksPerNode = (maxEntries + 3) >> 2;
+
+        _nodes = new NodeHeader[4];
+        _blocks = new BoxBlock4[4 * _blocksPerNode];
+        _values = new T[4 * _capacity];
+        _children = [];
+        InitEmptyRoot();
+    }
+
+    private void InitEmptyRoot()
+    {
+        _nodeCount = 1;
+        _leafPayloadUsed = _capacity;
+        _branchPayloadUsed = 0;
+        _root = 0;
+        _nodes[0] = new NodeHeader { Bounds = default, Count = 0, Payload = 0 };
+        for (int b = 0; b < _blocksPerNode; b++)
+            BoxBlock4.FillEmpty(ref _blocks[b]);
+        _freeNodes?.Clear();
+        _freeLeafPayloads?.Clear();
+        _freeBranchPayloads?.Clear();
     }
 
     /// <summary>Number of indexed items.</summary>
     public int Count { get; private set; }
 
+    internal Rectangle RootBounds => _nodes[_root].Bounds;
+
+    private int AllocateNode(bool leaf)
+    {
+        int id;
+        if (_freeNodes is { Count: > 0 })
+        {
+            id = _freeNodes.Pop();
+        }
+        else
+        {
+            id = _nodeCount++;
+            if (id >= _nodes.Length)
+            {
+                int newCap = Math.Max(4, _nodes.Length * 2);
+                Array.Resize(ref _nodes, newCap);
+                Array.Resize(ref _blocks, newCap * _blocksPerNode);
+            }
+        }
+
+        int payload;
+        if (leaf)
+        {
+            if (_freeLeafPayloads is { Count: > 0 })
+            {
+                payload = _freeLeafPayloads.Pop();
+            }
+            else
+            {
+                payload = _leafPayloadUsed;
+                _leafPayloadUsed += _capacity;
+                if (_leafPayloadUsed > _values.Length)
+                    Array.Resize(ref _values, Math.Max(_leafPayloadUsed, _values.Length * 2));
+            }
+        }
+        else
+        {
+            int branchBase;
+            if (_freeBranchPayloads is { Count: > 0 })
+            {
+                branchBase = _freeBranchPayloads.Pop();
+            }
+            else
+            {
+                branchBase = _branchPayloadUsed;
+                _branchPayloadUsed += _capacity;
+                if (_branchPayloadUsed > _children.Length)
+                    Array.Resize(ref _children, Math.Max(_branchPayloadUsed, Math.Max(_capacity * 4, _children.Length * 2)));
+            }
+            payload = ~branchBase;
+        }
+
+        _nodes[id] = new NodeHeader { Bounds = default, Count = 0, Payload = payload };
+        int blockBase = id * _blocksPerNode;
+        for (int b = 0; b < _blocksPerNode; b++)
+            BoxBlock4.FillEmpty(ref _blocks[blockBase + b]);
+        return id;
+    }
+
+    private void FreeNode(int id)
+    {
+        ref NodeHeader hdr = ref _nodes[id];
+        int payload = hdr.Payload;
+        int count = hdr.Count;
+        hdr.Count = 0;
+        if (payload >= 0)
+        {
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>() && count > 0)
+                Array.Clear(_values, payload, count);
+            (_freeLeafPayloads ??= new Stack<int>(8)).Push(payload);
+        }
+        else
+        {
+            (_freeBranchPayloads ??= new Stack<int>(8)).Push(~payload);
+        }
+        (_freeNodes ??= new Stack<int>(8)).Push(id);
+    }
+
     /// <summary>Inserts an item. Duplicate items and rectangles are permitted.</summary>
     public void Insert(Rectangle bounds, T item)
     {
-        InsertEntry(new Entry(bounds, null, item));
+        InsertEntry(new Entry(bounds, -1, item));
         Count++;
     }
 
-    private void InsertEntry(Entry entry)
+    private void InsertEntry(in Entry entry)
     {
-        Insert(_root, entry, out Node? sibling);
-        if (sibling is not null)
+        Insert(_root, in entry, out int sibling);
+        if (sibling >= 0)
         {
-            Node oldRoot = _root;
-            Node newRoot = new(false, _capacity);
-            Add(newRoot, new Entry(oldRoot.Bounds, oldRoot, default!));
-            Add(newRoot, new Entry(sibling.Bounds, sibling, default!));
+            int oldRoot = _root;
+            int newRoot = AllocateNode(leaf: false);
+            AddEntry(newRoot, new Entry(_nodes[oldRoot].Bounds, oldRoot, default!));
+            AddEntry(newRoot, new Entry(_nodes[sibling].Bounds, sibling, default!));
             _root = newRoot;
         }
     }
@@ -72,18 +202,30 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     /// <returns>Whether a matching entry was found.</returns>
     public bool Remove(Rectangle bounds, T item)
     {
-        if (Count == 0 || !_root.Bounds.Contains(bounds)) return false;
+        if (Count == 0 || !_nodes[_root].Bounds.Contains(bounds)) return false;
         List<Entry> reinserts = _reinsertScratch ??= [];
         try
         {
-            if (!Remove(_root, bounds, item, reinserts)) return false;
+            if (!RemoveNode(_root, in bounds, item, reinserts)) return false;
             Count--;
-            while (!_root.Leaf && _root.Count == 1)
-                _root = _root.Children![0]!;
-            if (_root.Count == 0)
-                _root = new Node(true, _capacity);
-            foreach (Entry entry in reinserts)
-                InsertEntry(entry);
+            while (!_nodes[_root].IsLeaf && _nodes[_root].Count == 1)
+            {
+                int oldRoot = _root;
+                int child = _children[~_nodes[oldRoot].Payload];
+                FreeNode(oldRoot);
+                _root = child;
+            }
+            if (_nodes[_root].Count == 0)
+            {
+                int oldRoot = _root;
+                if (!_nodes[oldRoot].IsLeaf)
+                {
+                    FreeNode(oldRoot);
+                    _root = AllocateNode(leaf: true);
+                }
+            }
+            for (int i = 0; i < reinserts.Count; i++)
+                InsertEntry(reinserts[i]);
             if (Count == 0) _reinsertScratch = null;
             return true;
         }
@@ -94,8 +236,12 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     /// <returns>Whether a matching entry was found and moved.</returns>
     public bool Update(Rectangle oldBounds, T item, Rectangle newBounds)
     {
-        if (Count == 0 || !_root.Bounds.Contains(oldBounds)) return false;
-        int status = TryUpdateInPlace(_root, oldBounds, item, newBounds);
+        if (Count == 0 || !_nodes[_root].Bounds.Contains(oldBounds)) return false;
+        int status = Avx.IsSupported
+            ? TryUpdateInPlaceAvx(_root, in oldBounds, item, in newBounds,
+                Vector256.Create(oldBounds.MinX), Vector256.Create(oldBounds.MaxX),
+                Vector256.Create(oldBounds.MinY), Vector256.Create(oldBounds.MaxY))
+            : TryUpdateInPlaceScalar(_root, in oldBounds, item, in newBounds);
         if (status > 0) return true;
         if (status < 0) return false;
         if (!Remove(oldBounds, item)) return false;
@@ -104,45 +250,114 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     }
 
     // Returns 1 if updated in place, 0 if found but outside leaf bounds (fallback to remove+insert), -1 if not found.
-    private static int TryUpdateInPlace(Node node, in Rectangle oldBounds, T item, in Rectangle newBounds)
+    private int TryUpdateInPlaceAvx(
+        int nodeId, in Rectangle oldBounds, T item, in Rectangle newBounds,
+        Vector256<double> vMinX, Vector256<double> vMaxX, Vector256<double> vMinY, Vector256<double> vMaxY)
     {
-        if (node.Leaf)
+        ref NodeHeader hdr = ref _nodes[nodeId];
+        int payload = hdr.Payload;
+        int blockBase = nodeId * _blocksPerNode;
+        ref BoxBlock4 b0 = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_blocks), (nuint)blockBase);
+
+        if (payload >= 0)
         {
-            Rectangle[] boxes = node.Boxes;
-            T[] values = node.Values!;
-            int count = node.Count;
+            int blocks = (hdr.Count + 3) >> 2;
+            ref T vals = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_values), (nuint)payload);
+            for (int b = 0; b < blocks; b++)
+            {
+                uint eqMask = BoxBlock4.TestEqualsBlock4Avx(ref Unsafe.Add(ref b0, (nuint)b), vMinX, vMaxX, vMinY, vMaxY);
+                while (eqMask != 0)
+                {
+                    int lane = BitOperations.TrailingZeroCount(eqMask);
+                    eqMask &= eqMask - 1;
+                    int slot = (b << 2) + lane;
+                    if (!EqualityComparer<T>.Default.Equals(Unsafe.Add(ref vals, (nuint)slot), item)) continue;
+                    if (oldBounds == newBounds) return 1;
+                    Rectangle nodeBounds = hdr.Bounds;
+                    if (!nodeBounds.Contains(newBounds)) return 0;
+                    BoxBlock4.SetLane(ref b0, (nuint)slot, in newBounds);
+                    if (TouchesBoundary(oldBounds, nodeBounds))
+                        hdr.Bounds = BoxBlock4.UnionBlocksRect(ref b0, 0, blocks);
+                    return 1;
+                }
+            }
+            return -1;
+        }
+
+        int childBlocks = (hdr.Count + 3) >> 2;
+        int childBase = ~payload;
+        ref int children = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_children), (nuint)childBase);
+        for (int b = 0; b < childBlocks; b++)
+        {
+            uint cMask = BoxBlock4.TestContainsBlock4Avx(ref Unsafe.Add(ref b0, (nuint)b), vMinX, vMaxX, vMinY, vMaxY);
+            while (cMask != 0)
+            {
+                int lane = BitOperations.TrailingZeroCount(cMask);
+                cMask &= cMask - 1;
+                int slot = (b << 2) + lane;
+                int childId = Unsafe.Add(ref children, (nuint)slot);
+                int status = TryUpdateInPlaceAvx(childId, in oldBounds, item, in newBounds, vMinX, vMaxX, vMinY, vMaxY);
+                if (status < 0) continue;
+                if (status > 0)
+                {
+                    Rectangle oldChildBounds = BoxBlock4.ReadLane(ref b0, (nuint)slot);
+                    Rectangle newChildBounds = _nodes[childId].Bounds;
+                    if (oldChildBounds != newChildBounds)
+                    {
+                        BoxBlock4.SetLane(ref b0, (nuint)slot, in newChildBounds);
+                        if (TouchesBoundary(oldChildBounds, hdr.Bounds))
+                            hdr.Bounds = BoxBlock4.UnionBlocksRect(ref b0, 0, childBlocks);
+                    }
+                }
+                return status;
+            }
+        }
+        return -1;
+    }
+
+    private int TryUpdateInPlaceScalar(int nodeId, in Rectangle oldBounds, T item, in Rectangle newBounds)
+    {
+        ref NodeHeader hdr = ref _nodes[nodeId];
+        int payload = hdr.Payload;
+        int count = hdr.Count;
+        int blockBase = nodeId * _blocksPerNode;
+        ref BoxBlock4 b0 = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_blocks), (nuint)blockBase);
+
+        if (payload >= 0)
+        {
+            ref T vals = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_values), (nuint)payload);
             for (int i = 0; i < count; i++)
             {
-                if (boxes[i] != oldBounds || !EqualityComparer<T>.Default.Equals(values[i], item)) continue;
+                if (BoxBlock4.ReadLane(ref b0, (nuint)i) != oldBounds ||
+                    !EqualityComparer<T>.Default.Equals(Unsafe.Add(ref vals, (nuint)i), item)) continue;
                 if (oldBounds == newBounds) return 1;
-                Rectangle nodeBounds = node.Bounds;
+                Rectangle nodeBounds = hdr.Bounds;
                 if (!nodeBounds.Contains(newBounds)) return 0;
-                boxes[i] = newBounds;
+                BoxBlock4.SetLane(ref b0, (nuint)i, in newBounds);
                 if (TouchesBoundary(oldBounds, nodeBounds))
-                    RecomputeBounds(node);
+                    hdr.Bounds = BoxBlock4.UnionBlocksRect(ref b0, 0, (count + 3) >> 2);
                 return 1;
             }
             return -1;
         }
 
-        Rectangle[] childBoxes = node.Boxes;
-        Node?[] children = node.Children!;
-        int childCount = node.Count;
-        for (int i = 0; i < childCount; i++)
+        int childBase = ~payload;
+        ref int children = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_children), (nuint)childBase);
+        for (int i = 0; i < count; i++)
         {
-            if (!childBoxes[i].Contains(oldBounds)) continue;
-            Node child = children[i]!;
-            int status = TryUpdateInPlace(child, oldBounds, item, newBounds);
+            Rectangle childBox = BoxBlock4.ReadLane(ref b0, (nuint)i);
+            if (!childBox.Contains(oldBounds)) continue;
+            int childId = Unsafe.Add(ref children, (nuint)i);
+            int status = TryUpdateInPlaceScalar(childId, in oldBounds, item, in newBounds);
             if (status < 0) continue;
             if (status > 0)
             {
-                Rectangle oldChildBounds = childBoxes[i];
-                Rectangle newChildBounds = child.Bounds;
-                if (oldChildBounds != newChildBounds)
+                Rectangle newChildBounds = _nodes[childId].Bounds;
+                if (childBox != newChildBounds)
                 {
-                    childBoxes[i] = newChildBounds;
-                    if (TouchesBoundary(oldChildBounds, node.Bounds))
-                        RecomputeBounds(node);
+                    BoxBlock4.SetLane(ref b0, (nuint)i, in newChildBounds);
+                    if (TouchesBoundary(childBox, hdr.Bounds))
+                        hdr.Bounds = BoxBlock4.UnionBlocksRect(ref b0, 0, (count + 3) >> 2);
                 }
             }
             return status;
@@ -177,102 +392,122 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         if (itemCount == 0)
             return;
 
-        if (items is SpatialEntry<T>[] array)
+        SpatialEntry<T>[]? sourceArray = items as SpatialEntry<T>[];
+        ReadOnlySpan<SpatialEntry<T>> source;
+        if (sourceArray is not null)
         {
-            BulkLoadPacked(array, workspace);
+            source = sourceArray;
         }
         else if (items is List<SpatialEntry<T>> list)
         {
-            BulkLoadPacked(CollectionsMarshal.AsSpan(list), workspace);
+            source = CollectionsMarshal.AsSpan(list);
         }
         else
         {
-            // Retain IReadOnlyList's indexed contract, including custom lists without enumeration.
-            SpatialEntry<T>[] copy = new SpatialEntry<T>[itemCount];
-            for (int i = 0; i < copy.Length; i++) copy[i] = items[i];
-            BulkLoadPacked(copy, workspace);
+            sourceArray = new SpatialEntry<T>[itemCount];
+            for (int i = 0; i < sourceArray.Length; i++) sourceArray[i] = items[i];
+            source = sourceArray;
         }
+
+        BulkLoadPacked(source, sourceArray, workspace);
     }
 
-    private void BulkLoadPacked(ReadOnlySpan<SpatialEntry<T>> items, BulkLoadWorkspace? workspace)
+    private void BulkLoadPacked(ReadOnlySpan<SpatialEntry<T>> source, SpatialEntry<T>[]? sourceArray, BulkLoadWorkspace? workspace)
     {
-        int itemCount = items.Length;
+        int itemCount = source.Length;
         workspace?.EnsureCapacity(itemCount);
         int[]? rentedOrder = null, rentedScatter = null;
         uint[]? rentedKeys = null;
         try
         {
-            Span<int> order = workspace is null
-                ? (rentedOrder = ArrayPool<int>.Shared.Rent(itemCount)).AsSpan(0, itemCount)
-                : workspace.Order.AsSpan(0, itemCount);
-            Span<uint> keys = workspace is null
-                ? (rentedKeys = ArrayPool<uint>.Shared.Rent(itemCount)).AsSpan(0, itemCount)
-                : workspace.HilbertKeys(itemCount);
-            Rectangle extent = Rectangle.UnionAll(items);
-            // Halving before subtraction keeps the normalization finite even for [-MaxValue, MaxValue].
-            double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
-            double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
-            double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
-            PackedKeyEncoding.Fill(items, keys, order, minX, minY, width, height, scaleX, scaleY);
-            // Primitive keys avoid virtual comparisons through an indirect coordinate lookup.
-            if (itemCount < 2048)
-                keys.Sort(order);
+            Span<int> levelNodeStarts = stackalloc int[32];
+            Span<int> levelNodeCounts = stackalloc int[32];
+            int levels = 0;
+            int totalNodes = 0;
+            int childCount = itemCount;
+            while (true)
+            {
+                int nodes = (childCount - 1) / _capacity + 1;
+                levelNodeStarts[levels] = totalNodes;
+                levelNodeCounts[levels] = nodes;
+                totalNodes = checked(totalNodes + nodes);
+                levels++;
+                if (nodes <= 1) break;
+                childCount = nodes;
+            }
+
+            int leafNodes = levelNodeCounts[0];
+            int branchNodes = totalNodes - leafNodes;
+
+            _nodes = GC.AllocateUninitializedArray<NodeHeader>(totalNodes);
+            _blocks = GC.AllocateUninitializedArray<BoxBlock4>(checked(totalNodes * _blocksPerNode));
+            _values = RuntimeHelpers.IsReferenceOrContainsReferences<T>()
+                ? new T[checked(leafNodes * _capacity)]
+                : GC.AllocateUninitializedArray<T>(checked(leafNodes * _capacity));
+            _children = branchNodes > 0
+                ? GC.AllocateUninitializedArray<int>(checked(branchNodes * _capacity))
+                : [];
+            _nodeCount = totalNodes;
+            _leafPayloadUsed = leafNodes * _capacity;
+            _branchPayloadUsed = branchNodes * _capacity;
+            _root = totalNodes - 1;
+            _freeNodes?.Clear();
+            _freeLeafPayloads?.Clear();
+            _freeBranchPayloads?.Clear();
+
+            int[] orderArray = workspace is null
+                ? (rentedOrder = ArrayPool<int>.Shared.Rent(itemCount))
+                : workspace.Order;
+            uint[] keysArray = workspace is null
+                ? (rentedKeys = ArrayPool<uint>.Shared.Rent(itemCount))
+                : workspace.HilbertKeysArray;
+
+            long lastL3Bytes = L3Topology.Current.LastDomain.CacheSizeBytes;
+            bool allowMultiL3 = lastL3Bytes > 0 ? (long)itemCount * 80 > lastL3Bytes : itemCount >= 262_144;
+            int buildWorkers = sourceArray is not null
+                ? AdaptiveShardExecutor.ChooseWorkerCount(itemCount, minUnitsPerWorker: 4096, allowMultiL3: allowMultiL3, physicalCoresOnly: true, isBarrierHeavy: true)
+                : 1;
+
+            if (buildWorkers > 1 && itemCount >= 8192)
+            {
+                RunFusedParallelBuild(sourceArray!, keysArray, orderArray,
+                    levelNodeStarts[..levels], levelNodeCounts[..levels], itemCount, buildWorkers);
+            }
             else
             {
-                Span<int> scatter = workspace is null
-                    ? (rentedScatter = ArrayPool<int>.Shared.Rent(itemCount)).AsSpan(0, itemCount)
-                    : workspace.HilbertScatter(itemCount);
-                HilbertOrder.SortIndices(keys, order, scatter);
-            }
-            Node[] level = new Node[(itemCount - 1) / _capacity + 1];
-            for (int n = 0, start = 0; n < level.Length; n++, start += _capacity)
-            {
-                Node node = new(true, _capacity);
-                int count = Math.Min(_capacity, itemCount - start);
-                Rectangle[] boxes = node.Boxes;
-                T[] values = node.Values!;
-                SpatialEntry<T> first = items[order[start]];
-                Rectangle bounds = first.Bounds;
-                boxes[0] = bounds;
-                values[0] = first.Item;
-                for (int j = 1; j < count; j++)
+                Span<int> order = orderArray.AsSpan(0, itemCount);
+                Span<uint> keys = keysArray.AsSpan(0, itemCount);
+                Rectangle extent = Rectangle.UnionAll(source);
+                double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
+                double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
+                double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
+
+                if (itemCount < 2048)
                 {
-                    SpatialEntry<T> item = items[order[start + j]];
-                    boxes[j] = item.Bounds;
-                    values[j] = item.Item;
-                    bounds = Rectangle.Union(bounds, item.Bounds);
+                    PackedKeyEncoding.Fill(source, keys, order, minX, minY, width, height, scaleX, scaleY);
+                    keys.Sort(order);
                 }
-                node.Count = count;
-                node.Bounds = bounds;
-                level[n] = node;
-            }
-            while (level.Length > 1)
-            {
-                Node[] parents = new Node[(level.Length - 1) / _capacity + 1];
-                for (int n = 0, start = 0; n < parents.Length; n++, start += _capacity)
+                else
                 {
-                    Node parent = new(false, _capacity);
-                    int count = Math.Min(_capacity, level.Length - start);
-                    Rectangle[] boxes = parent.Boxes;
-                    Node?[] children = parent.Children!;
-                    Node firstChild = level[start];
-                    Rectangle bounds = firstChild.Bounds;
-                    boxes[0] = bounds;
-                    children[0] = firstChild;
-                    for (int j = 1; j < count; j++)
-                    {
-                        Node child = level[start + j];
-                        boxes[j] = child.Bounds;
-                        children[j] = child;
-                        bounds = Rectangle.Union(bounds, child.Bounds);
-                    }
-                    parent.Count = count;
-                    parent.Bounds = bounds;
-                    parents[n] = parent;
+                    PackedKeyEncoding.FillKeysOnly(source, keys, minX, minY, width, height, scaleX, scaleY);
+                    Span<int> scatter = workspace is null
+                        ? (rentedScatter = ArrayPool<int>.Shared.Rent(itemCount)).AsSpan(0, itemCount)
+                        : workspace.HilbertScatter(itemCount);
+                    HilbertOrder.SortIndices(keys, order, scatter);
                 }
-                level = parents;
+
+                PackLeafRange(source, order, itemCount, 0, leafNodes);
+                int branchSlotCursor = 0;
+                for (int level = 1; level < levels; level++)
+                {
+                    int upperCount = levelNodeCounts[level];
+                    PackBranchRange(
+                        levelNodeStarts[level - 1], levelNodeCounts[level - 1],
+                        levelNodeStarts[level], branchSlotCursor, 0, upperCount);
+                    branchSlotCursor += upperCount;
+                }
             }
-            _root = level[0];
+
             Count = itemCount;
         }
         finally
@@ -280,6 +515,351 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
             if (rentedOrder is not null) ArrayPool<int>.Shared.Return(rentedOrder);
             if (rentedKeys is not null) ArrayPool<uint>.Shared.Return(rentedKeys);
             if (rentedScatter is not null) ArrayPool<int>.Shared.Return(rentedScatter);
+        }
+    }
+
+    private sealed class FusedParallelBulkJob : AdaptiveShardExecutor.IWaveJob
+    {
+        public RTree<T> Tree = null!;
+        public SpatialEntry<T>[] Source = null!;
+        public uint[] Keys = null!;
+        public int[] Order = null!;
+        public ulong[] Packed = null!;
+        public int[] WorkerHists = null!;
+        public int[] BucketStarts = null!;
+        public Rectangle[] Partials = null!;
+        public int[] LevelStarts = null!;
+        public int[] LevelCounts = null!;
+        public int Levels;
+        public int Count;
+        public int MaxBucketSize;
+        public double MinX, MinY, Width, Height, ScaleX, ScaleY;
+        public bool DegenerateFallback;
+        public int NextBucket;
+        public readonly AdaptiveShardExecutor.WaveBarrier Barrier = new();
+
+        public unsafe void Execute(int workerId, int workerCount)
+        {
+            int n = Count;
+            int localSense = 0;
+            int start = (int)((long)workerId * n / workerCount);
+            int end = (int)((long)(workerId + 1) * n / workerCount);
+            int len = end - start;
+
+            Partials[workerId * 4] = Rectangle.UnionAll(Source.AsSpan(start, len));
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            if (workerId == 0)
+            {
+                Rectangle ext = Partials[0];
+                for (int w = 1; w < workerCount; w++)
+                    ext = Rectangle.Union(ext, Partials[w * 4]);
+                MinX = ext.MinX * 0.5;
+                MinY = ext.MinY * 0.5;
+                Width = ext.MaxX * 0.5 - MinX;
+                Height = ext.MaxY * 0.5 - MinY;
+                ScaleX = Width > 0 ? 65535 / Width : 0;
+                ScaleY = Height > 0 ? 65535 / Height : 0;
+            }
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            PackedKeyEncoding.FillKeysAndTopByteHist(
+                Source.AsSpan(start, len),
+                Keys.AsSpan(start, len),
+                WorkerHists.AsSpan(workerId << 8, 256),
+                MinX, MinY, Width, Height, ScaleX, ScaleY);
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            if (workerId == 0)
+            {
+                int running = 0, maxBucket = 0;
+                int[] wh = WorkerHists, bs = BucketStarts;
+                for (int b = 0; b < 256; b++)
+                {
+                    bs[b] = running;
+                    int bucketTotal = 0;
+                    for (int w = 0; w < workerCount; w++)
+                    {
+                        int idx = (w << 8) + b;
+                        int c = wh[idx];
+                        wh[idx] = running + bucketTotal;
+                        bucketTotal += c;
+                    }
+                    if (bucketTotal > maxBucket) maxBucket = bucketTotal;
+                    running += bucketTotal;
+                }
+                bs[256] = running;
+                MaxBucketSize = maxBucket;
+                DegenerateFallback = maxBucket > (n >> 1) + (n >> 2);
+                NextBucket = 0;
+            }
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            if (DegenerateFallback)
+            {
+                if (workerId == 0)
+                    HilbertOrder.SortIndicesSequential(Keys.AsSpan(0, n), Order.AsSpan(0, n));
+                Barrier.SignalAndWait(workerCount, ref localSense);
+            }
+            else
+            {
+                ref uint keysRef = ref MemoryMarshal.GetArrayDataReference(Keys);
+                ref int offRef = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(WorkerHists), (nuint)(workerId << 8));
+                ref ulong dstRef = ref MemoryMarshal.GetArrayDataReference(Packed);
+                for (nuint i = (nuint)start; i < (nuint)end; i++)
+                {
+                    uint k = Unsafe.Add(ref keysRef, i);
+                    nuint b = k >> 24;
+                    ref int pos = ref Unsafe.Add(ref offRef, b);
+                    Unsafe.Add(ref dstRef, (nuint)pos) = ((ulong)k << 32) | (uint)i;
+                    pos++;
+                }
+                Barrier.SignalAndWait(workerCount, ref localSense);
+
+                ref ulong packedRef = ref MemoryMarshal.GetArrayDataReference(Packed);
+                ulong[] localScratch = ArrayPool<ulong>.Shared.Rent(Math.Max(64, MaxBucketSize));
+                try
+                {
+                    ref ulong scratchRef = ref MemoryMarshal.GetArrayDataReference(localScratch);
+                    int[] bs = BucketStarts;
+                    Span<int> localHist = stackalloc int[768];
+                    fixed (int* orderPtr = Order)
+                    {
+                        while (true)
+                        {
+                            int bStart = Interlocked.Add(ref NextBucket, 4) - 4;
+                            if (bStart >= 256) break;
+                            int bEnd = Math.Min(256, bStart + 4);
+                            for (int b = bStart; b < bEnd; b++)
+                            {
+                                int lo = bs[b], hi = bs[b + 1], bLen = hi - lo;
+                                if (bLen == 0) continue;
+                                HilbertOrder.SortBucket24(
+                                    ref Unsafe.Add(ref packedRef, (nuint)lo),
+                                    ref scratchRef, orderPtr + lo, bLen, localHist);
+                            }
+                        }
+                    }
+                }
+                finally { ArrayPool<ulong>.Shared.Return(localScratch); }
+                Barrier.SignalAndWait(workerCount, ref localSense);
+            }
+
+            int leafNodes = LevelCounts[0];
+            int leafStart = (int)((long)workerId * leafNodes / workerCount);
+            int leafEnd = (int)((long)(workerId + 1) * leafNodes / workerCount);
+            Tree.PackLeafRange(Source.AsSpan(0, n), Order.AsSpan(0, n), n, leafStart, leafEnd);
+            Barrier.SignalAndWait(workerCount, ref localSense);
+
+            int branchSlotCursor = 0;
+            for (int level = 1; level < Levels; level++)
+            {
+                int upperNodes = LevelCounts[level];
+                if (upperNodes >= 64)
+                {
+                    int uStart = (int)((long)workerId * upperNodes / workerCount);
+                    int uEnd = (int)((long)(workerId + 1) * upperNodes / workerCount);
+                    Tree.PackBranchRange(
+                        LevelStarts[level - 1], LevelCounts[level - 1],
+                        LevelStarts[level], branchSlotCursor, uStart, uEnd);
+                    Barrier.SignalAndWait(workerCount, ref localSense);
+                    branchSlotCursor += upperNodes;
+                }
+                else
+                {
+                    if (workerId == 0)
+                    {
+                        for (int rem = level; rem < Levels; rem++)
+                        {
+                            int remCount = LevelCounts[rem];
+                            Tree.PackBranchRange(
+                                LevelStarts[rem - 1], LevelCounts[rem - 1],
+                                LevelStarts[rem], branchSlotCursor, 0, remCount);
+                            branchSlotCursor += remCount;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    private void RunFusedParallelBuild(
+        SpatialEntry<T>[] source, uint[] keys, int[] order,
+        ReadOnlySpan<int> levelStartsSpan, ReadOnlySpan<int> levelCountsSpan, int itemCount, int workers)
+    {
+        ulong[] packed = ArrayPool<ulong>.Shared.Rent(itemCount);
+        int[] workerHists = ArrayPool<int>.Shared.Rent(workers * 256);
+        int[] bucketStarts = ArrayPool<int>.Shared.Rent(257);
+        Rectangle[] partials = ArrayPool<Rectangle>.Shared.Rent(workers * 4);
+        int[] lStarts = ArrayPool<int>.Shared.Rent(levelStartsSpan.Length);
+        int[] lCounts = ArrayPool<int>.Shared.Rent(levelCountsSpan.Length);
+        try
+        {
+            workerHists.AsSpan(0, workers * 256).Clear();
+            levelStartsSpan.CopyTo(lStarts);
+            levelCountsSpan.CopyTo(lCounts);
+            var job = new FusedParallelBulkJob
+            {
+                Tree = this,
+                Source = source,
+                Keys = keys,
+                Order = order,
+                Packed = packed,
+                WorkerHists = workerHists,
+                BucketStarts = bucketStarts,
+                Partials = partials,
+                LevelStarts = lStarts,
+                LevelCounts = lCounts,
+                Levels = levelStartsSpan.Length,
+                Count = itemCount
+            };
+            job.Barrier.Init(workers);
+            AdaptiveShardExecutor.Run(workers, job, confineAllToLastL3: workers <= AdaptiveShardExecutor.LastL3LogicalCount);
+        }
+        finally
+        {
+            ArrayPool<ulong>.Shared.Return(packed);
+            ArrayPool<int>.Shared.Return(workerHists);
+            ArrayPool<int>.Shared.Return(bucketStarts);
+            ArrayPool<Rectangle>.Shared.Return(partials);
+            ArrayPool<int>.Shared.Return(lStarts);
+            ArrayPool<int>.Shared.Return(lCounts);
+        }
+    }
+
+    private void PackLeafRange(ReadOnlySpan<SpatialEntry<T>> source, ReadOnlySpan<int> order, int itemCount, int nodeStart, int nodeEnd)
+    {
+        int capacity = _capacity;
+        int blocksPerNode = _blocksPerNode;
+        ref SpatialEntry<T> srcRef = ref MemoryMarshal.GetReference(source);
+        ref int orderRef = ref MemoryMarshal.GetReference(order);
+        ref NodeHeader nodesRef = ref MemoryMarshal.GetArrayDataReference(_nodes);
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref T valsRef = ref MemoryMarshal.GetArrayDataReference(_values);
+
+        for (int node = nodeStart; node < nodeEnd; node++)
+        {
+            int itemStart = node * capacity;
+            int nodeCount = Math.Min(capacity, itemCount - itemStart);
+            int blockBase = node * blocksPerNode;
+            int fullBlocks = nodeCount >> 2;
+
+            for (int b = 0; b < fullBlocks; b++)
+            {
+                nuint baseIdx = (nuint)(itemStart + (b << 2));
+                ref readonly SpatialEntry<T> e0 = ref Unsafe.Add(ref srcRef, (nuint)Unsafe.Add(ref orderRef, baseIdx));
+                ref readonly SpatialEntry<T> e1 = ref Unsafe.Add(ref srcRef, (nuint)Unsafe.Add(ref orderRef, baseIdx + 1));
+                ref readonly SpatialEntry<T> e2 = ref Unsafe.Add(ref srcRef, (nuint)Unsafe.Add(ref orderRef, baseIdx + 2));
+                ref readonly SpatialEntry<T> e3 = ref Unsafe.Add(ref srcRef, (nuint)Unsafe.Add(ref orderRef, baseIdx + 3));
+
+                Unsafe.Add(ref valsRef, baseIdx) = e0.Item;
+                Unsafe.Add(ref valsRef, baseIdx + 1) = e1.Item;
+                Unsafe.Add(ref valsRef, baseIdx + 2) = e2.Item;
+                Unsafe.Add(ref valsRef, baseIdx + 3) = e3.Item;
+
+                Rectangle r0 = e0.Bounds, r1 = e1.Bounds, r2 = e2.Bounds, r3 = e3.Bounds;
+                BoxBlock4.StoreTransposed(ref Unsafe.Add(ref blocksRef, (nuint)(blockBase + b)),
+                    in r0, in r1, in r2, in r3);
+            }
+
+            int rem = nodeCount & 3;
+            int nextBlock = fullBlocks;
+            if (rem != 0)
+            {
+                ref BoxBlock4 blk = ref Unsafe.Add(ref blocksRef, (nuint)(blockBase + nextBlock));
+                BoxBlock4.FillEmpty(ref blk);
+                ref double p = ref blk.MinX0;
+                nuint baseIdx = (nuint)(itemStart + (fullBlocks << 2));
+                for (int lane = 0; lane < rem; lane++)
+                {
+                    ref readonly SpatialEntry<T> e = ref Unsafe.Add(ref srcRef, (nuint)Unsafe.Add(ref orderRef, baseIdx + (nuint)lane));
+                    Unsafe.Add(ref valsRef, baseIdx + (nuint)lane) = e.Item;
+                    Unsafe.Add(ref p, (nuint)lane) = e.Bounds.MinX;
+                    Unsafe.Add(ref p, (nuint)(lane + 4)) = e.Bounds.MaxX;
+                    Unsafe.Add(ref p, (nuint)(lane + 8)) = e.Bounds.MinY;
+                    Unsafe.Add(ref p, (nuint)(lane + 12)) = e.Bounds.MaxY;
+                }
+                nextBlock++;
+            }
+
+            for (int b = nextBlock; b < blocksPerNode; b++)
+                BoxBlock4.FillEmpty(ref Unsafe.Add(ref blocksRef, (nuint)(blockBase + b)));
+
+            ref NodeHeader hdr = ref Unsafe.Add(ref nodesRef, (nuint)node);
+            hdr.Count = nodeCount;
+            hdr.Payload = itemStart;
+            hdr.Bounds = BoxBlock4.UnionBlocksRect(ref blocksRef, blockBase, nextBlock);
+        }
+    }
+
+    private void PackBranchRange(
+        int lowerNodeStart, int lowerNodeCount,
+        int upperNodeStart, int branchSlotStart,
+        int relStart, int relEnd)
+    {
+        int capacity = _capacity;
+        int blocksPerNode = _blocksPerNode;
+        ref NodeHeader nodesRef = ref MemoryMarshal.GetArrayDataReference(_nodes);
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+
+        for (int rel = relStart; rel < relEnd; rel++)
+        {
+            int nodeId = upperNodeStart + rel;
+            int childRelStart = rel * capacity;
+            int childCount = Math.Min(capacity, lowerNodeCount - childRelStart);
+            int firstChildId = lowerNodeStart + childRelStart;
+            int branchBase = (branchSlotStart + rel) * capacity;
+            int blockBase = nodeId * blocksPerNode;
+            int fullBlocks = childCount >> 2;
+
+            for (int b = 0; b < fullBlocks; b++)
+            {
+                int c0 = firstChildId + (b << 2);
+                nuint cb = (nuint)(branchBase + (b << 2));
+                Unsafe.Add(ref childrenRef, cb) = c0;
+                Unsafe.Add(ref childrenRef, cb + 1) = c0 + 1;
+                Unsafe.Add(ref childrenRef, cb + 2) = c0 + 2;
+                Unsafe.Add(ref childrenRef, cb + 3) = c0 + 3;
+
+                Rectangle r0 = Unsafe.Add(ref nodesRef, (nuint)c0).Bounds;
+                Rectangle r1 = Unsafe.Add(ref nodesRef, (nuint)(c0 + 1)).Bounds;
+                Rectangle r2 = Unsafe.Add(ref nodesRef, (nuint)(c0 + 2)).Bounds;
+                Rectangle r3 = Unsafe.Add(ref nodesRef, (nuint)(c0 + 3)).Bounds;
+                BoxBlock4.StoreTransposed(ref Unsafe.Add(ref blocksRef, (nuint)(blockBase + b)),
+                    in r0, in r1, in r2, in r3);
+            }
+
+            int rem = childCount & 3;
+            int nextBlock = fullBlocks;
+            if (rem != 0)
+            {
+                ref BoxBlock4 blk = ref Unsafe.Add(ref blocksRef, (nuint)(blockBase + nextBlock));
+                BoxBlock4.FillEmpty(ref blk);
+                ref double p = ref blk.MinX0;
+                int cBase = firstChildId + (fullBlocks << 2);
+                nuint cb = (nuint)(branchBase + (fullBlocks << 2));
+                for (int lane = 0; lane < rem; lane++)
+                {
+                    int cid = cBase + lane;
+                    Unsafe.Add(ref childrenRef, cb + (nuint)lane) = cid;
+                    Rectangle r = Unsafe.Add(ref nodesRef, (nuint)cid).Bounds;
+                    Unsafe.Add(ref p, (nuint)lane) = r.MinX;
+                    Unsafe.Add(ref p, (nuint)(lane + 4)) = r.MaxX;
+                    Unsafe.Add(ref p, (nuint)(lane + 8)) = r.MinY;
+                    Unsafe.Add(ref p, (nuint)(lane + 12)) = r.MaxY;
+                }
+                nextBlock++;
+            }
+
+            for (int b = nextBlock; b < blocksPerNode; b++)
+                BoxBlock4.FillEmpty(ref Unsafe.Add(ref blocksRef, (nuint)(blockBase + b)));
+
+            ref NodeHeader hdr = ref Unsafe.Add(ref nodesRef, (nuint)nodeId);
+            hdr.Count = childCount;
+            hdr.Payload = ~branchBase;
+            hdr.Bounds = BoxBlock4.UnionBlocksRect(ref blocksRef, blockBase, nextBlock);
         }
     }
 
@@ -293,12 +873,254 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private int SearchCore(in Rectangle bounds, List<T> results)
     {
-        Node root = _root;
-        if (root.Count == 0 || !root.Bounds.Intersects(bounds))
+        int root = _root;
+        ref NodeHeader rootHdr = ref _nodes[root];
+        if (rootHdr.Count == 0 || !rootHdr.Bounds.Intersects(bounds))
             return 0;
-        if (bounds.Contains(root.Bounds))
+        if (bounds.Contains(rootHdr.Bounds))
             return CollectValues(root, results);
-        return Search(root, in bounds, results);
+        return _blocksPerNode == 4
+            ? SearchIterative16(root, in bounds, results)
+            : SearchIterativeGeneric(root, in bounds, results);
+    }
+
+    // Compact iterative AVX2 search for capacity 13..16 (4 BoxBlock4s/node = id << 2).
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SearchIterative16(int root, in Rectangle bounds, List<T> results)
+    {
+        Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
+        Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
+        Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
+        Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+
+        ref NodeHeader nodesRef = ref MemoryMarshal.GetArrayDataReference(_nodes);
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref T valsRef = ref MemoryMarshal.GetArrayDataReference(_values);
+        ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+
+        Unsafe.SkipInit(out SearchStack16 stackBuf);
+        ref ulong stackRef = ref Unsafe.As<SearchStack16, ulong>(ref stackBuf);
+        int sp = 0;
+
+        int nodeId = root;
+        int found = 0;
+
+        while (true)
+        {
+            ref BoxBlock4 b0 = ref Unsafe.Add(ref blocksRef, (nuint)nodeId << 2);
+            uint mask = BoxBlock4.Test4Blocks(ref b0, vqMinX, vqMaxX, vqMinY, vqMaxY);
+
+            if (mask != 0)
+            {
+                int payload = Unsafe.Add(ref nodesRef, (nuint)nodeId).Payload;
+                if (payload >= 0)
+                {
+                    nuint valBase = (nuint)payload;
+                    do
+                    {
+                        nuint bit = (nuint)BitOperations.TrailingZeroCount(mask);
+                        mask &= mask - 1;
+                        results.Add(Unsafe.Add(ref valsRef, valBase + bit));
+                        found++;
+                    } while (mask != 0);
+                }
+                else
+                {
+                    if (sp < 32)
+                        Unsafe.Add(ref stackRef, (nuint)sp++) = ((ulong)mask << 32) | (uint)nodeId;
+                    else
+                        found += SearchDeepFallback(nodeId, in bounds, results);
+                }
+            }
+
+            while (sp > 0)
+            {
+                ref ulong top = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+                ulong packed = top;
+                uint pMask = (uint)(packed >> 32);
+                int pNode = (int)(uint)packed;
+
+                ref BoxBlock4 pb0 = ref Unsafe.Add(ref blocksRef, (nuint)pNode << 2);
+                nuint childBase = (nuint)(~Unsafe.Add(ref nodesRef, (nuint)pNode).Payload);
+
+                while (pMask != 0)
+                {
+                    int bit = BitOperations.TrailingZeroCount(pMask);
+                    pMask &= pMask - 1;
+                    int childId = Unsafe.Add(ref childrenRef, childBase + (nuint)bit);
+
+                    if (BoxBlock4.BoxContained(ref pb0, (nuint)bit, vqMinX.ToScalar(), vqMaxX.ToScalar(), vqMinY.ToScalar(), vqMaxY.ToScalar()))
+                    {
+                        found += CollectValues(childId, results);
+                    }
+                    else
+                    {
+                        if (pMask != 0)
+                            top = ((ulong)pMask << 32) | (uint)pNode;
+                        else
+                            sp--;
+
+                        nodeId = childId;
+                        goto VisitNode;
+                    }
+                }
+
+                sp--;
+            }
+
+            return found;
+
+        VisitNode:;
+        }
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SearchIterativeGeneric(int root, in Rectangle bounds, List<T> results)
+    {
+        Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
+        Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
+        Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
+        Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+
+        ref NodeHeader nodesRef = ref MemoryMarshal.GetArrayDataReference(_nodes);
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref T valsRef = ref MemoryMarshal.GetArrayDataReference(_values);
+        ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+        int blocksPerNode = _blocksPerNode;
+
+        Unsafe.SkipInit(out GenericSearchStack stackBuf);
+        ref GenericStackFrame stackRef = ref Unsafe.As<GenericSearchStack, GenericStackFrame>(ref stackBuf);
+        int sp = 0;
+
+        int nodeId = root;
+        int found = 0;
+
+        while (true)
+        {
+            ref BoxBlock4 b0 = ref Unsafe.Add(ref blocksRef, (nuint)(nodeId * blocksPerNode));
+            BoxBlock4.TestGenericBlocks(ref b0, blocksPerNode, vqMinX, vqMaxX, vqMinY, vqMaxY, out ulong maskLo, out ulong maskHi);
+
+            if ((maskLo | maskHi) != 0)
+            {
+                int payload = Unsafe.Add(ref nodesRef, (nuint)nodeId).Payload;
+                if (payload >= 0)
+                {
+                    nuint valBase = (nuint)payload;
+                    while (maskLo != 0)
+                    {
+                        nuint bit = (nuint)BitOperations.TrailingZeroCount(maskLo);
+                        maskLo &= maskLo - 1;
+                        results.Add(Unsafe.Add(ref valsRef, valBase + bit));
+                        found++;
+                    }
+                    while (maskHi != 0)
+                    {
+                        nuint bit = (nuint)(64 + BitOperations.TrailingZeroCount(maskHi));
+                        maskHi &= maskHi - 1;
+                        results.Add(Unsafe.Add(ref valsRef, valBase + bit));
+                        found++;
+                    }
+                }
+                else
+                {
+                    if (sp < 32)
+                        Unsafe.Add(ref stackRef, (nuint)sp++) = new GenericStackFrame { NodeId = nodeId, MaskLo = maskLo, MaskHi = maskHi };
+                    else
+                        found += SearchDeepFallback(nodeId, in bounds, results);
+                }
+            }
+
+            while (sp > 0)
+            {
+                ref GenericStackFrame frame = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+                int pNode = frame.NodeId;
+                ref BoxBlock4 pb0 = ref Unsafe.Add(ref blocksRef, (nuint)(pNode * blocksPerNode));
+                nuint childBase = (nuint)(~Unsafe.Add(ref nodesRef, (nuint)pNode).Payload);
+
+                while (frame.MaskLo != 0)
+                {
+                    int bit = BitOperations.TrailingZeroCount(frame.MaskLo);
+                    frame.MaskLo &= frame.MaskLo - 1;
+                    int childId = Unsafe.Add(ref childrenRef, childBase + (nuint)bit);
+                    if (BoxBlock4.BoxContained(ref pb0, (nuint)bit, vqMinX.ToScalar(), vqMaxX.ToScalar(), vqMinY.ToScalar(), vqMaxY.ToScalar()))
+                    {
+                        found += CollectValues(childId, results);
+                    }
+                    else
+                    {
+                        if ((frame.MaskLo | frame.MaskHi) == 0) sp--;
+                        nodeId = childId;
+                        goto VisitNode;
+                    }
+                }
+
+                while (frame.MaskHi != 0)
+                {
+                    int bit = 64 + BitOperations.TrailingZeroCount(frame.MaskHi);
+                    frame.MaskHi &= frame.MaskHi - 1;
+                    int childId = Unsafe.Add(ref childrenRef, childBase + (nuint)bit);
+                    if (BoxBlock4.BoxContained(ref pb0, (nuint)bit, vqMinX.ToScalar(), vqMaxX.ToScalar(), vqMinY.ToScalar(), vqMaxY.ToScalar()))
+                    {
+                        found += CollectValues(childId, results);
+                    }
+                    else
+                    {
+                        if (frame.MaskHi == 0) sp--;
+                        nodeId = childId;
+                        goto VisitNode;
+                    }
+                }
+
+                sp--;
+            }
+
+            return found;
+
+        VisitNode:;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SearchDeepFallback(int nodeId, in Rectangle bounds, List<T> results)
+    {
+        ref NodeHeader hdr = ref _nodes[nodeId];
+        int count = hdr.Count;
+        int payload = hdr.Payload;
+        ref BoxBlock4 b0 = ref _blocks[nodeId * _blocksPerNode];
+        int found = 0;
+        if (payload >= 0)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (BoxBlock4.ReadLane(ref b0, (nuint)i).Intersects(bounds))
+                {
+                    results.Add(_values[payload + i]);
+                    found++;
+                }
+            }
+        }
+        else
+        {
+            int childBase = ~payload;
+            for (int i = 0; i < count; i++)
+            {
+                Rectangle r = BoxBlock4.ReadLane(ref b0, (nuint)i);
+                if (r.Intersects(bounds))
+                {
+                    int cid = _children[childBase + i];
+                    found += bounds.Contains(r) ? CollectValues(cid, results) : SearchDeepFallback(cid, in bounds, results);
+                }
+            }
+        }
+        return found;
+    }
+
+    private readonly struct RTreeBatchRunner(RTree<T> tree) : SearchBatchExecutor.ISearchRunner<Rectangle, T>
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int SearchOne(in Rectangle bounds, List<T> results) => tree.SearchCore(in bounds, results);
     }
 
     /// <summary>Appends matches for each query to its result list and writes the appended counts.</summary>
@@ -308,25 +1130,8 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     /// Existing list contents are preserved. Inputs and output storage must not be changed concurrently.
     /// The tree must not be mutated while the batch runs.
     /// </remarks>
-    public long SearchBatch(ReadOnlySpan<Rectangle> queries, ReadOnlySpan<List<T>> results, Span<int> counts)
-    {
-        if (results.Length != queries.Length)
-            throw new ArgumentException("Provide one result list per query.", nameof(results));
-        if (counts.Length < queries.Length)
-            throw new ArgumentException("Provide at least one count slot per query.", nameof(counts));
-        // Validate the entire batch before appending, including lists belonging to empty queries.
-        for (int i = 0; i < results.Length; i++)
-            if (results[i] is null)
-                throw new ArgumentException("Result lists must not be null.", nameof(results));
-        long total = 0;
-        for (int i = 0; i < queries.Length; i++)
-        {
-            int found = SearchCore(in queries[i], results[i]);
-            counts[i] = found;
-            total += found;
-        }
-        return total;
-    }
+    public long SearchBatch(ReadOnlySpan<Rectangle> queries, ReadOnlySpan<List<T>> results, Span<int> counts) =>
+        SearchBatchExecutor.Execute(new RTreeBatchRunner(this), queries, results, counts);
 
     /// <summary>Returns a new list containing items whose bounds intersect <paramref name="bounds"/>.</summary>
     public List<T> Search(Rectangle bounds)
@@ -339,167 +1144,179 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     /// <summary>Removes all indexed items.</summary>
     public void Clear()
     {
-        _root = new Node(true, _capacity);
+        _nodes = new NodeHeader[4];
+        _blocks = new BoxBlock4[4 * _blocksPerNode];
+        _values = new T[4 * _capacity];
+        _children = [];
+        InitEmptyRoot();
         Count = 0;
         _reinsertScratch = null;
     }
 
-    private static int CollectValues(Node node, List<T> results)
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int CollectValues(int nodeId, List<T> results)
     {
-        if (node.Leaf)
+        ref NodeHeader hdr = ref _nodes[nodeId];
+        int count = hdr.Count;
+        int payload = hdr.Payload;
+        if (payload >= 0)
         {
-            results.AddRange(node.Values!.AsSpan(0, node.Count));
-            return node.Count;
+            results.AddRange(_values.AsSpan(payload, count));
+            return count;
         }
         int found = 0;
-        for (int i = 0; i < node.Count; i++) found += CollectValues(node.Children![i]!, results);
+        int childBase = ~payload;
+        for (int i = 0; i < count; i++)
+            found += CollectValues(_children[childBase + i], results);
         return found;
     }
 
-    private static int Search(Node node, in Rectangle bounds, List<T> results)
+    private bool RemoveNode(int nodeId, in Rectangle bounds, T item, List<Entry> reinserts)
     {
-        int count = node.Count;
-        ReadOnlySpan<Rectangle> entries = node.Boxes.AsSpan(0, count);
-        ref Rectangle boxRef = ref MemoryMarshal.GetReference(entries);
-        int found = 0;
-        if (node.Leaf)
-        {
-            ReadOnlySpan<T> values = node.Values!.AsSpan(0, count);
-            ref T valRef = ref MemoryMarshal.GetReference(values);
-            for (nuint i = 0; i < (nuint)count; i++)
-            {
-                ref readonly Rectangle entry = ref Unsafe.Add(ref boxRef, i);
-                if (entry.Intersects(bounds))
-                {
-                    results.Add(Unsafe.Add(ref valRef, i));
-                    found++;
-                }
-            }
-        }
-        else
-        {
-            ReadOnlySpan<Node?> children = node.Children!.AsSpan(0, count);
-            ref Node? childRef = ref MemoryMarshal.GetReference(children);
-            for (nuint i = 0; i < (nuint)count; i++)
-            {
-                ref readonly Rectangle entry = ref Unsafe.Add(ref boxRef, i);
-                if (entry.Intersects(bounds))
-                {
-                    Node child = Unsafe.Add(ref childRef, i)!;
-                    found += bounds.Contains(entry)
-                        ? CollectValues(child, results)
-                        : Search(child, in bounds, results);
-                }
-            }
-        }
-        return found;
-    }
+        int count = _nodes[nodeId].Count;
+        int payload = _nodes[nodeId].Payload;
+        int blockBase = nodeId * _blocksPerNode;
 
-    private bool Remove(Node node, in Rectangle bounds, T item, List<Entry> reinserts)
-    {
-        if (node.Leaf)
+        if (payload >= 0)
         {
-            for (int i = 0; i < node.Count; i++)
+            ref BoxBlock4 b0 = ref _blocks[blockBase];
+            for (int i = 0; i < count; i++)
             {
-                Entry entry = ReadEntry(node, i);
-                if (entry.Bounds != bounds || !EqualityComparer<T>.Default.Equals(entry.Value, item)) continue;
-                RemoveAt(node, i);
-                RecomputeBounds(node);
+                if (BoxBlock4.ReadLane(ref b0, (nuint)i) != bounds ||
+                    !EqualityComparer<T>.Default.Equals(_values[payload + i], item)) continue;
+                RemoveAt(nodeId, i);
+                RecomputeBounds(nodeId);
                 return true;
             }
             return false;
         }
 
-        for (int i = 0; i < node.Count; i++)
+        int childBase = ~payload;
+        for (int i = 0; i < count; i++)
         {
-            if (!node.Boxes[i].Contains(bounds)) continue;
-            Node child = node.Children![i]!;
-            if (!Remove(child, bounds, item, reinserts)) continue;
-            if (child.Count < _minimum)
+            if (!BoxBlock4.ReadLane(ref _blocks[blockBase], (nuint)i).Contains(bounds)) continue;
+            int childId = _children[childBase + i];
+            if (!RemoveNode(childId, in bounds, item, reinserts)) continue;
+            if (_nodes[childId].Count < _minimum)
             {
-                CollectLeafEntries(child, reinserts);
-                RemoveAt(node, i);
+                CollectLeafEntriesAndFree(childId, reinserts);
+                RemoveAt(nodeId, i);
             }
             else
-                node.Boxes[i] = child.Bounds;
-            RecomputeBounds(node);
+            {
+                BoxBlock4.SetLane(ref _blocks[blockBase], (nuint)i, in _nodes[childId].Bounds);
+            }
+            RecomputeBounds(nodeId);
             return true;
         }
         return false;
     }
 
-    private static void RemoveAt(Node node, int index)
+    private void RemoveAt(int nodeId, int index)
     {
-        int last = --node.Count;
+        ref NodeHeader hdr = ref _nodes[nodeId];
+        int last = --hdr.Count;
+        int payload = hdr.Payload;
+        ref BoxBlock4 b0 = ref _blocks[nodeId * _blocksPerNode];
+
         if (index != last)
         {
-            node.Boxes[index] = node.Boxes[last];
-            if (node.Leaf) node.Values![index] = node.Values[last];
-            else node.Children![index] = node.Children[last];
+            BoxBlock4.CopyLane(ref b0, (nuint)index, ref b0, (nuint)last);
+            if (payload >= 0) _values[payload + index] = _values[payload + last];
+            else _children[~payload + index] = _children[~payload + last];
         }
-        if (node.Leaf)
-        {
-            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                node.Values![last] = default!;
-        }
-        else node.Children![last] = null;
+        BoxBlock4.ClearLane(ref b0, (nuint)last);
+        if (payload >= 0 && RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+            _values[payload + last] = default!;
     }
 
-    private static void RecomputeBounds(Node node)
+    private void RecomputeBounds(int nodeId)
     {
-        if (node.Count == 0)
+        ref NodeHeader hdr = ref _nodes[nodeId];
+        int count = hdr.Count;
+        if (count == 0)
         {
-            node.Bounds = default;
+            hdr.Bounds = default;
             return;
         }
-        Rectangle bounds = node.Boxes[0];
-        for (int i = 1; i < node.Count; i++)
-            bounds = Rectangle.Union(bounds, node.Boxes[i]);
-        node.Bounds = bounds;
+        hdr.Bounds = BoxBlock4.UnionBlocksRect(ref _blocks[nodeId * _blocksPerNode], 0, (count + 3) >> 2);
     }
 
-    private static void CollectLeafEntries(Node node, List<Entry> entries)
+    private void CollectLeafEntriesAndFree(int nodeId, List<Entry> entries)
     {
-        if (node.Leaf)
+        int count = _nodes[nodeId].Count;
+        int payload = _nodes[nodeId].Payload;
+        if (payload >= 0)
         {
-            for (int i = 0; i < node.Count; i++) entries.Add(ReadEntry(node, i));
+            ref BoxBlock4 b0 = ref _blocks[nodeId * _blocksPerNode];
+            for (int i = 0; i < count; i++)
+                entries.Add(new Entry(BoxBlock4.ReadLane(ref b0, (nuint)i), -1, _values[payload + i]));
         }
         else
         {
-            for (int i = 0; i < node.Count; i++) CollectLeafEntries(node.Children![i]!, entries);
+            int childBase = ~payload;
+            for (int i = 0; i < count; i++)
+                CollectLeafEntriesAndFree(_children[childBase + i], entries);
         }
+        FreeNode(nodeId);
     }
 
-    private void Insert(Node node, Entry entry, out Node? sibling)
+    private void Insert(int nodeId, in Entry entry, out int siblingId)
     {
-        if (node.Leaf)
+        if (_nodes[nodeId].IsLeaf)
         {
-            Add(node, entry);
+            if (_nodes[nodeId].Count < _capacity)
+            {
+                AddEntry(nodeId, in entry);
+                siblingId = -1;
+            }
+            else
+            {
+                siblingId = Split(nodeId, in entry);
+            }
+            return;
+        }
+
+        int selected = ChooseSubtree(nodeId, in entry.Bounds);
+        int childBase = ~_nodes[nodeId].Payload;
+        int childId = _children[childBase + selected];
+        Insert(childId, in entry, out int childSibling);
+
+        Rectangle updatedChildBounds = _nodes[childId].Bounds;
+        BoxBlock4.SetLane(ref _blocks[nodeId * _blocksPerNode], (nuint)selected, in updatedChildBounds);
+        _nodes[nodeId].Bounds = Rectangle.Union(_nodes[nodeId].Bounds, updatedChildBounds);
+
+        if (childSibling >= 0)
+        {
+            var siblingEntry = new Entry(_nodes[childSibling].Bounds, childSibling, default!);
+            if (_nodes[nodeId].Count < _capacity)
+            {
+                AddEntry(nodeId, in siblingEntry);
+                siblingId = -1;
+            }
+            else
+            {
+                siblingId = Split(nodeId, in siblingEntry);
+            }
         }
         else
         {
-            int selected = ChooseSubtree(node, entry.Bounds);
-            Node child = node.Children![selected]!;
-            Insert(child, entry, out Node? childSibling);
-            node.Boxes[selected] = child.Bounds;
-            node.Bounds = Rectangle.Union(node.Bounds, child.Bounds);
-            if (childSibling is not null)
-                Add(node, new Entry(childSibling.Bounds, childSibling, default!));
+            siblingId = -1;
         }
-
-        sibling = node.Count > _capacity ? Split(node) : null;
     }
 
-    private static int ChooseSubtree(Node node, in Rectangle bounds)
+    private int ChooseSubtree(int nodeId, in Rectangle bounds)
     {
+        int count = _nodes[nodeId].Count;
+        ref BoxBlock4 b0 = ref _blocks[nodeId * _blocksPerNode];
         int best = 0;
         double bestEnlargement = double.MaxValue;
         double bestArea = double.MaxValue;
-        for (int i = 0; i < node.Count; i++)
+        for (int i = 0; i < count; i++)
         {
-            Rectangle current = node.Boxes[i];
+            Rectangle current = BoxBlock4.ReadLane(ref b0, (nuint)i);
             double area = current.Area;
-            double enlargement = Enlargement(current, bounds, area);
+            double enlargement = Enlargement(in current, in bounds, area);
             if (enlargement < bestEnlargement ||
                 (enlargement == bestEnlargement && area < bestArea))
             {
@@ -511,18 +1328,29 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         return best;
     }
 
-    private Node Split(Node node)
+    private int Split(int nodeId, in Entry extra)
     {
-        int length = node.Count;
+        bool isLeaf = _nodes[nodeId].IsLeaf;
+        int oldCount = _nodes[nodeId].Count;
+        int length = oldCount + 1;
         SplitEntryBuffer entriesBuffer = default;
         Span<Entry> entries = entriesBuffer;
         Span<double> entryAreas = stackalloc double[length];
-        for (int i = 0; i < length; i++)
+
+        int payload = _nodes[nodeId].Payload;
+        ref BoxBlock4 srcB0 = ref _blocks[nodeId * _blocksPerNode];
+        for (int i = 0; i < oldCount; i++)
         {
-            Entry e = ReadEntry(node, i);
+            Rectangle r = BoxBlock4.ReadLane(ref srcB0, (nuint)i);
+            Entry e = isLeaf
+                ? new Entry(r, -1, _values[payload + i])
+                : new Entry(r, _children[~payload + i], default!);
             entries[i] = e;
-            entryAreas[i] = e.Bounds.Area;
+            entryAreas[i] = r.Area;
         }
+        entries[oldCount] = extra;
+        entryAreas[oldCount] = extra.Bounds.Area;
+
         int seedA = 0, seedB = 1;
         double worstWaste = double.NegativeInfinity;
         for (int i = 0; i < length - 1; i++)
@@ -531,8 +1359,7 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
             double areaI = entryAreas[i];
             for (int j = i + 1; j < length; j++)
             {
-                double waste = Rectangle.Union(bi, entries[j].Bounds).Area -
-                    areaI - entryAreas[j];
+                double waste = Rectangle.Union(bi, entries[j].Bounds).Area - areaI - entryAreas[j];
                 if (waste > worstWaste)
                 {
                     worstWaste = waste;
@@ -542,36 +1369,43 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
             }
         }
 
-        Node other = new(node.Leaf, _capacity);
+        int otherId = AllocateNode(isLeaf);
+
+        // Reset nodeId blocks and count; clear vacated reference slots after redistribution.
+        _nodes[nodeId].Count = 0;
+        int blockBaseA = nodeId * _blocksPerNode;
+        for (int b = 0; b < _blocksPerNode; b++)
+            BoxBlock4.FillEmpty(ref _blocks[blockBaseA + b]);
+
         Span<bool> assigned = stackalloc bool[length];
-        Entry first = entries[seedA], second = entries[seedB];
-        node.Count = 0;
-        Add(node, first);
-        Add(other, second);
+        AddEntry(nodeId, in entries[seedA]);
+        AddEntry(otherId, in entries[seedB]);
         assigned[seedA] = assigned[seedB] = true;
         int remaining = length - 2;
 
         while (remaining > 0)
         {
-            if (node.Count + remaining == _minimum || other.Count + remaining == _minimum)
+            int countA = _nodes[nodeId].Count;
+            int countB = _nodes[otherId].Count;
+            if (countA + remaining == _minimum || countB + remaining == _minimum)
             {
-                Node target = node.Count + remaining == _minimum ? node : other;
+                int target = countA + remaining == _minimum ? nodeId : otherId;
                 for (int i = 0; i < length; i++)
-                    if (!assigned[i]) Add(target, entries[i]);
+                    if (!assigned[i]) AddEntry(target, in entries[i]);
                 break;
             }
 
             int selected = -1;
             double greatestDifference = double.NegativeInfinity;
-            Rectangle boundsA = node.Bounds, boundsB = other.Bounds;
+            Rectangle boundsA = _nodes[nodeId].Bounds, boundsB = _nodes[otherId].Bounds;
             double areaA = boundsA.Area, areaB = boundsB.Area;
             double enlargementA = 0, enlargementB = 0;
             for (int i = 0; i < length; i++)
             {
                 if (assigned[i]) continue;
                 ref readonly Rectangle entryBounds = ref entries[i].Bounds;
-                double a = Enlargement(boundsA, entryBounds, areaA);
-                double b = Enlargement(boundsB, entryBounds, areaB);
+                double a = Enlargement(in boundsA, in entryBounds, areaA);
+                double b = Enlargement(in boundsB, in entryBounds, areaB);
                 double difference = Math.Abs(a - b);
                 if (difference > greatestDifference)
                 {
@@ -582,41 +1416,42 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
                 }
             }
 
-            Node destination = enlargementA < enlargementB ? node :
-                enlargementB < enlargementA ? other :
-                areaA < areaB ? node :
-                areaB < areaA ? other :
-                node.Count <= other.Count ? node : other;
-            Add(destination, entries[selected]);
+            int destination = enlargementA < enlargementB ? nodeId :
+                enlargementB < enlargementA ? otherId :
+                areaA < areaB ? nodeId :
+                areaB < areaA ? otherId :
+                countA <= countB ? nodeId : otherId;
+            AddEntry(destination, in entries[selected]);
             assigned[selected] = true;
             remaining--;
         }
-        // The vacated slots otherwise retain managed references after a split.
-        if (node.Leaf)
+
+        if (isLeaf && RuntimeHelpers.IsReferenceOrContainsReferences<T>())
         {
-            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                Array.Clear(node.Values!, node.Count, length - node.Count);
+            int newCountA = _nodes[nodeId].Count;
+            if (newCountA < oldCount)
+                Array.Clear(_values, payload + newCountA, oldCount - newCountA);
         }
-        else Array.Clear(node.Children!, node.Count, length - node.Count);
-        return other;
+
+        return otherId;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static double Enlargement(in Rectangle current, in Rectangle added, double before)
     {
         double after = Rectangle.Union(current, added).Area;
         return after > before ? after - before : 0;
     }
 
-    private static void Add(Node node, Entry entry)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void AddEntry(int nodeId, in Entry entry)
     {
-        int index = node.Count++;
-        node.Boxes[index] = entry.Bounds;
-        if (node.Leaf) node.Values![index] = entry.Value;
-        else node.Children![index] = entry.Child;
-        node.Bounds = node.Count == 1 ? entry.Bounds : Rectangle.Union(node.Bounds, entry.Bounds);
+        ref NodeHeader hdr = ref _nodes[nodeId];
+        int index = hdr.Count++;
+        BoxBlock4.SetLane(ref _blocks[nodeId * _blocksPerNode], (nuint)index, in entry.Bounds);
+        int payload = hdr.Payload;
+        if (payload >= 0) _values[payload + index] = entry.Value;
+        else _children[~payload + index] = entry.ChildId;
+        hdr.Bounds = index == 0 ? entry.Bounds : Rectangle.Union(hdr.Bounds, entry.Bounds);
     }
-
-    private static Entry ReadEntry(Node node, int index) =>
-        new(node.Boxes[index], node.Leaf ? null : node.Children![index], node.Leaf ? node.Values![index] : default!);
-
 }
