@@ -153,10 +153,7 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
                 if (slice.Length > 0)
                 {
                     next.BulkLoad(slice);
-                    Box<TCoordinate> ext = slice[0].Bounds;
-                    for (int i = 1; i < slice.Length; i++)
-                        ext = Box<TCoordinate>.Union(ext, slice[i].Bounds);
-                    ShardBounds[s] = ext;
+                    ShardBounds[s] = next.RootBounds;
                 }
                 shards[s].Tree = next;
                 shards[s].ItemCount = slice.Length;
@@ -219,18 +216,13 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
             {
                 Span<int> order = rentedOrder.AsSpan(0, itemCount);
                 Span<uint> keys = rentedKeys.AsSpan(0, itemCount);
-                Box<TCoordinate> extent = source[0].Bounds;
-                for (int i = 1; i < itemCount; i++) extent = Box<TCoordinate>.Union(extent, source[i].Bounds);
-                var axisX = new SpatialKeyAxis<TCoordinate>(extent.MinX, extent.MaxX, 1023);
-                var axisY = new SpatialKeyAxis<TCoordinate>(extent.MinY, extent.MaxY, 1023);
-                var axisZ = new SpatialKeyAxis<TCoordinate>(extent.MinZ, extent.MaxZ, 1023);
-                for (int i = 0; i < itemCount; i++)
+                Box<TCoordinate> extent = SpatialKeyEncoding.UnionAll3D<TCoordinate, T>(source);
+                SpatialKeyEncoding.FillKeys3D<TCoordinate, T>(source, keys, in extent);
+                if (itemCount < 2048)
                 {
-                    Box<TCoordinate> b = source[i].Bounds;
-                    keys[i] = SpatialOrder3D.Morton(axisX.Center(b.MinX, b.MaxX), axisY.Center(b.MinY, b.MaxY), axisZ.Center(b.MinZ, b.MaxZ));
-                    order[i] = i;
+                    for (int i = 0; i < itemCount; i++) order[i] = i;
+                    keys.Sort(order);
                 }
-                if (itemCount < 2048) keys.Sort(order);
                 else HilbertOrder.SortIndices(keys, order, rentedScratch.AsSpan(0, itemCount));
 
                 var locCopies = new Dictionary<T, ItemLocation>[_locStripes.Length];

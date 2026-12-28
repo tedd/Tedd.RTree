@@ -32,6 +32,20 @@ public readonly struct Rectangle2D<TCoordinate> : IEquatable<Rectangle2D<TCoordi
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private Rectangle2D(TCoordinate minX, TCoordinate minY, TCoordinate maxX, TCoordinate maxY, bool _)
+    {
+        MinX = minX;
+        MinY = minY;
+        MaxX = maxX;
+        MaxY = maxY;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static Rectangle2D<TCoordinate> CreateUnchecked(
+        TCoordinate minX, TCoordinate minY, TCoordinate maxX, TCoordinate maxY) =>
+        new(minX, minY, maxX, maxY, false);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private Rectangle2D(in Rectangle2D<TCoordinate> a, in Rectangle2D<TCoordinate> b)
     {
         MinX = TCoordinate.Min(a.MinX, b.MinX);

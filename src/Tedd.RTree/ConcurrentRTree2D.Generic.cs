@@ -153,10 +153,7 @@ public sealed class ConcurrentRTree2D<TCoordinate, T> : IDisposable, IReadOnlySp
                 if (slice.Length > 0)
                 {
                     next.BulkLoad(slice);
-                    Rectangle2D<TCoordinate> ext = slice[0].Bounds;
-                    for (int i = 1; i < slice.Length; i++)
-                        ext = Rectangle2D<TCoordinate>.Union(ext, slice[i].Bounds);
-                    ShardBounds[s] = ext;
+                    ShardBounds[s] = next.RootBounds;
                 }
                 shards[s].Tree = next;
                 shards[s].ItemCount = slice.Length;
@@ -219,17 +216,13 @@ public sealed class ConcurrentRTree2D<TCoordinate, T> : IDisposable, IReadOnlySp
             {
                 Span<int> order = rentedOrder.AsSpan(0, itemCount);
                 Span<uint> keys = rentedKeys.AsSpan(0, itemCount);
-                Rectangle2D<TCoordinate> extent = source[0].Bounds;
-                for (int i = 1; i < itemCount; i++) extent = Rectangle2D<TCoordinate>.Union(extent, source[i].Bounds);
-                var axisX = new SpatialKeyAxis<TCoordinate>(extent.MinX, extent.MaxX, 65535);
-                var axisY = new SpatialKeyAxis<TCoordinate>(extent.MinY, extent.MaxY, 65535);
-                for (int i = 0; i < itemCount; i++)
+                Rectangle2D<TCoordinate> extent = SpatialKeyEncoding.UnionAll2D<TCoordinate, T>(source);
+                SpatialKeyEncoding.FillKeys2D<TCoordinate, T>(source, keys, in extent);
+                if (itemCount < 2048)
                 {
-                    Rectangle2D<TCoordinate> b = source[i].Bounds;
-                    keys[i] = HilbertOrder.Encode(axisX.Center(b.MinX, b.MaxX), axisY.Center(b.MinY, b.MaxY));
-                    order[i] = i;
+                    for (int i = 0; i < itemCount; i++) order[i] = i;
+                    keys.Sort(order);
                 }
-                if (itemCount < 2048) keys.Sort(order);
                 else HilbertOrder.SortIndices(keys, order, rentedScratch.AsSpan(0, itemCount));
 
                 var locCopies = new Dictionary<T, ItemLocation>[_locStripes.Length];

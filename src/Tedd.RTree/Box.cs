@@ -38,6 +38,24 @@ public readonly struct Box<TCoordinate> : IEquatable<Box<TCoordinate>>
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private Box(TCoordinate minX, TCoordinate minY, TCoordinate minZ,
+        TCoordinate maxX, TCoordinate maxY, TCoordinate maxZ, bool _)
+    {
+        MinX = minX;
+        MinY = minY;
+        MinZ = minZ;
+        MaxX = maxX;
+        MaxY = maxY;
+        MaxZ = maxZ;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static Box<TCoordinate> CreateUnchecked(
+        TCoordinate minX, TCoordinate minY, TCoordinate minZ,
+        TCoordinate maxX, TCoordinate maxY, TCoordinate maxZ) =>
+        new(minX, minY, minZ, maxX, maxY, maxZ, false);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private Box(in Box<TCoordinate> a, in Box<TCoordinate> b)
     {
         MinX = TCoordinate.Min(a.MinX, b.MinX);
