@@ -1,36 +1,163 @@
+using System.Buffers;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Threading;
 
 namespace Tedd.RTree;
 
 /// <summary>A thread-safe mutable R-tree with immediately visible individual moves.</summary>
 /// <remarks>
 /// Values serve as stable, unique keys. Their equality and hash codes must not change while indexed.
-/// Searches hold a read lock; additions, moves, removals, and bulk loading hold a write lock.
+/// Uses hardware-adaptive spatial sharding, sharded location maps, and cache-line-striped distributed
+/// reader-writer locks so concurrent searches and independent mutations scale linearly without
+/// cross-CCD cache-line bouncing.
 /// </remarks>
 public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rectangle, T> where T : notnull
 {
-    private readonly ReaderWriterLockSlim _lock = new();
+    private sealed class BoundsBox(Rectangle value)
+    {
+        public readonly Rectangle Value = value;
+    }
+
+    private struct ItemLocation(int shard, Rectangle bounds)
+    {
+        public int Shard = shard;
+        public Rectangle Bounds = bounds;
+    }
+
+    private sealed class LocationStripe
+    {
+        public readonly Lock Gate = new();
+        public Dictionary<T, ItemLocation> Map = [];
+    }
+
+    private sealed class Shard(int maxEntries, int lockStripes)
+    {
+        public readonly ScalableRwLock RwLock = new(lockStripes);
+        public RTree<T> Tree = new(maxEntries);
+        public BoundsBox? OuterBounds;
+        public int ItemCount;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void ExpandOuterBounds(in Rectangle bounds)
+        {
+            BoundsBox? current = Volatile.Read(ref OuterBounds);
+            if (current is null)
+            {
+                Volatile.Write(ref OuterBounds, new BoundsBox(bounds));
+            }
+            else if (!current.Value.Contains(bounds))
+            {
+                Volatile.Write(ref OuterBounds, new BoundsBox(Rectangle.Union(current.Value, bounds)));
+            }
+        }
+    }
+
     private readonly int _maxEntries;
-    private RTree<T> _tree;
-    private Dictionary<T, Rectangle> _locations = [];
+    private readonly int _maxShards;
+    private readonly int _lockStripesPerShard;
+    private readonly Shard?[] _shards;
+    private readonly LocationStripe[] _locStripes;
+    private readonly int _locMask;
+    private readonly Lock _expandGate = new();
+    private int _activeShards;
+    private int _count;
 
     /// <param name="maxEntries">Maximum entries per node, from 4 to 128.</param>
     public ConcurrentRTree(int maxEntries = 16)
     {
-        _tree = new RTree<T>(maxEntries);
+        if (maxEntries is < 4 or > 128)
+            throw new ArgumentOutOfRangeException(nameof(maxEntries));
+
         _maxEntries = maxEntries;
+        L3Topology topo = L3Topology.Current;
+        // Dynamically size spatial shard count to hardware parallelism (1 on single-core, up to 16 on multi-core).
+        _maxShards = topo.TotalPhysicalCores <= 1
+            ? 1
+            : Math.Clamp((int)BitOperations.RoundUpToPowerOf2((uint)topo.TotalPhysicalCores), 2, 16);
+        _lockStripesPerShard = (int)BitOperations.RoundUpToPowerOf2((uint)Math.Clamp(topo.TotalLogicalProcessors, 4, 32));
+
+        _shards = new Shard?[_maxShards];
+        _shards[0] = new Shard(maxEntries, _lockStripesPerShard);
+        _activeShards = 1;
+
+        int locCount = Math.Clamp(_maxShards * 2, 4, 32);
+        _locStripes = new LocationStripe[locCount];
+        for (int i = 0; i < locCount; i++)
+            _locStripes[i] = new LocationStripe();
+        _locMask = locCount - 1;
     }
 
     /// <summary>Number of indexed entries.</summary>
-    public int Count
+    public int Count => Volatile.Read(ref _count);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private LocationStripe GetLocationStripe(T item)
     {
-        get
+        int hash = EqualityComparer<T>.Default.GetHashCode(item);
+        return _locStripes[(hash ^ (hash >>> 16)) & _locMask];
+    }
+
+    private void EnsureAllShardsInitialized()
+    {
+        if (Volatile.Read(ref _activeShards) == _maxShards) return;
+        lock (_expandGate)
         {
-            _lock.EnterReadLock();
-            try { return _locations.Count; }
-            finally { _lock.ExitReadLock(); }
+            if (_activeShards == _maxShards) return;
+            for (int i = 1; i < _maxShards; i++)
+                _shards[i] ??= new Shard(_maxEntries, _lockStripesPerShard);
+            Volatile.Write(ref _activeShards, _maxShards);
+        }
+    }
+
+    private void EnterAllLocationLocks()
+    {
+        for (int i = 0; i < _locStripes.Length; i++)
+            _locStripes[i].Gate.Enter();
+    }
+
+    private void ExitAllLocationLocks()
+    {
+        for (int i = _locStripes.Length - 1; i >= 0; i--)
+            _locStripes[i].Gate.Exit();
+    }
+
+    private int EnterAllShardWriteLocks()
+    {
+        int active = Volatile.Read(ref _activeShards);
+        for (int i = 0; i < active; i++)
+            _shards[i]!.RwLock.EnterWrite();
+        return active;
+    }
+
+    private void ExitAllShardWriteLocks(int count)
+    {
+        for (int i = count - 1; i >= 0; i--)
+            _shards[i]!.RwLock.ExitWrite();
+    }
+
+    private sealed class ParallelShardBuildJob(
+        Shard[] shards,
+        SpatialEntry<T>[][] shardInputs,
+        int maxEntries) : AdaptiveShardExecutor.IWaveJob
+    {
+        public readonly Rectangle[] ShardBounds = new Rectangle[shards.Length];
+
+        public void Execute(int workerId, int workerCount)
+        {
+            int total = shards.Length;
+            for (int s = workerId; s < total; s += workerCount)
+            {
+                SpatialEntry<T>[] slice = shardInputs[s];
+                RTree<T> next = new(maxEntries);
+                if (slice.Length > 0)
+                {
+                    next.BulkLoad(slice);
+                    ShardBounds[s] = Rectangle.UnionAll(slice);
+                }
+                shards[s].Tree = next;
+                shards[s].ItemCount = slice.Length;
+            }
         }
     }
 
@@ -39,21 +166,158 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
     public void BulkLoad(IReadOnlyList<SpatialEntry<T>> items)
     {
         ArgumentNullException.ThrowIfNull(items);
-        _lock.EnterWriteLock();
+        int itemCount = items.Count;
+        bool useShards = itemCount >= 256 && _maxShards > 1;
+        if (useShards)
+            EnsureAllShardsInitialized();
+
+        EnterAllLocationLocks();
+        int lockedShards = EnterAllShardWriteLocks();
         try
         {
-            if (_locations.Count != 0)
+            if (_count != 0)
                 throw new InvalidOperationException("Bulk loading requires an empty index.");
-            Dictionary<T, Rectangle> locations = new(items.Count);
-            for (int i = 0; i < items.Count; i++)
-                if (!locations.TryAdd(items[i].Item, items[i].Bounds))
-                    throw new ArgumentException("Bulk loading requires unique values.", nameof(items));
-            RTree<T> next = new(_maxEntries);
-            next.BulkLoad(items);
-            _tree = next;
-            _locations = locations;
+            if (itemCount == 0)
+                return;
+
+            int targetShards = useShards ? lockedShards : 1;
+            if (targetShards == 1)
+            {
+                // Single-shard fast path for small batches.
+                var locCopies = new Dictionary<T, ItemLocation>[_locStripes.Length];
+                for (int i = 0; i < locCopies.Length; i++) locCopies[i] = new Dictionary<T, ItemLocation>(Math.Max(4, itemCount / locCopies.Length));
+
+                Rectangle extent = items[0].Bounds;
+                for (int i = 0; i < itemCount; i++)
+                {
+                    SpatialEntry<T> entry = items[i];
+                    ArgumentNullException.ThrowIfNull(entry.Item);
+                    int hash = EqualityComparer<T>.Default.GetHashCode(entry.Item);
+                    int ls = (hash ^ (hash >>> 16)) & _locMask;
+                    if (!locCopies[ls].TryAdd(entry.Item, new ItemLocation(0, entry.Bounds)))
+                        throw new ArgumentException("Bulk loading requires unique values.", nameof(items));
+                    extent = Rectangle.Union(extent, entry.Bounds);
+                }
+
+                RTree<T> next = new(_maxEntries);
+                next.BulkLoad(items);
+                _shards[0]!.Tree = next;
+                _shards[0]!.ItemCount = itemCount;
+                Volatile.Write(ref _shards[0]!.OuterBounds, new BoundsBox(extent));
+                for (int i = 0; i < _locStripes.Length; i++) _locStripes[i].Map = locCopies[i];
+                Volatile.Write(ref _count, itemCount);
+                return;
+            }
+
+            // Multi-shard spatial Hilbert partitioning: sort once in Hilbert order, slice into
+            // targetShards spatially compact contiguous chunks, and build all shards in parallel!
+            SpatialEntry<T>[] source = items as SpatialEntry<T>[] ?? CopyToArray(items);
+            int[] rentedOrder = ArrayPool<int>.Shared.Rent(itemCount);
+            uint[] rentedKeys = ArrayPool<uint>.Shared.Rent(itemCount);
+            int[] rentedScratch = ArrayPool<int>.Shared.Rent(itemCount);
+            try
+            {
+                Span<int> order = rentedOrder.AsSpan(0, itemCount);
+                Span<uint> keys = rentedKeys.AsSpan(0, itemCount);
+                Rectangle extent = Rectangle.UnionAll(source);
+                double minX = extent.MinX * 0.5, minY = extent.MinY * 0.5;
+                double width = extent.MaxX * 0.5 - minX, height = extent.MaxY * 0.5 - minY;
+                double scaleX = width > 0 ? 65535 / width : 0, scaleY = height > 0 ? 65535 / height : 0;
+
+                if (itemCount < 2048)
+                {
+                    PackedKeyEncoding.Fill(source, keys, order, minX, minY, width, height, scaleX, scaleY);
+                    keys.Sort(order);
+                }
+                else
+                {
+                    PackedKeyEncoding.FillKeysOnly(source, keys, minX, minY, width, height, scaleX, scaleY);
+                    HilbertOrder.SortIndices(keys, order, rentedScratch.AsSpan(0, itemCount));
+                }
+
+                var locCopies = new Dictionary<T, ItemLocation>[_locStripes.Length];
+                int perLocEst = Math.Max(16, (itemCount / locCopies.Length) + 8);
+                for (int i = 0; i < locCopies.Length; i++) locCopies[i] = new Dictionary<T, ItemLocation>(perLocEst);
+
+                var shardInputs = new SpatialEntry<T>[targetShards][];
+                var activeShardsArr = new Shard[targetShards];
+                for (int s = 0; s < targetShards; s++)
+                {
+                    activeShardsArr[s] = _shards[s]!;
+                    int start = (int)((long)s * itemCount / targetShards);
+                    int end = (int)((long)(s + 1) * itemCount / targetShards);
+                    int len = end - start;
+                    var slice = new SpatialEntry<T>[len];
+                    for (int j = 0; j < len; j++)
+                    {
+                        SpatialEntry<T> entry = source[order[start + j]];
+                        ArgumentNullException.ThrowIfNull(entry.Item);
+                        int hash = EqualityComparer<T>.Default.GetHashCode(entry.Item);
+                        int ls = (hash ^ (hash >>> 16)) & _locMask;
+                        if (!locCopies[ls].TryAdd(entry.Item, new ItemLocation(s, entry.Bounds)))
+                            throw new ArgumentException("Bulk loading requires unique values.", nameof(items));
+                        slice[j] = entry;
+                    }
+                    shardInputs[s] = slice;
+                }
+
+                int buildWorkers = Math.Min(targetShards, AdaptiveShardExecutor.LastL3PhysicalCount);
+                var job = new ParallelShardBuildJob(activeShardsArr, shardInputs, _maxEntries);
+                AdaptiveShardExecutor.Run(buildWorkers, job, confineAllToLastL3: buildWorkers <= AdaptiveShardExecutor.LastL3LogicalCount);
+
+                for (int s = 0; s < targetShards; s++)
+                {
+                    Volatile.Write(ref activeShardsArr[s].OuterBounds,
+                        shardInputs[s].Length > 0 ? new BoundsBox(job.ShardBounds[s]) : null);
+                }
+                for (int i = 0; i < _locStripes.Length; i++) _locStripes[i].Map = locCopies[i];
+                Volatile.Write(ref _count, itemCount);
+            }
+            finally
+            {
+                ArrayPool<int>.Shared.Return(rentedOrder);
+                ArrayPool<uint>.Shared.Return(rentedKeys);
+                ArrayPool<int>.Shared.Return(rentedScratch);
+            }
         }
-        finally { _lock.ExitWriteLock(); }
+        finally
+        {
+            ExitAllShardWriteLocks(lockedShards);
+            ExitAllLocationLocks();
+        }
+    }
+
+    private static SpatialEntry<T>[] CopyToArray(IReadOnlyList<SpatialEntry<T>> items)
+    {
+        var arr = new SpatialEntry<T>[items.Count];
+        for (int i = 0; i < arr.Length; i++) arr[i] = items[i];
+        return arr;
+    }
+
+    private int ChooseShardForInsert(in Rectangle bounds)
+    {
+        int active = Volatile.Read(ref _activeShards);
+        if (active == 1) return 0;
+
+        int best = 0;
+        double bestEnlargement = double.MaxValue;
+        double bestArea = double.MaxValue;
+        for (int i = 0; i < active; i++)
+        {
+            BoundsBox? bb = Volatile.Read(ref _shards[i]!.OuterBounds);
+            if (bb is null) return i; // Seed empty spatial shard first.
+            Rectangle cur = bb.Value;
+            double area = cur.Area;
+            double unionArea = Rectangle.Union(cur, bounds).Area;
+            double enlargement = unionArea > area ? unionArea - area : 0;
+            if (enlargement < bestEnlargement || (enlargement == bestEnlargement && area < bestArea))
+            {
+                best = i;
+                bestEnlargement = enlargement;
+                bestArea = area;
+            }
+        }
+        return best;
     }
 
     /// <summary>Adds a value at the given bounds.</summary>
@@ -61,14 +325,39 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
     public bool Add(Rectangle bounds, T item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        _lock.EnterWriteLock();
-        try
+        if (_maxShards > 1 && Volatile.Read(ref _activeShards) == 1 && Volatile.Read(ref _count) >= 256)
+            EnsureAllShardsInitialized();
+
+        LocationStripe locStripe = GetLocationStripe(item);
+        lock (locStripe.Gate)
         {
-            if (!_locations.TryAdd(item, bounds)) return false;
-            _tree.Insert(bounds, item);
+            ref ItemLocation slot = ref CollectionsMarshal.GetValueRefOrAddDefault(locStripe.Map, item, out bool exists);
+            if (exists) return false;
+
+            int shardIdx = ChooseShardForInsert(in bounds);
+            Shard shard = _shards[shardIdx]!;
+            slot = new ItemLocation(shardIdx, bounds);
+
+            shard.RwLock.EnterWrite();
+            try
+            {
+                shard.ExpandOuterBounds(in bounds);
+                shard.Tree.Insert(bounds, item);
+                shard.ItemCount++;
+            }
+            catch
+            {
+                locStripe.Map.Remove(item);
+                throw;
+            }
+            finally
+            {
+                shard.RwLock.ExitWrite();
+            }
+
+            Interlocked.Increment(ref _count);
             return true;
         }
-        finally { _lock.ExitWriteLock(); }
     }
 
     /// <summary>Moves one indexed value. Successful moves are visible to subsequent searches.</summary>
@@ -76,19 +365,31 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
     public bool Move(T item, Rectangle newBounds)
     {
         ArgumentNullException.ThrowIfNull(item);
-        _lock.EnterWriteLock();
-        try
+        LocationStripe locStripe = GetLocationStripe(item);
+        lock (locStripe.Gate)
         {
-            ref Rectangle slot = ref CollectionsMarshal.GetValueRefOrNullRef(_locations, item);
+            ref ItemLocation slot = ref CollectionsMarshal.GetValueRefOrNullRef(locStripe.Map, item);
             if (Unsafe.IsNullRef(ref slot)) return false;
-            Rectangle oldBounds = slot;
+
+            Rectangle oldBounds = slot.Bounds;
             if (oldBounds == newBounds) return true;
-            if (!_tree.Update(oldBounds, item, newBounds))
-                throw new InvalidOperationException("The location map and tree disagree.");
-            slot = newBounds;
+
+            Shard shard = _shards[slot.Shard]!;
+            shard.RwLock.EnterWrite();
+            try
+            {
+                // Expand outer bounds BEFORE mutating tree so concurrent searches never prune a moved item.
+                shard.ExpandOuterBounds(in newBounds);
+                if (!shard.Tree.Update(oldBounds, item, newBounds))
+                    throw new InvalidOperationException("The location map and tree disagree.");
+                slot.Bounds = newBounds;
+            }
+            finally
+            {
+                shard.RwLock.ExitWrite();
+            }
             return true;
         }
-        finally { _lock.ExitWriteLock(); }
     }
 
     /// <summary>Removes an indexed value.</summary>
@@ -96,24 +397,74 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
     public bool Remove(T item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        _lock.EnterWriteLock();
-        try
+        LocationStripe locStripe = GetLocationStripe(item);
+        lock (locStripe.Gate)
         {
-            if (!_locations.Remove(item, out Rectangle bounds)) return false;
-            if (!_tree.Remove(bounds, item))
-                throw new InvalidOperationException("The location map and tree disagree.");
+            if (!locStripe.Map.Remove(item, out ItemLocation loc)) return false;
+
+            Shard shard = _shards[loc.Shard]!;
+            shard.RwLock.EnterWrite();
+            try
+            {
+                if (!shard.Tree.Remove(loc.Bounds, item))
+                    throw new InvalidOperationException("The location map and tree disagree.");
+                if (--shard.ItemCount == 0)
+                    Volatile.Write(ref shard.OuterBounds, null);
+            }
+            finally
+            {
+                shard.RwLock.ExitWrite();
+            }
+
+            Interlocked.Decrement(ref _count);
             return true;
         }
-        finally { _lock.ExitWriteLock(); }
     }
 
     /// <summary>Appends intersecting values to <paramref name="results"/> and returns the number appended.</summary>
     /// <remarks>Each concurrent search must use a separate result list.</remarks>
     public int Search(Rectangle bounds, List<T> results)
     {
-        _lock.EnterReadLock();
-        try { return _tree.Search(bounds, results); }
-        finally { _lock.ExitReadLock(); }
+        ArgumentNullException.ThrowIfNull(results);
+        int active = Volatile.Read(ref _activeShards);
+        if (active == 1)
+        {
+            Shard s0 = _shards[0]!;
+            BoundsBox? bb = Volatile.Read(ref s0.OuterBounds);
+            if (bb is null || !bb.Value.Intersects(in bounds)) return 0;
+            int token = s0.RwLock.EnterRead();
+            try { return s0.Tree.Search(bounds, results); }
+            finally { s0.RwLock.ExitRead(token); }
+        }
+
+        int found = 0;
+        for (int i = 0; i < active; i++)
+        {
+            Shard shard = _shards[i]!;
+            BoundsBox? bb = Volatile.Read(ref shard.OuterBounds);
+            if (bb is null || !bb.Value.Intersects(in bounds)) continue;
+            int token = shard.RwLock.EnterRead();
+            try { found += shard.Tree.Search(bounds, results); }
+            finally { shard.RwLock.ExitRead(token); }
+        }
+        return found;
+    }
+
+    private readonly struct UnlockedShardBatchRunner(Shard?[] shards, int active) : SearchBatchExecutor.ISearchRunner<Rectangle, T>
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int SearchOne(in Rectangle bounds, List<T> results)
+        {
+            int found = 0;
+            for (int i = 0; i < active; i++)
+            {
+                Shard shard = shards[i]!;
+                BoundsBox? bb = Volatile.Read(ref shard.OuterBounds);
+                if (bb is null || !bb.Value.Intersects(in bounds)) continue;
+                found += shard.Tree.Search(bounds, results);
+            }
+            return found;
+        }
     }
 
     /// <summary>Appends matches for each query to its result list and writes the appended counts.</summary>
@@ -121,35 +472,68 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
     /// <remarks>
     /// Results must have one non-null list per query; counts must have at least one slot per query.
     /// Existing list contents are preserved. Inputs and output storage must not be changed concurrently.
-    /// The whole batch holds one read lock, so writers wait until the batch completes.
+    /// The whole batch holds read locks across all active shards so writers wait until the batch completes.
     /// </remarks>
     public long SearchBatch(ReadOnlySpan<Rectangle> queries, ReadOnlySpan<List<T>> results, Span<int> counts)
     {
-        _lock.EnterReadLock();
-        try { return _tree.SearchBatch(queries, results, counts); }
-        finally { _lock.ExitReadLock(); }
+        // Pre-validate before taking locks (matches contract and ensures locks are always released cleanly).
+        if (results.Length != queries.Length)
+            throw new ArgumentException("Provide one result list per query.", nameof(results));
+        if (counts.Length < queries.Length)
+            throw new ArgumentException("Provide at least one count slot per query.", nameof(counts));
+        for (int i = 0; i < results.Length; i++)
+            if (results[i] is null)
+                throw new ArgumentException("Result lists must not be null.", nameof(results));
+        if (queries.Length == 0) return 0;
+
+        int active = Volatile.Read(ref _activeShards);
+        Span<int> tokens = stackalloc int[active];
+        for (int i = 0; i < active; i++)
+            tokens[i] = _shards[i]!.RwLock.EnterRead();
+        try
+        {
+            return SearchBatchExecutor.Execute(new UnlockedShardBatchRunner(_shards, active), queries, results, counts);
+        }
+        finally
+        {
+            for (int i = active - 1; i >= 0; i--)
+                _shards[i]!.RwLock.ExitRead(tokens[i]);
+        }
     }
 
     /// <summary>Returns intersecting values in a new list.</summary>
     public List<T> Search(Rectangle bounds)
     {
-        _lock.EnterReadLock();
-        try { return _tree.Search(bounds); }
-        finally { _lock.ExitReadLock(); }
+        List<T> results = [];
+        Search(bounds, results);
+        return results;
     }
 
     /// <summary>Removes all indexed values.</summary>
     public void Clear()
     {
-        _lock.EnterWriteLock();
+        EnterAllLocationLocks();
+        int lockedShards = EnterAllShardWriteLocks();
         try
         {
-            _tree.Clear();
-            _locations.Clear();
+            for (int i = 0; i < lockedShards; i++)
+            {
+                Shard shard = _shards[i]!;
+                shard.Tree.Clear();
+                shard.ItemCount = 0;
+                Volatile.Write(ref shard.OuterBounds, null);
+            }
+            for (int i = 0; i < _locStripes.Length; i++)
+                _locStripes[i].Map.Clear();
+            Volatile.Write(ref _count, 0);
         }
-        finally { _lock.ExitWriteLock(); }
+        finally
+        {
+            ExitAllShardWriteLocks(lockedShards);
+            ExitAllLocationLocks();
+        }
     }
 
-    /// <summary>Releases the synchronization object after callers have stopped using this index.</summary>
-    public void Dispose() => _lock.Dispose();
+    /// <summary>Releases synchronization resources after callers have stopped using this index.</summary>
+    public void Dispose() { }
 }
