@@ -21,6 +21,9 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     [InlineArray(129)]
     private struct SplitEntryBuffer { private Entry _element0; }
 
+    [InlineArray(17)]
+    private struct SplitValBuffer17 { private T _element0; }
+
     [InlineArray(32)]
     internal struct OptimisticBuffer { private T _0; }
 
@@ -1361,6 +1364,84 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
 
     private bool RemoveNode(int nodeId, in Rectangle bounds, T item, List<Entry> reinserts)
     {
+        if (Avx.IsSupported)
+        {
+            return RemoveNodeAvx(
+                nodeId, in bounds, item, reinserts,
+                Vector256.Create(bounds.MinX), Vector256.Create(bounds.MaxX),
+                Vector256.Create(bounds.MinY), Vector256.Create(bounds.MaxY));
+        }
+        return RemoveNodeScalar(nodeId, in bounds, item, reinserts);
+    }
+
+    private bool RemoveNodeAvx(
+        int nodeId, in Rectangle bounds, T item, List<Entry> reinserts,
+        Vector256<double> vMinX, Vector256<double> vMaxX, Vector256<double> vMinY, Vector256<double> vMaxY)
+    {
+        int count = _nodeCounts[nodeId];
+        int payload = _nodePayloads[nodeId];
+        int blockBase = nodeId * _blocksPerNode;
+        int blocks = (count + 3) >> 2;
+        ref BoxBlock4 b0 = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_blocks), (nuint)blockBase);
+
+        if (payload >= 0)
+        {
+            ref T vals = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_values), (nuint)payload);
+            for (int b = 0; b < blocks; b++)
+            {
+                uint eqMask = BoxBlock4.TestEqualsBlock4Avx(ref Unsafe.Add(ref b0, (nuint)b), vMinX, vMaxX, vMinY, vMaxY);
+                while (eqMask != 0)
+                {
+                    int lane = BitOperations.TrailingZeroCount(eqMask);
+                    eqMask &= eqMask - 1;
+                    int slot = (b << 2) + lane;
+                    if (!EqualityComparer<T>.Default.Equals(Unsafe.Add(ref vals, (nuint)slot), item)) continue;
+                    RemoveAt(nodeId, slot);
+                    if (_nodeCounts[nodeId] == 0) _nodeBounds[nodeId] = default;
+                    else if (TouchesBoundary(in bounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        int childBase = ~payload;
+        ref int children = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_children), (nuint)childBase);
+        for (int b = 0; b < blocks; b++)
+        {
+            uint cMask = BoxBlock4.TestContainsBlock4Avx(ref Unsafe.Add(ref b0, (nuint)b), vMinX, vMaxX, vMinY, vMaxY);
+            while (cMask != 0)
+            {
+                int lane = BitOperations.TrailingZeroCount(cMask);
+                cMask &= cMask - 1;
+                int slot = (b << 2) + lane;
+                int childId = Unsafe.Add(ref children, (nuint)slot);
+                Rectangle oldChildBounds = BoxBlock4.ReadLane(ref b0, (nuint)slot);
+                if (!RemoveNodeAvx(childId, in bounds, item, reinserts, vMinX, vMaxX, vMinY, vMaxY)) continue;
+                if (_nodeCounts[childId] < _minimum)
+                {
+                    CollectLeafEntriesAndFree(childId, reinserts);
+                    RemoveAt(nodeId, slot);
+                    if (_nodeCounts[nodeId] == 0) _nodeBounds[nodeId] = default;
+                    else if (TouchesBoundary(in oldChildBounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
+                }
+                else
+                {
+                    Rectangle newChildBounds = _nodeBounds[childId];
+                    if (oldChildBounds != newChildBounds)
+                    {
+                        BoxBlock4.SetLane(ref b0, (nuint)slot, in newChildBounds);
+                        if (TouchesBoundary(in oldChildBounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
+                    }
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool RemoveNodeScalar(int nodeId, in Rectangle bounds, T item, List<Entry> reinserts)
+    {
         int count = _nodeCounts[nodeId];
         int payload = _nodePayloads[nodeId];
         int blockBase = nodeId * _blocksPerNode;
@@ -1373,7 +1454,8 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
                 if (BoxBlock4.ReadLane(ref b0, (nuint)i) != bounds ||
                     !EqualityComparer<T>.Default.Equals(_values[payload + i], item)) continue;
                 RemoveAt(nodeId, i);
-                RecomputeBounds(nodeId);
+                if (_nodeCounts[nodeId] == 0) _nodeBounds[nodeId] = default;
+                else if (TouchesBoundary(in bounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
                 return true;
             }
             return false;
@@ -1382,19 +1464,26 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         int childBase = ~payload;
         for (int i = 0; i < count; i++)
         {
-            if (!BoxBlock4.ReadLane(ref _blocks[blockBase], (nuint)i).Contains(bounds)) continue;
+            Rectangle oldChildBounds = BoxBlock4.ReadLane(ref _blocks[blockBase], (nuint)i);
+            if (!oldChildBounds.Contains(bounds)) continue;
             int childId = _children[childBase + i];
-            if (!RemoveNode(childId, in bounds, item, reinserts)) continue;
+            if (!RemoveNodeScalar(childId, in bounds, item, reinserts)) continue;
             if (_nodeCounts[childId] < _minimum)
             {
                 CollectLeafEntriesAndFree(childId, reinserts);
                 RemoveAt(nodeId, i);
+                if (_nodeCounts[nodeId] == 0) _nodeBounds[nodeId] = default;
+                else if (TouchesBoundary(in oldChildBounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
             }
             else
             {
-                BoxBlock4.SetLane(ref _blocks[blockBase], (nuint)i, in _nodeBounds[childId]);
+                Rectangle newChildBounds = _nodeBounds[childId];
+                if (oldChildBounds != newChildBounds)
+                {
+                    BoxBlock4.SetLane(ref _blocks[blockBase], (nuint)i, in newChildBounds);
+                    if (TouchesBoundary(in oldChildBounds, in _nodeBounds[nodeId])) RecomputeBounds(nodeId);
+                }
             }
-            RecomputeBounds(nodeId);
             return true;
         }
         return false;
@@ -1491,30 +1580,280 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         }
     }
 
+    [SkipLocalsInit]
     private int ChooseSubtree(int nodeId, in Rectangle bounds)
     {
         int count = _nodeCounts[nodeId];
         ref BoxBlock4 b0 = ref _blocks[nodeId * _blocksPerNode];
-        int best = 0;
-        double bestEnlargement = double.MaxValue;
-        double bestArea = double.MaxValue;
+
+        if (Avx.IsSupported && count > 0)
+        {
+            Rectangle nb = _nodeBounds[nodeId];
+            double uDx = Math.Max(nb.MaxX, bounds.MaxX) - Math.Min(nb.MinX, bounds.MinX);
+            double uDy = Math.Max(nb.MaxY, bounds.MaxY) - Math.Min(nb.MinY, bounds.MinY);
+            if (double.IsFinite(uDx * uDy))
+            {
+                var vqMinX = Vector256.Create(bounds.MinX);
+                var vqMaxX = Vector256.Create(bounds.MaxX);
+                var vqMinY = Vector256.Create(bounds.MinY);
+                var vqMaxY = Vector256.Create(bounds.MaxY);
+                var vZero = Vector256<double>.Zero;
+
+                int best = 0;
+                double bestEnl = double.MaxValue;
+                double bestArea = double.MaxValue;
+                var vBestEnl = Vector256.Create(double.MaxValue);
+                int blocks = (count + 3) >> 2;
+                Span<double> eBuf = stackalloc double[4];
+                Span<double> aBuf = stackalloc double[4];
+                ref double eRef = ref MemoryMarshal.GetReference(eBuf);
+                ref double aRef = ref MemoryMarshal.GetReference(aBuf);
+
+                for (int b = 0; b < blocks; b++)
+                {
+                    ref double p = ref Unsafe.Add(ref b0, (nuint)b).MinX0;
+                    var vMinX = Vector256.LoadUnsafe(ref p, 0);
+                    var vMaxX = Vector256.LoadUnsafe(ref p, 4);
+                    var vMinY = Vector256.LoadUnsafe(ref p, 8);
+                    var vMaxY = Vector256.LoadUnsafe(ref p, 12);
+
+                    var vArea = Avx.Multiply(Avx.Subtract(vMaxX, vMinX), Avx.Subtract(vMaxY, vMinY));
+                    var vUArea = Avx.Multiply(
+                        Avx.Subtract(Avx.Max(vMaxX, vqMaxX), Avx.Min(vMinX, vqMinX)),
+                        Avx.Subtract(Avx.Max(vMaxY, vqMaxY), Avx.Min(vMinY, vqMinY)));
+                    var vEnl = Avx.Max(Avx.Subtract(vUArea, vArea), vZero);
+
+                    uint cand = (uint)Avx.MoveMask(Avx.CompareLessThanOrEqual(vEnl, vBestEnl));
+                    int rem = count - (b << 2);
+                    if (rem < 4) cand &= (1u << rem) - 1u;
+                    if (cand != 0)
+                    {
+                        vEnl.StoreUnsafe(ref eRef);
+                        vArea.StoreUnsafe(ref aRef);
+                        do
+                        {
+                            int lane = BitOperations.TrailingZeroCount(cand);
+                            cand &= cand - 1;
+                            double enl = Unsafe.Add(ref eRef, (nuint)lane);
+                            double area = Unsafe.Add(ref aRef, (nuint)lane);
+                            if (enl < bestEnl || (enl == bestEnl && area < bestArea))
+                            {
+                                best = (b << 2) + lane;
+                                bestEnl = enl;
+                                bestArea = area;
+                                vBestEnl = Vector256.Create(bestEnl);
+                            }
+                        } while (cand != 0);
+                    }
+                }
+                return best;
+            }
+        }
+
+        int sBest = 0;
+        double sBestEnlargement = double.MaxValue;
+        double sBestArea = double.MaxValue;
         for (int i = 0; i < count; i++)
         {
             Rectangle current = BoxBlock4.ReadLane(ref b0, (nuint)i);
             double area = current.Area;
             double enlargement = Enlargement(in current, in bounds, area);
-            if (enlargement < bestEnlargement ||
-                (enlargement == bestEnlargement && area < bestArea))
+            if (enlargement < sBestEnlargement ||
+                (enlargement == sBestEnlargement && area < sBestArea))
             {
-                best = i;
-                bestEnlargement = enlargement;
-                bestArea = area;
+                sBest = i;
+                sBestEnlargement = enlargement;
+                sBestArea = area;
             }
         }
-        return best;
+        return sBest;
     }
 
     private int Split(int nodeId, in Entry extra)
+    {
+        if (_nodeCounts[nodeId] <= 16)
+        {
+            Rectangle nb = _nodeBounds[nodeId];
+            double uDx = Math.Max(nb.MaxX, extra.Bounds.MaxX) - Math.Min(nb.MinX, extra.Bounds.MinX);
+            double uDy = Math.Max(nb.MaxY, extra.Bounds.MaxY) - Math.Min(nb.MinY, extra.Bounds.MinY);
+            if (double.IsFinite(uDx * uDy))
+                return SplitFast17(nodeId, in extra);
+        }
+        return SplitSlow(nodeId, in extra);
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SplitFast17(int nodeId, in Entry extra)
+    {
+        int payload = _nodePayloads[nodeId];
+        bool isLeaf = payload >= 0;
+        int oldCount = _nodeCounts[nodeId];
+        int length = oldCount + 1;
+
+        Span<double> minX = stackalloc double[17];
+        Span<double> maxX = stackalloc double[17];
+        Span<double> minY = stackalloc double[17];
+        Span<double> maxY = stackalloc double[17];
+        Span<double> areas = stackalloc double[17];
+        Span<int> childIds = stackalloc int[17];
+        SplitValBuffer17 valBuf;
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>()) valBuf = default;
+        else Unsafe.SkipInit(out valBuf);
+        Span<T> vals = valBuf;
+
+        ref BoxBlock4 srcB0 = ref _blocks[nodeId * _blocksPerNode];
+        for (int i = 0; i < oldCount; i++)
+        {
+            ref double p = ref Unsafe.Add(ref srcB0, (nuint)(i >> 2)).MinX0;
+            nuint lane = (nuint)(i & 3);
+            double x0 = Unsafe.Add(ref p, lane);
+            double x1 = Unsafe.Add(ref p, lane + 4);
+            double y0 = Unsafe.Add(ref p, lane + 8);
+            double y1 = Unsafe.Add(ref p, lane + 12);
+            minX[i] = x0; maxX[i] = x1; minY[i] = y0; maxY[i] = y1;
+            areas[i] = (x1 - x0) * (y1 - y0);
+            if (isLeaf) vals[i] = _values[payload + i];
+            else childIds[i] = _children[~payload + i];
+        }
+
+        Rectangle eb = extra.Bounds;
+        minX[oldCount] = eb.MinX; maxX[oldCount] = eb.MaxX;
+        minY[oldCount] = eb.MinY; maxY[oldCount] = eb.MaxY;
+        areas[oldCount] = (eb.MaxX - eb.MinX) * (eb.MaxY - eb.MinY);
+        if (isLeaf) vals[oldCount] = extra.Value;
+        else childIds[oldCount] = extra.ChildId;
+
+        int seedA = 0, seedB = 1;
+        double worstWaste = double.NegativeInfinity;
+        for (int i = 0; i < length - 1; i++)
+        {
+            double ix0 = minX[i], ix1 = maxX[i], iy0 = minY[i], iy1 = maxY[i], ai = areas[i];
+            for (int j = i + 1; j < length; j++)
+            {
+                double ux = (ix1 > maxX[j] ? ix1 : maxX[j]) - (ix0 < minX[j] ? ix0 : minX[j]);
+                double uy = (iy1 > maxY[j] ? iy1 : maxY[j]) - (iy0 < minY[j] ? iy0 : minY[j]);
+                double waste = ux * uy - ai - areas[j];
+                if (waste > worstWaste)
+                {
+                    worstWaste = waste;
+                    seedA = i;
+                    seedB = j;
+                }
+            }
+        }
+
+        int otherId = AllocateNode(isLeaf);
+        int otherPayload = _nodePayloads[otherId];
+        ref BoxBlock4 bA = ref _blocks[nodeId * _blocksPerNode];
+        ref BoxBlock4 bB = ref _blocks[otherId * _blocksPerNode];
+
+        double aMinX = minX[seedA], aMaxX = maxX[seedA], aMinY = minY[seedA], aMaxY = maxY[seedA], aArea = areas[seedA];
+        BoxBlock4.SetLane(ref bA, 0, Rectangle.CreateUnchecked(aMinX, aMinY, aMaxX, aMaxY));
+        if (isLeaf) _values[payload] = vals[seedA]; else _children[~payload] = childIds[seedA];
+        int countA = 1;
+
+        double bMinX = minX[seedB], bMaxX = maxX[seedB], bMinY = minY[seedB], bMaxY = maxY[seedB], bArea = areas[seedB];
+        BoxBlock4.SetLane(ref bB, 0, Rectangle.CreateUnchecked(bMinX, bMinY, bMaxX, bMaxY));
+        if (isLeaf) _values[otherPayload] = vals[seedB]; else _children[~otherPayload] = childIds[seedB];
+        int countB = 1;
+
+        uint unassigned = ((1u << length) - 1u) & ~(1u << seedA) & ~(1u << seedB);
+        int remaining = length - 2;
+
+        while (remaining > 0)
+        {
+            if (countA + remaining == _minimum)
+            {
+                while (unassigned != 0)
+                {
+                    int i = BitOperations.TrailingZeroCount(unassigned);
+                    unassigned &= unassigned - 1;
+                    double x0 = minX[i], x1 = maxX[i], y0 = minY[i], y1 = maxY[i];
+                    BoxBlock4.SetLane(ref bA, (nuint)countA, Rectangle.CreateUnchecked(x0, y0, x1, y1));
+                    if (isLeaf) _values[payload + countA] = vals[i]; else _children[~payload + countA] = childIds[i];
+                    if (x0 < aMinX) aMinX = x0; if (x1 > aMaxX) aMaxX = x1;
+                    if (y0 < aMinY) aMinY = y0; if (y1 > aMaxY) aMaxY = y1;
+                    countA++;
+                }
+                break;
+            }
+            if (countB + remaining == _minimum)
+            {
+                while (unassigned != 0)
+                {
+                    int i = BitOperations.TrailingZeroCount(unassigned);
+                    unassigned &= unassigned - 1;
+                    double x0 = minX[i], x1 = maxX[i], y0 = minY[i], y1 = maxY[i];
+                    BoxBlock4.SetLane(ref bB, (nuint)countB, Rectangle.CreateUnchecked(x0, y0, x1, y1));
+                    if (isLeaf) _values[otherPayload + countB] = vals[i]; else _children[~otherPayload + countB] = childIds[i];
+                    if (x0 < bMinX) bMinX = x0; if (x1 > bMaxX) bMaxX = x1;
+                    if (y0 < bMinY) bMinY = y0; if (y1 > bMaxY) bMaxY = y1;
+                    countB++;
+                }
+                break;
+            }
+
+            int selected = -1;
+            double greatestDiff = double.NegativeInfinity;
+            double enlA = 0, enlB = 0;
+            uint mask = unassigned;
+            while (mask != 0)
+            {
+                int i = BitOperations.TrailingZeroCount(mask);
+                mask &= mask - 1;
+                double x0 = minX[i], x1 = maxX[i], y0 = minY[i], y1 = maxY[i];
+                double ua = ((aMaxX > x1 ? aMaxX : x1) - (aMinX < x0 ? aMinX : x0)) *
+                            ((aMaxY > y1 ? aMaxY : y1) - (aMinY < y0 ? aMinY : y0));
+                double ub = ((bMaxX > x1 ? bMaxX : x1) - (bMinX < x0 ? bMinX : x0)) *
+                            ((bMaxY > y1 ? bMaxY : y1) - (bMinY < y0 ? bMinY : y0));
+                double a = ua > aArea ? ua - aArea : 0;
+                double b = ub > bArea ? ub - bArea : 0;
+                double diff = Math.Abs(a - b);
+                if (diff > greatestDiff) { greatestDiff = diff; selected = i; enlA = a; enlB = b; }
+            }
+
+            bool toA = enlA < enlB || (enlA == enlB && (aArea < bArea || (aArea == bArea && countA <= countB)));
+            double sx0 = minX[selected], sx1 = maxX[selected], sy0 = minY[selected], sy1 = maxY[selected];
+            if (toA)
+            {
+                BoxBlock4.SetLane(ref bA, (nuint)countA, Rectangle.CreateUnchecked(sx0, sy0, sx1, sy1));
+                if (isLeaf) _values[payload + countA] = vals[selected]; else _children[~payload + countA] = childIds[selected];
+                if (sx0 < aMinX) aMinX = sx0; if (sx1 > aMaxX) aMaxX = sx1;
+                if (sy0 < aMinY) aMinY = sy0; if (sy1 > aMaxY) aMaxY = sy1;
+                aArea = (aMaxX - aMinX) * (aMaxY - aMinY);
+                countA++;
+            }
+            else
+            {
+                BoxBlock4.SetLane(ref bB, (nuint)countB, Rectangle.CreateUnchecked(sx0, sy0, sx1, sy1));
+                if (isLeaf) _values[otherPayload + countB] = vals[selected]; else _children[~otherPayload + countB] = childIds[selected];
+                if (sx0 < bMinX) bMinX = sx0; if (sx1 > bMaxX) bMaxX = sx1;
+                if (sy0 < bMinY) bMinY = sy0; if (sy1 > bMaxY) bMaxY = sy1;
+                bArea = (bMaxX - bMinX) * (bMaxY - bMinY);
+                countB++;
+            }
+            unassigned &= ~(1u << selected);
+            remaining--;
+        }
+
+        // Clear vacated lanes in nodeId (otherId was pre-filled empty by AllocateNode).
+        for (int i = countA; i < oldCount; i++)
+            BoxBlock4.ClearLane(ref bA, (nuint)i);
+
+        _nodeCounts[nodeId] = countA;
+        _nodeCounts[otherId] = countB;
+        _nodeBounds[nodeId] = Rectangle.CreateUnchecked(aMinX, aMinY, aMaxX, aMaxY);
+        _nodeBounds[otherId] = Rectangle.CreateUnchecked(bMinX, bMinY, bMaxX, bMaxY);
+
+        if (isLeaf && RuntimeHelpers.IsReferenceOrContainsReferences<T>() && countA < oldCount)
+            Array.Clear(_values, payload + countA, oldCount - countA);
+
+        return otherId;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SplitSlow(int nodeId, in Entry extra)
     {
         int payload = _nodePayloads[nodeId];
         bool isLeaf = payload >= 0;
