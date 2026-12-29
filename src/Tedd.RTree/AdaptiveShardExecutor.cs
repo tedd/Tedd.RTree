@@ -32,6 +32,7 @@ internal static class AdaptiveShardExecutor
         [FieldOffset(16)] public ulong TargetMask;
         [FieldOffset(24)] public long DispatchTimestamp;
         [FieldOffset(32)] public long StartLatencyTicks;
+        [FieldOffset(40)] public long EndTimestamp;
         [FieldOffset(64)] public IWaveJob? Job;
         [FieldOffset(72)] public ManualResetEventSlim? WakeEvent;
     }
@@ -54,10 +55,12 @@ internal static class AdaptiveShardExecutor
         private Exception? _firstError;
 
         // 3-tier dynamic load adaptation & hysteresis state.
-        // 0..1: quiet (L3-confined), 2..3: moderate contention (widened & halved), >=4: severe saturation (inline backoff for barriers).
+        // 0..1: quiet (L3-confined), 2..3: moderate contention (widened & halved), 4: severe saturation (inline backoff for barriers).
         private int _contentionLevel;
+        private int _quietStreak;
         private int _probeCounter;
         private bool _widenedForContention;
+        private long _widenedUntilTicks;
 
         internal int MaxWorkers => _maxWorkers;
         internal int LastL3LogicalCount => _lastL3LogicalCount;
@@ -107,8 +110,8 @@ internal static class AdaptiveShardExecutor
             if (isBarrierHeavy && level >= 4)
             {
                 // Under severe host saturation, run barrier-heavy builds inline to avoid preemption convoys,
-                // probing with 2 workers every 8th call so we ramp back up automatically when load clears.
-                if ((Interlocked.Increment(ref _probeCounter) & 7) != 0)
+                // probing with 2 widened workers every 4th call so we ramp back up automatically when load clears.
+                if ((Interlocked.Increment(ref _probeCounter) & 3) != 0)
                     return 1;
                 return 2;
             }
@@ -169,6 +172,7 @@ internal static class AdaptiveShardExecutor
                 _doneEvent.Reset();
                 Volatile.Write(ref _callerWaiting, 0);
                 Volatile.Write(ref _remaining, bgWorkers);
+                long stallsBefore = Volatile.Read(ref s_barrierStallCount);
                 long dispatchTs = Stopwatch.GetTimestamp();
 
                 for (int w = bgStart; w < count; w++)
@@ -204,6 +208,8 @@ internal static class AdaptiveShardExecutor
                         _slots[w].WakeEvent!.Set();
                 }
 
+                long minEnd = long.MaxValue;
+                long maxEnd = 0;
                 if (!offloadShard0)
                 {
                     try
@@ -214,6 +220,9 @@ internal static class AdaptiveShardExecutor
                     {
                         Interlocked.CompareExchange(ref _firstError, ex, null);
                     }
+                    long end0 = Stopwatch.GetTimestamp();
+                    minEnd = end0;
+                    maxEnd = end0;
                 }
 
                 if (Volatile.Read(ref _remaining) != 0)
@@ -247,9 +256,14 @@ internal static class AdaptiveShardExecutor
                     _slots[w].Job = null;
                     long lat = _slots[w].StartLatencyTicks;
                     if (lat > maxLatencyTicks) maxLatencyTicks = lat;
+                    long endTs = _slots[w].EndTimestamp;
+                    if (endTs < minEnd) minEnd = endTs;
+                    if (endTs > maxEnd) maxEnd = endTs;
                 }
 
-                UpdateContentionHysteresis(maxLatencyTicks);
+                long endSkewTicks = maxEnd > minEnd ? maxEnd - minEnd : 0;
+                long barrierStalls = Volatile.Read(ref s_barrierStallCount) - stallsBefore;
+                UpdateContentionHysteresis(maxLatencyTicks, endSkewTicks, barrierStalls);
 
                 if (_firstError is not null)
                     throw new AggregateException(_firstError);
@@ -261,29 +275,46 @@ internal static class AdaptiveShardExecutor
             }
         }
 
-        private void UpdateContentionHysteresis(long maxStartLatencyTicks)
+        private void UpdateContentionHysteresis(long maxStartLatencyTicks, long endSkewTicks, long barrierStalls)
         {
-            // Severe preemption (> 4 ms dispatch-to-start) jumps immediately to saturation backoff;
-            // moderate preemption (> 1 ms) widens affinity off the contended L3 domain.
-            long severeThreshold = Stopwatch.Frequency / 250;   // 4.0 ms
-            long moderateThreshold = Stopwatch.Frequency / 1000; // 1.0 ms
-            long quietThreshold = Stopwatch.Frequency / 4000;   // 0.25 ms
+            // Detect genuine OS preemption (>2 ms) at dispatch, wave completion skew, or barrier waits.
+            // Require a short quiet streak before re-confining so affinities do not thrash under load.
+            long severeThreshold = Stopwatch.Frequency / 200;   // 5.0 ms
+            long moderateThreshold = Stopwatch.Frequency / 500; // 2.0 ms
+            long quietThreshold = Stopwatch.Frequency / 1000;   // 1.0 ms
 
+            long now = Stopwatch.GetTimestamp();
+            long worstSkew = maxStartLatencyTicks > endSkewTicks ? maxStartLatencyTicks : endSkewTicks;
             int level = _contentionLevel;
-            if (maxStartLatencyTicks > severeThreshold)
+            if (worstSkew > severeThreshold || barrierStalls >= 2)
             {
-                level = Math.Min(6, level + 2);
+                level = Math.Min(4, level + 2);
                 _widenedForContention = true;
+                _widenedUntilTicks = now + (Stopwatch.Frequency / 2); // 500 ms minimum widened hold prevents thrashing
+                _quietStreak = 0;
             }
-            else if (maxStartLatencyTicks > moderateThreshold)
+            else if (worstSkew > moderateThreshold || barrierStalls > 0)
             {
-                if (level < 6) level++;
-                if (level >= 2) _widenedForContention = true;
+                if (level < 4) level++;
+                if (level >= 2)
+                {
+                    _widenedForContention = true;
+                    _widenedUntilTicks = now + (Stopwatch.Frequency / 2);
+                }
+                _quietStreak = 0;
             }
-            else if (maxStartLatencyTicks < quietThreshold && level > 0)
+            else if (worstSkew < quietThreshold && barrierStalls == 0 && level > 0)
             {
-                level--;
-                if (level == 0) _widenedForContention = false;
+                if (now >= _widenedUntilTicks && ++_quietStreak >= 2)
+                {
+                    level--;
+                    _quietStreak = 0;
+                    if (level == 0) _widenedForContention = false;
+                }
+            }
+            else if (level == 0)
+            {
+                _quietStreak = 0;
             }
             Volatile.Write(ref _contentionLevel, level);
         }
@@ -362,6 +393,7 @@ internal static class AdaptiveShardExecutor
                     }
                 }
 
+                slot.EndTimestamp = Stopwatch.GetTimestamp();
                 if (Interlocked.Decrement(ref _remaining) == 0)
                 {
                     if (Volatile.Read(ref _callerWaiting) != 0)
@@ -372,6 +404,10 @@ internal static class AdaptiveShardExecutor
     }
 
     private static WorkerPool? s_pool;
+    private static long s_barrierStallCount;
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void RecordBarrierStall() => Interlocked.Increment(ref s_barrierStallCount);
 
     private static WorkerPool Pool
     {
@@ -456,18 +492,19 @@ internal static class AdaptiveShardExecutor
             int spins = 0;
             while (Volatile.Read(ref _sense) != nextSense)
             {
-                if (spins < 40)
+                if (spins < 160)
                 {
                     Thread.SpinWait(8);
                     spins++;
                 }
-                else if (spins < 48)
+                else if (spins < 176)
                 {
                     Thread.Yield();
                     spins++;
                 }
                 else
                 {
+                    long waitStart = Stopwatch.GetTimestamp();
                     lock (_waitLock)
                     {
                         Interlocked.Increment(ref _waiters);
@@ -481,6 +518,8 @@ internal static class AdaptiveShardExecutor
                             Interlocked.Decrement(ref _waiters);
                         }
                     }
+                    if (Stopwatch.GetTimestamp() - waitStart > Stopwatch.Frequency / 500)
+                        RecordBarrierStall();
                     return;
                 }
             }
