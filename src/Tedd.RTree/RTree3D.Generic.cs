@@ -452,7 +452,7 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
         inner.MaxX == outer.MaxX || inner.MaxY == outer.MaxY || inner.MaxZ == outer.MaxZ;
 
     /// <summary>Builds a packed tree from a batch. The tree must be empty; later individual updates are allowed.</summary>
-    /// <remarks>Uses three-axis Morton ordering and bottom-up packing. Input order is not modified.</remarks>
+    /// <remarks>Uses three-axis Hilbert ordering and bottom-up packing. Input order is not modified.</remarks>
     public void BulkLoad(IReadOnlyList<SpatialEntry3D<TCoordinate, T>> items)
         => BulkLoadCore(items, null);
 

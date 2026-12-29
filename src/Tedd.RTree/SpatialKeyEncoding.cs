@@ -125,7 +125,7 @@ internal static class SpatialKeyEncoding
         for (nuint i = 0; i < (nuint)len; i++)
         {
             Box<TCoordinate> b = Unsafe.Add(ref src, i).Bounds;
-            Unsafe.Add(ref kr, i) = SpatialOrder3D.Morton(
+            Unsafe.Add(ref kr, i) = SpatialOrder3D.Hilbert(
                 axisX.Center(b.MinX, b.MaxX),
                 axisY.Center(b.MinY, b.MaxY),
                 axisZ.Center(b.MinZ, b.MaxZ));
@@ -184,7 +184,7 @@ internal static class SpatialKeyEncoding
                 out Vector128<uint> ix0, out Vector128<uint> iy0, out Vector128<uint> iz0);
             Quantize4Box3DInt(ref src, u + 4, vOrigX, vOrigY, vOrigZ, vScaleX, vScaleY, vScaleZ, vZero, vMax,
                 out Vector128<uint> ix1, out Vector128<uint> iy1, out Vector128<uint> iz1);
-            SpatialOrder3D.Morton(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
+            SpatialOrder3D.Hilbert(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
                 .StoreUnsafe(ref kr, u);
         }
 
@@ -195,7 +195,7 @@ internal static class SpatialKeyEncoding
             uint ix = (uint)Math.Clamp(((double)b.MinX + b.MaxX - origX) * scaleX, 0.0, 1023.0);
             uint iy = (uint)Math.Clamp(((double)b.MinY + b.MaxY - origY) * scaleY, 0.0, 1023.0);
             uint iz = (uint)Math.Clamp(((double)b.MinZ + b.MaxZ - origZ) * scaleZ, 0.0, 1023.0);
-            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Morton(ix, iy, iz);
+            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Hilbert(ix, iy, iz);
         }
     }
 
@@ -272,7 +272,7 @@ internal static class SpatialKeyEncoding
                 out Vector128<uint> ix0, out Vector128<uint> iy0, out Vector128<uint> iz0);
             Quantize4Box3DFloat(ref src, u + 4, vQuarter, vOrigX, vOrigY, vOrigZ, vScaleX, vScaleY, vScaleZ, vZero, vMax,
                 out Vector128<uint> ix1, out Vector128<uint> iy1, out Vector128<uint> iz1);
-            SpatialOrder3D.Morton(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
+            SpatialOrder3D.Hilbert(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
                 .StoreUnsafe(ref kr, u);
         }
 
@@ -283,7 +283,7 @@ internal static class SpatialKeyEncoding
             uint ix = (uint)Math.Clamp((b.MinX * 0.25 + b.MaxX * 0.25 - origX) * scaleX, 0.0, 1023.0);
             uint iy = (uint)Math.Clamp((b.MinY * 0.25 + b.MaxY * 0.25 - origY) * scaleY, 0.0, 1023.0);
             uint iz = (uint)Math.Clamp((b.MinZ * 0.25 + b.MaxZ * 0.25 - origZ) * scaleZ, 0.0, 1023.0);
-            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Morton(ix, iy, iz);
+            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Hilbert(ix, iy, iz);
         }
     }
 
@@ -361,7 +361,7 @@ internal static class SpatialKeyEncoding
                 out Vector128<uint> ix0, out Vector128<uint> iy0, out Vector128<uint> iz0);
             Quantize4Box3DDouble(ref src, u + 4, vQuarter, vOrigX, vOrigY, vOrigZ, vScaleX, vScaleY, vScaleZ, vZero, vMax,
                 out Vector128<uint> ix1, out Vector128<uint> iy1, out Vector128<uint> iz1);
-            SpatialOrder3D.Morton(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
+            SpatialOrder3D.Hilbert(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
                 .StoreUnsafe(ref kr, u);
         }
 
@@ -372,7 +372,7 @@ internal static class SpatialKeyEncoding
             uint ix = (uint)Math.Clamp((b.MinX * 0.25 + b.MaxX * 0.25 - origX) * scaleX, 0.0, 1023.0);
             uint iy = (uint)Math.Clamp((b.MinY * 0.25 + b.MaxY * 0.25 - origY) * scaleY, 0.0, 1023.0);
             uint iz = (uint)Math.Clamp((b.MinZ * 0.25 + b.MaxZ * 0.25 - origZ) * scaleZ, 0.0, 1023.0);
-            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Morton(ix, iy, iz);
+            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Hilbert(ix, iy, iz);
         }
     }
 
@@ -423,7 +423,7 @@ internal static class SpatialKeyEncoding
         for (nuint i = 0; i < (nuint)items.Length; i++)
         {
             Box<TCoordinate> b = Unsafe.Add(ref src, i).Bounds;
-            Unsafe.Add(ref kr, i) = SpatialOrder3D.Morton(
+            Unsafe.Add(ref kr, i) = SpatialOrder3D.Hilbert(
                 axisX.Center(b.MinX, b.MaxX), axisY.Center(b.MinY, b.MaxY), axisZ.Center(b.MinZ, b.MaxZ));
         }
     }
@@ -682,7 +682,7 @@ internal static class SpatialKeyEncoding
                 out Vector128<uint> ix0, out Vector128<uint> iy0, out Vector128<uint> iz0);
             Quantize4Box3DLong(ref src, u + 4, vExtMinX, vExtMinY, vExtMinZ, vBias, vBiasD, vScaleX, vScaleY, vScaleZ, vZero, vMax,
                 out Vector128<uint> ix1, out Vector128<uint> iy1, out Vector128<uint> iz1);
-            SpatialOrder3D.Morton(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
+            SpatialOrder3D.Hilbert(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
                 .StoreUnsafe(ref kr, u);
         }
         for (; i < len; i++)
@@ -692,7 +692,7 @@ internal static class SpatialKeyEncoding
             uint ix = (uint)Math.Clamp((double)(unchecked((ulong)(b.MinX - ext.MinX)) + unchecked((ulong)(b.MaxX - ext.MinX))) * scaleX, 0.0, 1023.0);
             uint iy = (uint)Math.Clamp((double)(unchecked((ulong)(b.MinY - ext.MinY)) + unchecked((ulong)(b.MaxY - ext.MinY))) * scaleY, 0.0, 1023.0);
             uint iz = (uint)Math.Clamp((double)(unchecked((ulong)(b.MinZ - ext.MinZ)) + unchecked((ulong)(b.MaxZ - ext.MinZ))) * scaleZ, 0.0, 1023.0);
-            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Morton(ix, iy, iz);
+            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Hilbert(ix, iy, iz);
         }
         return true;
     }
