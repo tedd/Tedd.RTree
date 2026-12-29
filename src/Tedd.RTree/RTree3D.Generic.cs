@@ -977,13 +977,29 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    found += BitOperations.PopCount(hit);
-                    do
+                    int hits = BitOperations.PopCount(hit);
+                    found += hits;
+                    int oldCount = results.Count;
+                    CollectionsMarshal.SetCount(results, oldCount + hits);
+                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
+                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
+                    if (hit == 0xFFFFu)
                     {
-                        nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
-                        hit &= hit - 1;
-                        results.Add(Unsafe.Add(ref valsRef, valBase + bit));
-                    } while (hit != 0);
+                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
+                        else
+                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
+                    }
+                    else
+                    {
+                        nuint outIdx = 0;
+                        do
+                        {
+                            nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                            hit &= hit - 1;
+                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
+                        } while (hit != 0);
+                    }
                 }
                 else
                 {
@@ -1104,13 +1120,29 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    found += BitOperations.PopCount(hit);
-                    do
+                    int hits = BitOperations.PopCount(hit);
+                    found += hits;
+                    int oldCount = results.Count;
+                    CollectionsMarshal.SetCount(results, oldCount + hits);
+                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
+                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
+                    if (hit == 0xFFFFu)
                     {
-                        nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
-                        hit &= hit - 1;
-                        results.Add(Unsafe.Add(ref valsRef, valBase + bit));
-                    } while (hit != 0);
+                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
+                        else
+                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
+                    }
+                    else
+                    {
+                        nuint outIdx = 0;
+                        do
+                        {
+                            nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                            hit &= hit - 1;
+                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
+                        } while (hit != 0);
+                    }
                 }
                 else
                 {
@@ -1223,13 +1255,29 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    found += BitOperations.PopCount(hit);
-                    do
+                    int hits = BitOperations.PopCount(hit);
+                    found += hits;
+                    int oldCount = results.Count;
+                    CollectionsMarshal.SetCount(results, oldCount + hits);
+                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
+                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
+                    if (hit == 0xFFFFu)
                     {
-                        nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
-                        hit &= hit - 1;
-                        results.Add(Unsafe.Add(ref valsRef, valBase + bit));
-                    } while (hit != 0);
+                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
+                        else
+                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
+                    }
+                    else
+                    {
+                        nuint outIdx = 0;
+                        do
+                        {
+                            nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                            hit &= hit - 1;
+                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
+                        } while (hit != 0);
+                    }
                 }
                 else
                 {
@@ -1337,13 +1385,29 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    found += BitOperations.PopCount(hit);
-                    do
+                    int hits = BitOperations.PopCount(hit);
+                    found += hits;
+                    int oldCount = results.Count;
+                    CollectionsMarshal.SetCount(results, oldCount + hits);
+                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
+                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
+                    if (hit == 0xFFFFu)
                     {
-                        nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
-                        hit &= hit - 1;
-                        results.Add(Unsafe.Add(ref valsRef, valBase + bit));
-                    } while (hit != 0);
+                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
+                        else
+                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
+                    }
+                    else
+                    {
+                        nuint outIdx = 0;
+                        do
+                        {
+                            nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                            hit &= hit - 1;
+                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
+                        } while (hit != 0);
+                    }
                 }
                 else
                 {
