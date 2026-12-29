@@ -57,6 +57,11 @@ internal static class SpatialKeyEncoding
             FillKeys2DDoubleAvx2(items, keys, in extent);
             return;
         }
+        if (Avx2.IsSupported && typeof(TCoordinate) == typeof(long) && len >= 8)
+        {
+            if (TryFillKeys2DLongAvx2(items, keys, in extent))
+                return;
+        }
 
         var axisX = new SpatialKeyAxis<TCoordinate>(extent.MinX, extent.MaxX, 65535);
         var axisY = new SpatialKeyAxis<TCoordinate>(extent.MinY, extent.MaxY, 65535);
@@ -105,6 +110,11 @@ internal static class SpatialKeyEncoding
         {
             FillKeys3DDoubleAvx2(items, keys, in extent);
             return;
+        }
+        if (Avx2.IsSupported && typeof(TCoordinate) == typeof(long) && len >= 8)
+        {
+            if (TryFillKeys3DLongAvx2(items, keys, in extent))
+                return;
         }
 
         var axisX = new SpatialKeyAxis<TCoordinate>(extent.MinX, extent.MaxX, 1023);
@@ -628,6 +638,170 @@ internal static class SpatialKeyEncoding
 
         var x = Avx.Min(Avx.Max((minX * vQuarter + maxX * vQuarter - vOrigX) * vScaleX, vZero), vMax);
         var y = Avx.Min(Avx.Max((minY * vQuarter + maxY * vQuarter - vOrigY) * vScaleY, vZero), vMax);
+        ix = Avx.ConvertToVector128Int32WithTruncation(x).AsUInt32();
+        iy = Avx.ConvertToVector128Int32WithTruncation(y).AsUInt32();
+    }
+
+    private const ulong MaxFastLongWidth = (1UL << 51) - 1UL;
+    private const long DoubleBiasBits = 0x4330_0000_0000_0000L; // 2^52
+    private const double DoubleBiasValue = 4503599627370496.0;
+
+    private static bool TryFillKeys3DLongAvx2<TCoordinate, T>(
+        ReadOnlySpan<SpatialEntry3D<TCoordinate, T>> items, Span<uint> keys, in Box<TCoordinate> extent)
+        where TCoordinate : struct, INumber<TCoordinate>
+    {
+        Box<long> ext = Unsafe.As<Box<TCoordinate>, Box<long>>(ref Unsafe.AsRef(in extent));
+        ulong widthX = unchecked((ulong)(ext.MaxX - ext.MinX));
+        ulong widthY = unchecked((ulong)(ext.MaxY - ext.MinY));
+        ulong widthZ = unchecked((ulong)(ext.MaxZ - ext.MinZ));
+        if ((widthX | widthY | widthZ) > MaxFastLongWidth)
+            return false;
+
+        double scaleX = widthX > 0 ? 1023.0 / (2.0 * widthX) : 0.0;
+        double scaleY = widthY > 0 ? 1023.0 / (2.0 * widthY) : 0.0;
+        double scaleZ = widthZ > 0 ? 1023.0 / (2.0 * widthZ) : 0.0;
+
+        var vExtMinX = Vector256.Create(ext.MinX);
+        var vExtMinY = Vector256.Create(ext.MinY);
+        var vExtMinZ = Vector256.Create(ext.MinZ);
+        var vBias = Vector256.Create(DoubleBiasBits);
+        var vBiasD = Vector256.Create(DoubleBiasValue);
+        var vScaleX = Vector256.Create(scaleX);
+        var vScaleY = Vector256.Create(scaleY);
+        var vScaleZ = Vector256.Create(scaleZ);
+        var vZero = Vector256<double>.Zero;
+        var vMax = Vector256.Create(1023.0);
+
+        ref SpatialEntry3D<TCoordinate, T> src = ref MemoryMarshal.GetReference(items);
+        ref uint kr = ref MemoryMarshal.GetReference(keys);
+        int len = items.Length, end = len & ~7, i = 0;
+        for (; i < end; i += 8)
+        {
+            nuint u = (nuint)i;
+            Quantize4Box3DLong(ref src, u, vExtMinX, vExtMinY, vExtMinZ, vBias, vBiasD, vScaleX, vScaleY, vScaleZ, vZero, vMax,
+                out Vector128<uint> ix0, out Vector128<uint> iy0, out Vector128<uint> iz0);
+            Quantize4Box3DLong(ref src, u + 4, vExtMinX, vExtMinY, vExtMinZ, vBias, vBiasD, vScaleX, vScaleY, vScaleZ, vZero, vMax,
+                out Vector128<uint> ix1, out Vector128<uint> iy1, out Vector128<uint> iz1);
+            SpatialOrder3D.Morton(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1), Vector256.Create(iz0, iz1))
+                .StoreUnsafe(ref kr, u);
+        }
+        for (; i < len; i++)
+        {
+            Box<TCoordinate> bc = Unsafe.Add(ref src, (nuint)i).Bounds;
+            Box<long> b = Unsafe.As<Box<TCoordinate>, Box<long>>(ref bc);
+            uint ix = (uint)Math.Clamp((double)(unchecked((ulong)(b.MinX - ext.MinX)) + unchecked((ulong)(b.MaxX - ext.MinX))) * scaleX, 0.0, 1023.0);
+            uint iy = (uint)Math.Clamp((double)(unchecked((ulong)(b.MinY - ext.MinY)) + unchecked((ulong)(b.MaxY - ext.MinY))) * scaleY, 0.0, 1023.0);
+            uint iz = (uint)Math.Clamp((double)(unchecked((ulong)(b.MinZ - ext.MinZ)) + unchecked((ulong)(b.MaxZ - ext.MinZ))) * scaleZ, 0.0, 1023.0);
+            Unsafe.Add(ref kr, (nuint)i) = SpatialOrder3D.Morton(ix, iy, iz);
+        }
+        return true;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void Quantize4Box3DLong<TCoordinate, T>(
+        ref SpatialEntry3D<TCoordinate, T> src, nuint u,
+        Vector256<long> vExtMinX, Vector256<long> vExtMinY, Vector256<long> vExtMinZ,
+        Vector256<long> vBias, Vector256<double> vBiasD,
+        Vector256<double> vScaleX, Vector256<double> vScaleY, Vector256<double> vScaleZ,
+        Vector256<double> vZero, Vector256<double> vMax,
+        out Vector128<uint> ix, out Vector128<uint> iy, out Vector128<uint> iz)
+        where TCoordinate : struct, INumber<TCoordinate>
+    {
+        Box<TCoordinate> c0 = Unsafe.Add(ref src, u).Bounds;
+        Box<TCoordinate> c1 = Unsafe.Add(ref src, u + 1).Bounds;
+        Box<TCoordinate> c2 = Unsafe.Add(ref src, u + 2).Bounds;
+        Box<TCoordinate> c3 = Unsafe.Add(ref src, u + 3).Bounds;
+        Box<long> b0 = Unsafe.As<Box<TCoordinate>, Box<long>>(ref c0);
+        Box<long> b1 = Unsafe.As<Box<TCoordinate>, Box<long>>(ref c1);
+        Box<long> b2 = Unsafe.As<Box<TCoordinate>, Box<long>>(ref c2);
+        Box<long> b3 = Unsafe.As<Box<TCoordinate>, Box<long>>(ref c3);
+
+        var sumX = Avx2.Add(Avx2.Subtract(Vector256.Create(b0.MinX, b1.MinX, b2.MinX, b3.MinX), vExtMinX),
+                            Avx2.Subtract(Vector256.Create(b0.MaxX, b1.MaxX, b2.MaxX, b3.MaxX), vExtMinX));
+        var sumY = Avx2.Add(Avx2.Subtract(Vector256.Create(b0.MinY, b1.MinY, b2.MinY, b3.MinY), vExtMinY),
+                            Avx2.Subtract(Vector256.Create(b0.MaxY, b1.MaxY, b2.MaxY, b3.MaxY), vExtMinY));
+        var sumZ = Avx2.Add(Avx2.Subtract(Vector256.Create(b0.MinZ, b1.MinZ, b2.MinZ, b3.MinZ), vExtMinZ),
+                            Avx2.Subtract(Vector256.Create(b0.MaxZ, b1.MaxZ, b2.MaxZ, b3.MaxZ), vExtMinZ));
+
+        var x = Avx.Min(Avx.Max(Avx.Subtract(Avx2.Or(sumX, vBias).AsDouble(), vBiasD) * vScaleX, vZero), vMax);
+        var y = Avx.Min(Avx.Max(Avx.Subtract(Avx2.Or(sumY, vBias).AsDouble(), vBiasD) * vScaleY, vZero), vMax);
+        var z = Avx.Min(Avx.Max(Avx.Subtract(Avx2.Or(sumZ, vBias).AsDouble(), vBiasD) * vScaleZ, vZero), vMax);
+
+        ix = Avx.ConvertToVector128Int32WithTruncation(x).AsUInt32();
+        iy = Avx.ConvertToVector128Int32WithTruncation(y).AsUInt32();
+        iz = Avx.ConvertToVector128Int32WithTruncation(z).AsUInt32();
+    }
+
+    private static bool TryFillKeys2DLongAvx2<TCoordinate, T>(
+        ReadOnlySpan<SpatialEntry2D<TCoordinate, T>> items, Span<uint> keys, in Rectangle2D<TCoordinate> extent)
+        where TCoordinate : struct, INumber<TCoordinate>
+    {
+        Rectangle2D<long> ext = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<long>>(ref Unsafe.AsRef(in extent));
+        ulong widthX = unchecked((ulong)(ext.MaxX - ext.MinX));
+        ulong widthY = unchecked((ulong)(ext.MaxY - ext.MinY));
+        if ((widthX | widthY) > MaxFastLongWidth)
+            return false;
+
+        double scaleX = widthX > 0 ? 65535.0 / (2.0 * widthX) : 0.0;
+        double scaleY = widthY > 0 ? 65535.0 / (2.0 * widthY) : 0.0;
+
+        var vExtMinX = Vector256.Create(ext.MinX);
+        var vExtMinY = Vector256.Create(ext.MinY);
+        var vBias = Vector256.Create(DoubleBiasBits);
+        var vBiasD = Vector256.Create(DoubleBiasValue);
+        var vScaleX = Vector256.Create(scaleX);
+        var vScaleY = Vector256.Create(scaleY);
+        var vZero = Vector256<double>.Zero;
+        var vMax = Vector256.Create(65535.0);
+
+        ref SpatialEntry2D<TCoordinate, T> src = ref MemoryMarshal.GetReference(items);
+        ref uint kr = ref MemoryMarshal.GetReference(keys);
+        int len = items.Length, end = len & ~7, i = 0;
+        for (; i < end; i += 8)
+        {
+            nuint u = (nuint)i;
+            Quantize4Rect2DLong(ref src, u, vExtMinX, vExtMinY, vBias, vBiasD, vScaleX, vScaleY, vZero, vMax, out Vector128<uint> ix0, out Vector128<uint> iy0);
+            Quantize4Rect2DLong(ref src, u + 4, vExtMinX, vExtMinY, vBias, vBiasD, vScaleX, vScaleY, vZero, vMax, out Vector128<uint> ix1, out Vector128<uint> iy1);
+            PackedHilbertOrder.Encode(Vector256.Create(ix0, ix1), Vector256.Create(iy0, iy1)).StoreUnsafe(ref kr, u);
+        }
+        for (; i < len; i++)
+        {
+            Rectangle2D<TCoordinate> rc = Unsafe.Add(ref src, (nuint)i).Bounds;
+            Rectangle2D<long> b = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<long>>(ref rc);
+            uint ix = (uint)Math.Clamp((double)(unchecked((ulong)(b.MinX - ext.MinX)) + unchecked((ulong)(b.MaxX - ext.MinX))) * scaleX, 0.0, 65535.0);
+            uint iy = (uint)Math.Clamp((double)(unchecked((ulong)(b.MinY - ext.MinY)) + unchecked((ulong)(b.MaxY - ext.MinY))) * scaleY, 0.0, 65535.0);
+            Unsafe.Add(ref kr, (nuint)i) = HilbertOrder.Encode(ix, iy);
+        }
+        return true;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void Quantize4Rect2DLong<TCoordinate, T>(
+        ref SpatialEntry2D<TCoordinate, T> src, nuint u,
+        Vector256<long> vExtMinX, Vector256<long> vExtMinY,
+        Vector256<long> vBias, Vector256<double> vBiasD,
+        Vector256<double> vScaleX, Vector256<double> vScaleY,
+        Vector256<double> vZero, Vector256<double> vMax,
+        out Vector128<uint> ix, out Vector128<uint> iy)
+        where TCoordinate : struct, INumber<TCoordinate>
+    {
+        Rectangle2D<TCoordinate> c0 = Unsafe.Add(ref src, u).Bounds;
+        Rectangle2D<TCoordinate> c1 = Unsafe.Add(ref src, u + 1).Bounds;
+        Rectangle2D<TCoordinate> c2 = Unsafe.Add(ref src, u + 2).Bounds;
+        Rectangle2D<TCoordinate> c3 = Unsafe.Add(ref src, u + 3).Bounds;
+        Rectangle2D<long> b0 = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<long>>(ref c0);
+        Rectangle2D<long> b1 = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<long>>(ref c1);
+        Rectangle2D<long> b2 = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<long>>(ref c2);
+        Rectangle2D<long> b3 = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<long>>(ref c3);
+
+        var sumX = Avx2.Add(Avx2.Subtract(Vector256.Create(b0.MinX, b1.MinX, b2.MinX, b3.MinX), vExtMinX),
+                            Avx2.Subtract(Vector256.Create(b0.MaxX, b1.MaxX, b2.MaxX, b3.MaxX), vExtMinX));
+        var sumY = Avx2.Add(Avx2.Subtract(Vector256.Create(b0.MinY, b1.MinY, b2.MinY, b3.MinY), vExtMinY),
+                            Avx2.Subtract(Vector256.Create(b0.MaxY, b1.MaxY, b2.MaxY, b3.MaxY), vExtMinY));
+
+        var x = Avx.Min(Avx.Max(Avx.Subtract(Avx2.Or(sumX, vBias).AsDouble(), vBiasD) * vScaleX, vZero), vMax);
+        var y = Avx.Min(Avx.Max(Avx.Subtract(Avx2.Or(sumY, vBias).AsDouble(), vBiasD) * vScaleY, vZero), vMax);
+
         ix = Avx.ConvertToVector128Int32WithTruncation(x).AsUInt32();
         iy = Avx.ConvertToVector128Int32WithTruncation(y).AsUInt32();
     }
