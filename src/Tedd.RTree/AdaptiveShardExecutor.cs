@@ -50,6 +50,7 @@ internal static class AdaptiveShardExecutor
         private int _callerWaiting;
         private int _generation;
         private int _remaining;
+        private uint _startedMask;
         private Exception? _firstError;
 
         // 3-tier dynamic load adaptation & hysteresis state.
@@ -73,22 +74,25 @@ internal static class AdaptiveShardExecutor
             _slots = new WorkerSlot[_maxWorkers];
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private void EnsureWorkersStarted(int startIndex, int count)
         {
             for (int w = startIndex; w < count; w++)
             {
                 if (_threads[w] is not null) continue;
-                int workerId = w;
                 _slots[w].WakeEvent = new ManualResetEventSlim(false, spinCount: 10);
-                var t = new Thread(() => WorkerLoop(workerId))
+                var t = new Thread(StartWorker)
                 {
                     IsBackground = true,
-                    Name = $"Tedd.RTree.Shard-{workerId}"
+                    Name = $"Tedd.RTree.Shard-{w}"
                 };
                 _threads[w] = t;
-                t.Start();
+                _startedMask |= 1u << w;
+                t.Start(w);
             }
         }
+
+        private void StartWorker(object? state) => WorkerLoop((int)state!);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal int ChooseWorkerCount(int workUnits, int minUnitsPerWorker, bool allowMultiL3, bool physicalCoresOnly = true, bool isBarrierHeavy = false)
@@ -155,7 +159,9 @@ internal static class AdaptiveShardExecutor
                 int bgStart = offloadShard0 ? 0 : 1;
                 int bgWorkers = count - bgStart;
 
-                EnsureWorkersStarted(bgStart, count);
+                uint neededMask = (count == 32 ? uint.MaxValue : ((1u << count) - 1u)) & (bgStart == 0 ? uint.MaxValue : ~1u);
+                if ((_startedMask & neededMask) != neededMask)
+                    EnsureWorkersStarted(bgStart, count);
 
                 int nextGen = _generation + 1;
                 _generation = nextGen;
