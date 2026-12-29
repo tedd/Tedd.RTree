@@ -371,3 +371,212 @@ internal struct BoxBlock4
         return (uint)Avx.MoveMask(Avx.And(eqX, eqY));
     }
 }
+
+/// <summary>
+/// 128-byte AoSoA block storing 8 conservative outward-rounded float branch envelopes across 2 cache lines:
+/// MinX[0..7], MaxX[0..7] on line 0 and MinY[0..7], MaxY[0..7] on line 1.
+/// Unused tail lanes are filled with float.NaN so IEEE-754 ordered comparisons never match any query
+/// (including +/-Infinity) and VMINPS/VMAXPS with loaded lane first ignore NaN lanes during union.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct BranchBlock8
+{
+    public float MinX0, MinX1, MinX2, MinX3, MinX4, MinX5, MinX6, MinX7;
+    public float MaxX0, MaxX1, MaxX2, MaxX3, MaxX4, MaxX5, MaxX6, MaxX7;
+    public float MinY0, MinY1, MinY2, MinY3, MinY4, MinY5, MinY6, MinY7;
+    public float MaxY0, MaxY1, MaxY2, MaxY3, MaxY4, MaxY5, MaxY6, MaxY7;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static float RoundDown(double v)
+    {
+        float f = (float)v;
+        if ((double)f > v) f = MathF.BitDecrement(f);
+        return f;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static float RoundUp(double v)
+    {
+        float f = (float)v;
+        if ((double)f < v) f = MathF.BitIncrement(f);
+        return f;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static void FillEmpty(ref BranchBlock8 blk)
+    {
+        if (Avx.IsSupported)
+        {
+            var nan = Vector256.Create(float.NaN);
+            ref float p = ref blk.MinX0;
+            nan.StoreUnsafe(ref p, 0);
+            nan.StoreUnsafe(ref p, 8);
+            nan.StoreUnsafe(ref p, 16);
+            nan.StoreUnsafe(ref p, 24);
+        }
+        else
+        {
+            ref float p = ref blk.MinX0;
+            for (nuint i = 0; i < 32; i++) Unsafe.Add(ref p, i) = float.NaN;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static void Union2Blocks(
+        ref BranchBlock8 b0,
+        out float minX, out float maxX, out float minY, out float maxY)
+    {
+        if (Avx.IsSupported)
+        {
+            var posInf = Vector256.Create(float.PositiveInfinity);
+            var negInf = Vector256.Create(float.NegativeInfinity);
+            ref float p0 = ref b0.MinX0;
+            ref float p1 = ref Unsafe.Add(ref b0, 1).MinX0;
+
+            // Loaded vector FIRST so VMINPS/VMAXPS ignores NaN sentinel lanes (SIMD-11).
+            var vMinX = Avx.Min(Vector256.LoadUnsafe(ref p1, 0), Avx.Min(Vector256.LoadUnsafe(ref p0, 0), posInf));
+            var vMaxX = Avx.Max(Vector256.LoadUnsafe(ref p1, 8), Avx.Max(Vector256.LoadUnsafe(ref p0, 8), negInf));
+            var vMinY = Avx.Min(Vector256.LoadUnsafe(ref p1, 16), Avx.Min(Vector256.LoadUnsafe(ref p0, 16), posInf));
+            var vMaxY = Avx.Max(Vector256.LoadUnsafe(ref p1, 24), Avx.Max(Vector256.LoadUnsafe(ref p0, 24), negInf));
+
+            minX = HorizontalMinFloat(vMinX);
+            maxX = HorizontalMaxFloat(vMaxX);
+            minY = HorizontalMinFloat(vMinY);
+            maxY = HorizontalMaxFloat(vMaxY);
+            return;
+        }
+
+        float x0 = float.PositiveInfinity, x1 = float.NegativeInfinity;
+        float y0 = float.PositiveInfinity, y1 = float.NegativeInfinity;
+        for (nuint b = 0; b < 2; b++)
+        {
+            ref float p = ref Unsafe.Add(ref b0, b).MinX0;
+            for (nuint lane = 0; lane < 8; lane++)
+            {
+                float lx0 = Unsafe.Add(ref p, lane);
+                float lx1 = Unsafe.Add(ref p, lane + 8);
+                float ly0 = Unsafe.Add(ref p, lane + 16);
+                float ly1 = Unsafe.Add(ref p, lane + 24);
+                if (lx0 < x0) x0 = lx0;
+                if (lx1 > x1) x1 = lx1;
+                if (ly0 < y0) y0 = ly0;
+                if (ly1 > y1) y1 = ly1;
+            }
+        }
+        minX = x0; maxX = x1; minY = y0; maxY = y1;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static float HorizontalMinFloat(Vector256<float> v)
+    {
+        Vector128<float> lo = Sse.Min(v.GetLower(), v.GetUpper());
+        lo = Sse.Min(lo, Sse.MoveHighToLow(lo, lo));
+        lo = Sse.MinScalar(lo, Sse.Shuffle(lo, lo, 0x55));
+        return lo.ToScalar();
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static float HorizontalMaxFloat(Vector256<float> v)
+    {
+        Vector128<float> lo = Sse.Max(v.GetLower(), v.GetUpper());
+        lo = Sse.Max(lo, Sse.MoveHighToLow(lo, lo));
+        lo = Sse.MaxScalar(lo, Sse.Shuffle(lo, lo, 0x55));
+        return lo.ToScalar();
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static uint Test2Blocks(
+        ref BranchBlock8 b0,
+        Vector256<float> vqMinXDn, Vector256<float> vqMaxXUp,
+        Vector256<float> vqMinYDn, Vector256<float> vqMaxYUp)
+    {
+        if (Avx.IsSupported)
+        {
+            ref float p0 = ref b0.MinX0;
+            Vector256<float> hitX0 = Avx.And(
+                Avx.CompareGreaterThanOrEqual(vqMaxXUp, Vector256.LoadUnsafe(ref p0, 0)),
+                Avx.CompareLessThanOrEqual(vqMinXDn, Vector256.LoadUnsafe(ref p0, 8)));
+            Vector256<float> hitY0 = Avx.And(
+                Avx.CompareGreaterThanOrEqual(vqMaxYUp, Vector256.LoadUnsafe(ref p0, 16)),
+                Avx.CompareLessThanOrEqual(vqMinYDn, Vector256.LoadUnsafe(ref p0, 24)));
+            uint m = (uint)Avx.MoveMask(Avx.And(hitX0, hitY0));
+
+            ref float p1 = ref Unsafe.Add(ref b0, 1).MinX0;
+            Vector256<float> hitX1 = Avx.And(
+                Avx.CompareGreaterThanOrEqual(vqMaxXUp, Vector256.LoadUnsafe(ref p1, 0)),
+                Avx.CompareLessThanOrEqual(vqMinXDn, Vector256.LoadUnsafe(ref p1, 8)));
+            Vector256<float> hitY1 = Avx.And(
+                Avx.CompareGreaterThanOrEqual(vqMaxYUp, Vector256.LoadUnsafe(ref p1, 16)),
+                Avx.CompareLessThanOrEqual(vqMinYDn, Vector256.LoadUnsafe(ref p1, 24)));
+            return m | ((uint)Avx.MoveMask(Avx.And(hitX1, hitY1)) << 8);
+        }
+
+        float qMinX = vqMinXDn.ToScalar(), qMaxX = vqMaxXUp.ToScalar(), qMinY = vqMinYDn.ToScalar(), qMaxY = vqMaxYUp.ToScalar();
+        uint sm = 0;
+        for (nuint b = 0; b < 2; b++)
+        {
+            ref float p = ref Unsafe.Add(ref b0, b).MinX0;
+            int shift = (int)(b << 3);
+            for (nuint lane = 0; lane < 8; lane++)
+            {
+                if (Unsafe.Add(ref p, lane) <= qMaxX &&
+                    Unsafe.Add(ref p, lane + 8) >= qMinX &&
+                    Unsafe.Add(ref p, lane + 16) <= qMaxY &&
+                    Unsafe.Add(ref p, lane + 24) >= qMinY)
+                    sm |= 1u << (shift + (int)lane);
+            }
+        }
+        return sm;
+    }
+
+    // Returns 16-bit mask of widened branch boxes STRICTLY CONTAINED BY the shrunk float query box
+    // (qMinXUp <= b.MinX && qMaxXDn >= b.MaxX && qMinYUp <= b.MinY && qMaxYDn >= b.MaxY).
+    // Guarantees zero false positives for exact double containment; NaN sentinel lanes return 0.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static uint Test2BlocksContainedBy(
+        ref BranchBlock8 b0,
+        float qMinXUp, float qMaxXDn, float qMinYUp, float qMaxYDn)
+    {
+        if (Avx.IsSupported)
+        {
+            var vqMinX = Vector256.Create(qMinXUp);
+            var vqMaxX = Vector256.Create(qMaxXDn);
+            var vqMinY = Vector256.Create(qMinYUp);
+            var vqMaxY = Vector256.Create(qMaxYDn);
+
+            ref float p0 = ref b0.MinX0;
+            Vector256<float> cX0 = Avx.And(
+                Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref p0, 0)),
+                Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref p0, 8)));
+            Vector256<float> cY0 = Avx.And(
+                Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref p0, 16)),
+                Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref p0, 24)));
+            uint m = (uint)Avx.MoveMask(Avx.And(cX0, cY0));
+
+            ref float p1 = ref Unsafe.Add(ref b0, 1).MinX0;
+            Vector256<float> cX1 = Avx.And(
+                Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref p1, 0)),
+                Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref p1, 8)));
+            Vector256<float> cY1 = Avx.And(
+                Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref p1, 16)),
+                Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref p1, 24)));
+            return m | ((uint)Avx.MoveMask(Avx.And(cX1, cY1)) << 8);
+        }
+
+        uint sm = 0;
+        for (nuint b = 0; b < 2; b++)
+        {
+            ref float p = ref Unsafe.Add(ref b0, b).MinX0;
+            int shift = (int)(b << 3);
+            for (nuint lane = 0; lane < 8; lane++)
+            {
+                if (qMinXUp <= Unsafe.Add(ref p, lane) &&
+                    qMaxXDn >= Unsafe.Add(ref p, lane + 8) &&
+                    qMinYUp <= Unsafe.Add(ref p, lane + 16) &&
+                    qMaxYDn >= Unsafe.Add(ref p, lane + 24))
+                    sm |= 1u << (shift + (int)lane);
+            }
+        }
+        return sm;
+    }
+}

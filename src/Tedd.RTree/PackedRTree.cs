@@ -30,6 +30,7 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
     private struct GenericFrameStack { private GenericStackFrame _0; }
 
     private readonly BoxBlock4[] _blocks;
+    private readonly BranchBlock8[]? _branchBlocks;
     private readonly T[] _values;
     private readonly int[] _levelBlockStarts;
     private readonly int[] _spans;
@@ -55,6 +56,7 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         if (Count == 0)
         {
             _blocks = [];
+            _branchBlocks = null;
             _values = [];
             _levelBlockStarts = [];
             _spans = [];
@@ -87,25 +89,48 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
             Span<int> levelNodes = stackalloc int[32];
             Span<int> spans = stackalloc int[32];
             int levels = 0;
-            int totalBlocks = 0;
             int childCount = Count;
             int span = 1;
             while (true)
             {
                 int nodes = (childCount - 1) / _capacity + 1;
-                levelBlockStarts[levels] = totalBlocks;
                 levelNodes[levels] = nodes;
                 spans[levels] = span;
-                totalBlocks = checked(totalBlocks + checked(nodes * _blocksPerNode));
                 levels++;
                 if (nodes <= 1) break;
                 childCount = nodes;
                 span = checked(span * _capacity);
             }
 
-            _levelBlockStarts = levelBlockStarts[..levels].ToArray();
-            _spans = spans[..levels].ToArray();
-            _blocks = GC.AllocateUninitializedArray<BoxBlock4>(totalBlocks);
+            if (_blocksPerNode == 4 && levels > 1)
+            {
+                // Level 0 (leaves) uses exact double BoxBlock4s; levels >= 1 use 2x smaller
+                // conservative float BranchBlock8s (2 blocks/node = 256 B = 4 cache lines).
+                levelBlockStarts[0] = 0;
+                int totalBranchBlocks = 0;
+                for (int level = 1; level < levels; level++)
+                {
+                    levelBlockStarts[level] = totalBranchBlocks;
+                    totalBranchBlocks = checked(totalBranchBlocks + checked(levelNodes[level] * 2));
+                }
+                _levelBlockStarts = levelBlockStarts[..levels].ToArray();
+                _spans = spans[..levels].ToArray();
+                _blocks = GC.AllocateUninitializedArray<BoxBlock4>(checked(levelNodes[0] * 4));
+                _branchBlocks = GC.AllocateUninitializedArray<BranchBlock8>(totalBranchBlocks);
+            }
+            else
+            {
+                int totalBlocks = 0;
+                for (int level = 0; level < levels; level++)
+                {
+                    levelBlockStarts[level] = totalBlocks;
+                    totalBlocks = checked(totalBlocks + checked(levelNodes[level] * _blocksPerNode));
+                }
+                _levelBlockStarts = levelBlockStarts[..levels].ToArray();
+                _spans = spans[..levels].ToArray();
+                _blocks = GC.AllocateUninitializedArray<BoxBlock4>(totalBlocks);
+                _branchBlocks = null;
+            }
             _values = RuntimeHelpers.IsReferenceOrContainsReferences<T>()
                 ? new T[Count]
                 : GC.AllocateUninitializedArray<T>(Count);
@@ -152,14 +177,30 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
                 }
 
                 PackLeafLevelRange(source, order, 0, levelNodes[0]);
-                for (int level = 1; level < levels; level++)
+                if (_branchBlocks is not null)
                 {
-                    PackBranchLevelRange(
-                        _levelBlockStarts[level - 1],
-                        levelNodes[level - 1],
-                        _levelBlockStarts[level],
-                        0,
-                        levelNodes[level]);
+                    PackBranchLevel1FloatRange(levelNodes[0], _levelBlockStarts[1], 0, levelNodes[1]);
+                    for (int level = 2; level < levels; level++)
+                    {
+                        PackBranchLevelUpperFloatRange(
+                            _levelBlockStarts[level - 1],
+                            levelNodes[level - 1],
+                            _levelBlockStarts[level],
+                            0,
+                            levelNodes[level]);
+                    }
+                }
+                else
+                {
+                    for (int level = 1; level < levels; level++)
+                    {
+                        PackBranchLevelRange(
+                            _levelBlockStarts[level - 1],
+                            levelNodes[level - 1],
+                            _levelBlockStarts[level],
+                            0,
+                            levelNodes[level]);
+                    }
                 }
             }
         }
@@ -323,6 +364,7 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
             Barrier.SignalAndWait(workerCount, ref localSense);
 
             // Phase 6: Bottom-up branch levels (parallel when upperNodes >= 64, else worker 0 finishes top levels).
+            bool useFloatBranches = Tree._branchBlocks is not null;
             for (int level = 1; level < Levels; level++)
             {
                 int upperNodes = LevelNodes[level];
@@ -330,9 +372,21 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
                 {
                     int uStart = (int)((long)workerId * upperNodes / workerCount);
                     int uEnd = (int)((long)(workerId + 1) * upperNodes / workerCount);
-                    Tree.PackBranchLevelRange(
-                        Tree._levelBlockStarts[level - 1], LevelNodes[level - 1],
-                        Tree._levelBlockStarts[level], uStart, uEnd);
+                    if (useFloatBranches)
+                    {
+                        if (level == 1)
+                            Tree.PackBranchLevel1FloatRange(LevelNodes[0], Tree._levelBlockStarts[1], uStart, uEnd);
+                        else
+                            Tree.PackBranchLevelUpperFloatRange(
+                                Tree._levelBlockStarts[level - 1], LevelNodes[level - 1],
+                                Tree._levelBlockStarts[level], uStart, uEnd);
+                    }
+                    else
+                    {
+                        Tree.PackBranchLevelRange(
+                            Tree._levelBlockStarts[level - 1], LevelNodes[level - 1],
+                            Tree._levelBlockStarts[level], uStart, uEnd);
+                    }
                     Barrier.SignalAndWait(workerCount, ref localSense);
                 }
                 else
@@ -341,9 +395,21 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
                     {
                         for (int rem = level; rem < Levels; rem++)
                         {
-                            Tree.PackBranchLevelRange(
-                                Tree._levelBlockStarts[rem - 1], LevelNodes[rem - 1],
-                                Tree._levelBlockStarts[rem], 0, LevelNodes[rem]);
+                            if (useFloatBranches)
+                            {
+                                if (rem == 1)
+                                    Tree.PackBranchLevel1FloatRange(LevelNodes[0], Tree._levelBlockStarts[1], 0, LevelNodes[1]);
+                                else
+                                    Tree.PackBranchLevelUpperFloatRange(
+                                        Tree._levelBlockStarts[rem - 1], LevelNodes[rem - 1],
+                                        Tree._levelBlockStarts[rem], 0, LevelNodes[rem]);
+                            }
+                            else
+                            {
+                                Tree.PackBranchLevelRange(
+                                    Tree._levelBlockStarts[rem - 1], LevelNodes[rem - 1],
+                                    Tree._levelBlockStarts[rem], 0, LevelNodes[rem]);
+                            }
                         }
                     }
                     break;
@@ -454,6 +520,97 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         }
     }
 
+    private void PackBranchLevel1FloatRange(int lowerNodeCount, int upperBlockStart, int nodeStart, int nodeEnd)
+    {
+        int capacity = _capacity;
+        ref BoxBlock4 leafBlocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref BranchBlock8 dstRef = ref MemoryMarshal.GetArrayDataReference(_branchBlocks!);
+
+        for (int node = nodeStart; node < nodeEnd; node++)
+        {
+            int childStart = node * capacity;
+            int childCount = Math.Min(capacity, lowerNodeCount - childStart);
+            int dstBase = upperBlockStart + (node << 1);
+
+            ref BranchBlock8 blk0 = ref Unsafe.Add(ref dstRef, (nuint)dstBase);
+            ref BranchBlock8 blk1 = ref Unsafe.Add(ref dstRef, (nuint)(dstBase + 1));
+            if (childCount < 8) BranchBlock8.FillEmpty(ref blk0);
+            if (childCount < 16) BranchBlock8.FillEmpty(ref blk1);
+
+            int firstHalf = Math.Min(childCount, 8);
+            ref float p0 = ref blk0.MinX0;
+            for (int lane = 0; lane < firstHalf; lane++)
+            {
+                BoxBlock4.UnionBlocks(ref leafBlocksRef, (childStart + lane) << 2, 4,
+                    out double minX, out double maxX, out double minY, out double maxY);
+                Unsafe.Add(ref p0, (nuint)lane) = BranchBlock8.RoundDown(minX);
+                Unsafe.Add(ref p0, (nuint)(lane + 8)) = BranchBlock8.RoundUp(maxX);
+                Unsafe.Add(ref p0, (nuint)(lane + 16)) = BranchBlock8.RoundDown(minY);
+                Unsafe.Add(ref p0, (nuint)(lane + 24)) = BranchBlock8.RoundUp(maxY);
+            }
+
+            if (childCount > 8)
+            {
+                int secondHalf = childCount - 8;
+                ref float p1 = ref blk1.MinX0;
+                for (int lane = 0; lane < secondHalf; lane++)
+                {
+                    BoxBlock4.UnionBlocks(ref leafBlocksRef, (childStart + 8 + lane) << 2, 4,
+                        out double minX, out double maxX, out double minY, out double maxY);
+                    Unsafe.Add(ref p1, (nuint)lane) = BranchBlock8.RoundDown(minX);
+                    Unsafe.Add(ref p1, (nuint)(lane + 8)) = BranchBlock8.RoundUp(maxX);
+                    Unsafe.Add(ref p1, (nuint)(lane + 16)) = BranchBlock8.RoundDown(minY);
+                    Unsafe.Add(ref p1, (nuint)(lane + 24)) = BranchBlock8.RoundUp(maxY);
+                }
+            }
+        }
+    }
+
+    private void PackBranchLevelUpperFloatRange(int lowerBlockStart, int lowerNodeCount, int upperBlockStart, int nodeStart, int nodeEnd)
+    {
+        int capacity = _capacity;
+        ref BranchBlock8 branchRef = ref MemoryMarshal.GetArrayDataReference(_branchBlocks!);
+
+        for (int node = nodeStart; node < nodeEnd; node++)
+        {
+            int childStart = node * capacity;
+            int childCount = Math.Min(capacity, lowerNodeCount - childStart);
+            int dstBase = upperBlockStart + (node << 1);
+
+            ref BranchBlock8 blk0 = ref Unsafe.Add(ref branchRef, (nuint)dstBase);
+            ref BranchBlock8 blk1 = ref Unsafe.Add(ref branchRef, (nuint)(dstBase + 1));
+            if (childCount < 8) BranchBlock8.FillEmpty(ref blk0);
+            if (childCount < 16) BranchBlock8.FillEmpty(ref blk1);
+
+            int firstHalf = Math.Min(childCount, 8);
+            ref float p0 = ref blk0.MinX0;
+            for (int lane = 0; lane < firstHalf; lane++)
+            {
+                BranchBlock8.Union2Blocks(ref Unsafe.Add(ref branchRef, (nuint)(lowerBlockStart + ((childStart + lane) << 1))),
+                    out float minX, out float maxX, out float minY, out float maxY);
+                Unsafe.Add(ref p0, (nuint)lane) = minX;
+                Unsafe.Add(ref p0, (nuint)(lane + 8)) = maxX;
+                Unsafe.Add(ref p0, (nuint)(lane + 16)) = minY;
+                Unsafe.Add(ref p0, (nuint)(lane + 24)) = maxY;
+            }
+
+            if (childCount > 8)
+            {
+                int secondHalf = childCount - 8;
+                ref float p1 = ref blk1.MinX0;
+                for (int lane = 0; lane < secondHalf; lane++)
+                {
+                    BranchBlock8.Union2Blocks(ref Unsafe.Add(ref branchRef, (nuint)(lowerBlockStart + ((childStart + 8 + lane) << 1))),
+                        out float minX, out float maxX, out float minY, out float maxY);
+                    Unsafe.Add(ref p1, (nuint)lane) = minX;
+                    Unsafe.Add(ref p1, (nuint)(lane + 8)) = maxX;
+                    Unsafe.Add(ref p1, (nuint)(lane + 16)) = minY;
+                    Unsafe.Add(ref p1, (nuint)(lane + 24)) = maxY;
+                }
+            }
+        }
+    }
+
     private void PackBranchLevelRange(int lowerBlockStart, int lowerNodeCount, int upperBlockStart, int nodeStart, int nodeEnd)
     {
         int capacity = _capacity;
@@ -526,9 +683,9 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
             : SearchIterativeGeneric(in bounds, results);
     }
 
-    // Compact iterative AVX2 kernel for capacity 13..16 (including default 16: 4 AoSoA blocks/node).
-    // Uses AVX2 branch-level containment hoisting with coalesced contiguous-run copies, zero-spill
-    // bulk leaf appending via CollectionsMarshal.SetCount, and a tight unified stack pop.
+    // Compact iterative AVX2 kernel for capacity 13..16 (including default 16):
+    // Branch levels (level > 0) test 16 conservative outward-rounded float envelopes in 2 BranchBlock8s
+    // (256 B = 4 cache lines, 8 vcmpps + 2 vmovmskps); leaves (level == 0) test exact double BoxBlock4s.
     [SkipLocalsInit]
     [MethodImpl(MethodImplOptions.NoInlining)]
     private int SearchIterative16(in Rectangle bounds, List<T> results)
@@ -537,14 +694,33 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
         Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
         Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
-        bool canContain = bounds.MaxX > bounds.MinX && bounds.MaxY > bounds.MinY;
 
         ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
         ref T valsRef = ref MemoryMarshal.GetArrayDataReference(_values);
+        int totalCount = Count;
+
+        // Single-leaf fast path (levels == 1 => _branchBlocks is null).
+        if (_branchBlocks is null)
+        {
+            uint leafMask = BoxBlock4.Test4Blocks(ref blocksRef, vqMinX, vqMaxX, vqMinY, vqMaxY);
+            return leafMask == 0 ? 0 : LeafAppend.AppendMasked16(results, ref valsRef, leafMask, 16 <= (nuint)totalCount);
+        }
+
+        Vector256<float> vfqMinXDn = Vector256.Create(BranchBlock8.RoundDown(bounds.MinX));
+        Vector256<float> vfqMaxXUp = Vector256.Create(BranchBlock8.RoundUp(bounds.MaxX));
+        Vector256<float> vfqMinYDn = Vector256.Create(BranchBlock8.RoundDown(bounds.MinY));
+        Vector256<float> vfqMaxYUp = Vector256.Create(BranchBlock8.RoundUp(bounds.MaxY));
+
+        float qMinXUp = BranchBlock8.RoundUp(bounds.MinX);
+        float qMaxXDn = BranchBlock8.RoundDown(bounds.MaxX);
+        float qMinYUp = BranchBlock8.RoundUp(bounds.MinY);
+        float qMaxYDn = BranchBlock8.RoundDown(bounds.MaxY);
+        bool canContain = qMaxXDn > qMinXUp && qMaxYDn > qMinYUp;
+
+        ref BranchBlock8 branchRef = ref MemoryMarshal.GetArrayDataReference(_branchBlocks);
         ref int levelStartsRef = ref MemoryMarshal.GetArrayDataReference(_levelBlockStarts);
         ref int spansRef = ref MemoryMarshal.GetArrayDataReference(_spans);
         int capacity = _capacity;
-        int totalCount = Count;
 
         Unsafe.SkipInit(out PackedFrameStack stackBuf);
         ref ulong stackRef = ref Unsafe.As<PackedFrameStack, ulong>(ref stackBuf);
@@ -556,22 +732,26 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
 
         while (true)
         {
-            nuint blockBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)level) + (nodeIdx << 2));
-            ref BoxBlock4 b0 = ref Unsafe.Add(ref blocksRef, blockBase);
-            uint mask = BoxBlock4.Test4Blocks(ref b0, vqMinX, vqMaxX, vqMinY, vqMaxY);
-
-            if (mask != 0)
+            if (level == 0)
             {
-                if (level == 0)
+                ref BoxBlock4 b0 = ref Unsafe.Add(ref blocksRef, (nuint)(nodeIdx << 2));
+                uint mask = BoxBlock4.Test4Blocks(ref b0, vqMinX, vqMaxX, vqMinY, vqMaxY);
+                if (mask != 0)
                 {
                     nuint itemBase = (nuint)(nodeIdx * capacity);
                     found += LeafAppend.AppendMasked16(results, ref Unsafe.Add(ref valsRef, itemBase), mask, itemBase + 16 <= (nuint)totalCount);
                 }
-                else
+            }
+            else
+            {
+                nuint branchBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)level) + (nodeIdx << 1));
+                ref BranchBlock8 br0 = ref Unsafe.Add(ref branchRef, branchBase);
+                uint mask = BranchBlock8.Test2Blocks(ref br0, vfqMinXDn, vfqMaxXUp, vfqMinYDn, vfqMaxYUp);
+                if (mask != 0)
                 {
                     if (canContain)
                     {
-                        uint contained = mask & BoxBlock4.Test4BlocksContainedBy(ref b0, vqMinX, vqMaxX, vqMinY, vqMaxY);
+                        uint contained = mask & BranchBlock8.Test2BlocksContainedBy(ref br0, qMinXUp, qMaxXDn, qMinYUp, qMaxYDn);
                         if (contained != 0)
                         {
                             found += AddMaskedSubtrees(results, _values, nodeIdx * capacity, Unsafe.Add(ref spansRef, (nuint)level), totalCount, contained);
@@ -581,7 +761,6 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
 
                     if (mask != 0)
                     {
-                        // Push frame (level:4 | mask:16 | nodeIdx:32) and process immediately below.
                         Unsafe.Add(ref stackRef, (nuint)sp++) = ((ulong)(uint)level << 48) | ((ulong)mask << 32) | (uint)nodeIdx;
                     }
                 }
