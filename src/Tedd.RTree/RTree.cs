@@ -1112,29 +1112,7 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    int hits = BitOperations.PopCount(mask);
-                    found += hits;
-                    int oldCount = results.Count;
-                    CollectionsMarshal.SetCount(results, oldCount + hits);
-                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
-                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
-                    if (mask == 0xFFFFu)
-                    {
-                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
-                        else
-                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
-                    }
-                    else
-                    {
-                        nuint outIdx = 0;
-                        do
-                        {
-                            nuint bit = (nuint)BitOperations.TrailingZeroCount(mask);
-                            mask &= mask - 1;
-                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
-                        } while (mask != 0);
-                    }
+                    found += LeafAppend.AppendMasked16(results, ref Unsafe.Add(ref valsRef, valBase), mask, hasFull16Src: true);
                 }
                 else
                 {

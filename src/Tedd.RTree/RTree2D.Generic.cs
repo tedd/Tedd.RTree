@@ -881,29 +881,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    int hits = BitOperations.PopCount(hit);
-                    found += hits;
-                    int oldCount = results.Count;
-                    CollectionsMarshal.SetCount(results, oldCount + hits);
-                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
-                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
-                    if (hit == 0xFFFFu)
-                    {
-                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
-                        else
-                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
-                    }
-                    else
-                    {
-                        nuint outIdx = 0;
-                        do
-                        {
-                            nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
-                            hit &= hit - 1;
-                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
-                        } while (hit != 0);
-                    }
+                    found += LeafAppend.AppendMasked16(results, ref Unsafe.Add(ref valsRef, valBase), hit, hasFull16Src: true);
                 }
                 else
                 {
@@ -1014,29 +992,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    int hits = BitOperations.PopCount(hit);
-                    found += hits;
-                    int oldCount = results.Count;
-                    CollectionsMarshal.SetCount(results, oldCount + hits);
-                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
-                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
-                    if (hit == 0xFFFFu)
-                    {
-                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
-                        else
-                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
-                    }
-                    else
-                    {
-                        nuint outIdx = 0;
-                        do
-                        {
-                            nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
-                            hit &= hit - 1;
-                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
-                        } while (hit != 0);
-                    }
+                    found += LeafAppend.AppendMasked16(results, ref Unsafe.Add(ref valsRef, valBase), hit, hasFull16Src: true);
                 }
                 else
                 {
@@ -1141,29 +1097,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    int hits = BitOperations.PopCount(hit);
-                    found += hits;
-                    int oldCount = results.Count;
-                    CollectionsMarshal.SetCount(results, oldCount + hits);
-                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
-                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
-                    if (hit == 0xFFFFu)
-                    {
-                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
-                        else
-                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
-                    }
-                    else
-                    {
-                        nuint outIdx = 0;
-                        do
-                        {
-                            nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
-                            hit &= hit - 1;
-                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
-                        } while (hit != 0);
-                    }
+                    found += LeafAppend.AppendMasked16(results, ref Unsafe.Add(ref valsRef, valBase), hit, hasFull16Src: true);
                 }
                 else
                 {
@@ -1265,29 +1199,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
-                    int hits = BitOperations.PopCount(hit);
-                    found += hits;
-                    int oldCount = results.Count;
-                    CollectionsMarshal.SetCount(results, oldCount + hits);
-                    ref T dst = ref Unsafe.Add(ref MemoryMarshal.GetReference(CollectionsMarshal.AsSpan(results)), (nuint)oldCount);
-                    ref T src = ref Unsafe.Add(ref valsRef, valBase);
-                    if (hit == 0xFFFFu)
-                    {
-                        if (!RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-                            Unsafe.CopyBlockUnaligned(ref Unsafe.As<T, byte>(ref dst), ref Unsafe.As<T, byte>(ref src), (uint)(16 * Unsafe.SizeOf<T>()));
-                        else
-                            MemoryMarshal.CreateReadOnlySpan(ref src, 16).CopyTo(MemoryMarshal.CreateSpan(ref dst, 16));
-                    }
-                    else
-                    {
-                        nuint outIdx = 0;
-                        do
-                        {
-                            nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
-                            hit &= hit - 1;
-                            Unsafe.Add(ref dst, outIdx++) = Unsafe.Add(ref src, bit);
-                        } while (hit != 0);
-                    }
+                    found += LeafAppend.AppendMasked16(results, ref Unsafe.Add(ref valsRef, valBase), hit, hasFull16Src: true);
                 }
                 else
                 {
