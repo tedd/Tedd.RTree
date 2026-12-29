@@ -3219,4 +3219,233 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
         else _children[~payload + index] = entry.ChildId;
         _nodeBounds[nodeId] = index == 0 ? entry.Bounds : Box<TCoordinate>.Union(_nodeBounds[nodeId], entry.Bounds);
     }
+
+    /// <summary>Returns whether any indexed entry intersects <paramref name="bounds"/> without allocating or reading values.</summary>
+    public bool AnyIntersects(Box<TCoordinate> bounds)
+    {
+        int root = _root;
+        if (_nodeCounts[root] == 0) return false;
+        Box<TCoordinate> rootBounds = _nodeBounds[root];
+        if (!rootBounds.Intersects(bounds)) return false;
+        if (bounds.Contains(rootBounds)) return true;
+        return AnyIntersectsNode(root, in bounds);
+    }
+
+    private bool AnyIntersectsNode(int nodeId, in Box<TCoordinate> bounds)
+    {
+        int count = _nodeCounts[nodeId];
+        if (count == 0) return false;
+        int payload = _nodePayloads[nodeId];
+        ref TCoordinate c0 = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_coords), (nuint)(nodeId * _nodeCoordSpan));
+
+        if (_capacity <= 16 && _stride == 16)
+        {
+            uint hit = TestNodeIntersects16(ref c0, count, in bounds);
+            if (hit == 0) return false;
+            if (payload >= 0) return true;
+            int childBase = ~payload;
+            ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+            do
+            {
+                int bit = BitOperations.TrailingZeroCount(hit);
+                hit &= hit - 1;
+                if (AnyIntersectsNode(Unsafe.Add(ref childrenRef, (nuint)(childBase + bit)), in bounds))
+                    return true;
+            } while (hit != 0);
+            return false;
+        }
+
+        nuint stride = (nuint)_stride;
+        if (payload >= 0)
+        {
+            for (nuint i = 0; i < (nuint)count; i++)
+                if (ReadSlot(ref c0, stride, i).Intersects(in bounds)) return true;
+            return false;
+        }
+        int cb = ~payload;
+        for (nuint i = 0; i < (nuint)count; i++)
+            if (ReadSlot(ref c0, stride, i).Intersects(in bounds) && AnyIntersectsNode(_children[cb + (int)i], in bounds))
+                return true;
+        return false;
+    }
+
+    /// <summary>Counts indexed entries intersecting <paramref name="bounds"/> without reading values or allocating a result list.</summary>
+    public int CountIntersections(Box<TCoordinate> bounds)
+    {
+        int root = _root;
+        if (_nodeCounts[root] == 0) return 0;
+        Box<TCoordinate> rootBounds = _nodeBounds[root];
+        if (!rootBounds.Intersects(bounds)) return 0;
+        if (bounds.Contains(rootBounds)) return Count;
+        return CountIntersectionsNode(root, in bounds);
+    }
+
+    private int CountSubtree(int nodeId)
+    {
+        if (_isPackedContiguous)
+        {
+            ref int payloadsRef = ref MemoryMarshal.GetArrayDataReference(_nodePayloads);
+            ref int countsRef = ref MemoryMarshal.GetArrayDataReference(_nodeCounts);
+            ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+            int left = nodeId, lp;
+            while ((lp = Unsafe.Add(ref payloadsRef, (nuint)left)) < 0)
+                left = Unsafe.Add(ref childrenRef, (nuint)(~lp));
+            int right = nodeId, rp;
+            while ((rp = Unsafe.Add(ref payloadsRef, (nuint)right)) < 0)
+                right = Unsafe.Add(ref childrenRef, (nuint)(~rp + Unsafe.Add(ref countsRef, (nuint)right) - 1));
+            return rp + Unsafe.Add(ref countsRef, (nuint)right) - lp;
+        }
+        int count = _nodeCounts[nodeId];
+        int payload = _nodePayloads[nodeId];
+        if (payload >= 0) return count;
+        int total = 0;
+        int cb = ~payload;
+        for (int i = 0; i < count; i++) total += CountSubtree(_children[cb + i]);
+        return total;
+    }
+
+    private int CountIntersectionsNode(int nodeId, in Box<TCoordinate> bounds)
+    {
+        int count = _nodeCounts[nodeId];
+        if (count == 0) return 0;
+        int payload = _nodePayloads[nodeId];
+        ref TCoordinate c0 = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_coords), (nuint)(nodeId * _nodeCoordSpan));
+
+        if (_capacity <= 16 && _stride == 16)
+        {
+            uint hit = TestNodeIntersects16(ref c0, count, in bounds);
+            if (hit == 0) return 0;
+            if (payload >= 0) return BitOperations.PopCount(hit);
+            int childBase = ~payload;
+            ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+            int found = 0;
+            do
+            {
+                int bit = BitOperations.TrailingZeroCount(hit);
+                hit &= hit - 1;
+                int childId = Unsafe.Add(ref childrenRef, (nuint)(childBase + bit));
+                found += bounds.Contains(ReadSlot(ref c0, 16, (nuint)bit))
+                    ? CountSubtree(childId)
+                    : CountIntersectionsNode(childId, in bounds);
+            } while (hit != 0);
+            return found;
+        }
+
+        nuint stride = (nuint)_stride;
+        int total = 0;
+        if (payload >= 0)
+        {
+            for (nuint i = 0; i < (nuint)count; i++)
+                if (ReadSlot(ref c0, stride, i).Intersects(in bounds)) total++;
+            return total;
+        }
+        int cb = ~payload;
+        for (nuint i = 0; i < (nuint)count; i++)
+        {
+            Box<TCoordinate> slotBounds = ReadSlot(ref c0, stride, i);
+            if (!slotBounds.Intersects(in bounds)) continue;
+            int childId = _children[cb + (int)i];
+            total += bounds.Contains(slotBounds) ? CountSubtree(childId) : CountIntersectionsNode(childId, in bounds);
+        }
+        return total;
+    }
+
+    /// <summary>Visits intersecting values with a zero-allocation struct visitor and returns the number of items visited.</summary>
+    public int Search<TVisitor>(Box<TCoordinate> bounds, ref TVisitor visitor)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        int visited = 0;
+        SearchVisitorCore(in bounds, ref visitor, ref visited);
+        return visited;
+    }
+
+    internal bool SearchVisitorCore<TVisitor>(in Box<TCoordinate> bounds, ref TVisitor visitor, ref int visited)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        int root = _root;
+        if (_nodeCounts[root] == 0) return true;
+        Box<TCoordinate> rootBounds = _nodeBounds[root];
+        if (!rootBounds.Intersects(bounds)) return true;
+        if (bounds.Contains(rootBounds))
+            return VisitSubtree(root, ref visitor, ref visited);
+        return SearchVisitorNode(root, in bounds, ref visitor, ref visited);
+    }
+
+    private bool VisitSubtree<TVisitor>(int nodeId, ref TVisitor visitor, ref int visited)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        int count = _nodeCounts[nodeId];
+        int payload = _nodePayloads[nodeId];
+        if (payload >= 0)
+        {
+            ref T valsRef = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_values), (nuint)payload);
+            for (nuint i = 0; i < (nuint)count; i++)
+            {
+                visited++;
+                if (!visitor.Visit(Unsafe.Add(ref valsRef, i))) return false;
+            }
+            return true;
+        }
+        int cb = ~payload;
+        for (int i = 0; i < count; i++)
+            if (!VisitSubtree(_children[cb + i], ref visitor, ref visited)) return false;
+        return true;
+    }
+
+    private bool SearchVisitorNode<TVisitor>(int nodeId, in Box<TCoordinate> bounds, ref TVisitor visitor, ref int visited)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        int count = _nodeCounts[nodeId];
+        if (count == 0) return true;
+        int payload = _nodePayloads[nodeId];
+        ref TCoordinate c0 = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_coords), (nuint)(nodeId * _nodeCoordSpan));
+
+        if (_capacity <= 16 && _stride == 16)
+        {
+            uint hit = TestNodeIntersects16(ref c0, count, in bounds);
+            if (hit == 0) return true;
+            if (payload >= 0)
+            {
+                ref T valsRef = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_values), (nuint)payload);
+                do
+                {
+                    nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                    hit &= hit - 1;
+                    visited++;
+                    if (!visitor.Visit(Unsafe.Add(ref valsRef, bit))) return false;
+                } while (hit != 0);
+                return true;
+            }
+            int childBase = ~payload;
+            ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+            do
+            {
+                int bit = BitOperations.TrailingZeroCount(hit);
+                hit &= hit - 1;
+                if (!SearchVisitorNode(Unsafe.Add(ref childrenRef, (nuint)(childBase + bit)), in bounds, ref visitor, ref visited))
+                    return false;
+            } while (hit != 0);
+            return true;
+        }
+
+        nuint stride = (nuint)_stride;
+        if (payload >= 0)
+        {
+            ref T valsRef = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_values), (nuint)payload);
+            for (nuint i = 0; i < (nuint)count; i++)
+            {
+                if (!ReadSlot(ref c0, stride, i).Intersects(in bounds)) continue;
+                visited++;
+                if (!visitor.Visit(Unsafe.Add(ref valsRef, i))) return false;
+            }
+            return true;
+        }
+        int cb = ~payload;
+        for (nuint i = 0; i < (nuint)count; i++)
+        {
+            if (!ReadSlot(ref c0, stride, i).Intersects(in bounds)) continue;
+            if (!SearchVisitorNode(_children[cb + (int)i], in bounds, ref visitor, ref visited)) return false;
+        }
+        return true;
+    }
 }

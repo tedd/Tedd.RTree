@@ -957,4 +957,511 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
     /// <inheritdoc/>
     public long SearchBatch(ReadOnlySpan<Rectangle> queries, ReadOnlySpan<List<T>> results, Span<int> counts) =>
         SearchBatchExecutor.Execute(new PackedBatchRunner(this), queries, results, counts);
+
+    /// <summary>Returns whether any indexed entry intersects <paramref name="bounds"/> without allocating or reading values.</summary>
+    public bool AnyIntersects(Rectangle bounds)
+    {
+        if (Count == 0 || !_extent.Intersects(bounds)) return false;
+        if (bounds.Contains(_extent)) return true;
+        return _blocksPerNode == 4
+            ? AnyIntersects16(in bounds)
+            : AnyIntersectsGeneric(in bounds);
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool AnyIntersects16(in Rectangle bounds)
+    {
+        Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
+        Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
+        Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
+        Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        if (_branchBlocks is null)
+            return BoxBlock4.Test4Blocks(ref blocksRef, vqMinX, vqMaxX, vqMinY, vqMaxY) != 0;
+
+        Vector256<float> vfqMinXDn = Vector256.Create(BranchBlock8.RoundDown(bounds.MinX));
+        Vector256<float> vfqMaxXUp = Vector256.Create(BranchBlock8.RoundUp(bounds.MaxX));
+        Vector256<float> vfqMinYDn = Vector256.Create(BranchBlock8.RoundDown(bounds.MinY));
+        Vector256<float> vfqMaxYUp = Vector256.Create(BranchBlock8.RoundUp(bounds.MaxY));
+
+        float qMinXUp = BranchBlock8.RoundUp(bounds.MinX);
+        float qMaxXDn = BranchBlock8.RoundDown(bounds.MaxX);
+        float qMinYUp = BranchBlock8.RoundUp(bounds.MinY);
+        float qMaxYDn = BranchBlock8.RoundDown(bounds.MaxY);
+        bool canContain = qMaxXDn > qMinXUp && qMaxYDn > qMinYUp;
+
+        ref BranchBlock8 branchRef = ref MemoryMarshal.GetArrayDataReference(_branchBlocks);
+        ref int levelStartsRef = ref MemoryMarshal.GetArrayDataReference(_levelBlockStarts);
+        int capacity = _capacity;
+
+        Unsafe.SkipInit(out PackedFrameStack stackBuf);
+        ref ulong stackRef = ref Unsafe.As<PackedFrameStack, ulong>(ref stackBuf);
+        int sp = 0;
+        int level = _levelBlockStarts.Length - 1;
+        int nodeIdx = 0;
+
+        while (true)
+        {
+            if (level == 0)
+            {
+                if (BoxBlock4.Test4Blocks(ref Unsafe.Add(ref blocksRef, (nuint)(nodeIdx << 2)), vqMinX, vqMaxX, vqMinY, vqMaxY) != 0)
+                    return true;
+            }
+            else
+            {
+                nuint branchBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)level) + (nodeIdx << 1));
+                ref BranchBlock8 br0 = ref Unsafe.Add(ref branchRef, branchBase);
+                uint mask = BranchBlock8.Test2Blocks(ref br0, vfqMinXDn, vfqMaxXUp, vfqMinYDn, vfqMaxYUp);
+                if (mask != 0)
+                {
+                    if (canContain && (mask & BranchBlock8.Test2BlocksContainedBy(ref br0, qMinXUp, qMaxXDn, qMinYUp, qMaxYDn)) != 0)
+                        return true;
+                    Unsafe.Add(ref stackRef, (nuint)sp++) = ((ulong)(uint)level << 48) | ((ulong)mask << 32) | (uint)nodeIdx;
+                }
+            }
+
+            if (sp == 0) return false;
+            ref ulong top = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32) & 0xFFFFu;
+            int pLevel = (int)(packed >> 48);
+            int pNode = (int)(uint)packed;
+            int nextBit = BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            if (pMask != 0) top = ((ulong)(uint)pLevel << 48) | ((ulong)pMask << 32) | (uint)pNode;
+            else sp--;
+            level = pLevel - 1;
+            nodeIdx = pNode * capacity + nextBit;
+        }
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool AnyIntersectsGeneric(in Rectangle bounds)
+    {
+        Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
+        Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
+        Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
+        Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref int levelStartsRef = ref MemoryMarshal.GetArrayDataReference(_levelBlockStarts);
+        int capacity = _capacity;
+        int blocksPerNode = _blocksPerNode;
+
+        Unsafe.SkipInit(out GenericFrameStack stackBuf);
+        ref GenericStackFrame stackRef = ref Unsafe.As<GenericFrameStack, GenericStackFrame>(ref stackBuf);
+        int sp = 0;
+        int level = _levelBlockStarts.Length - 1;
+        int nodeIdx = 0;
+
+        while (true)
+        {
+            nuint blockBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)level) + nodeIdx * blocksPerNode);
+            ref BoxBlock4 b0 = ref Unsafe.Add(ref blocksRef, blockBase);
+            BoxBlock4.TestGenericBlocks(ref b0, blocksPerNode, vqMinX, vqMaxX, vqMinY, vqMaxY, out ulong maskLo, out ulong maskHi);
+            if ((maskLo | maskHi) != 0)
+            {
+                if (level == 0) return true;
+                Unsafe.Add(ref stackRef, (nuint)sp++) = new GenericStackFrame { Level = level, NodeIndex = nodeIdx, MaskLo = maskLo, MaskHi = maskHi };
+            }
+
+            if (sp == 0) return false;
+            ref GenericStackFrame frame = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+            int nextBit;
+            if (frame.MaskLo != 0) { nextBit = BitOperations.TrailingZeroCount(frame.MaskLo); frame.MaskLo &= frame.MaskLo - 1; }
+            else { nextBit = 64 + BitOperations.TrailingZeroCount(frame.MaskHi); frame.MaskHi &= frame.MaskHi - 1; }
+            int pLevel = frame.Level;
+            int pNode = frame.NodeIndex;
+            if ((frame.MaskLo | frame.MaskHi) == 0) sp--;
+            level = pLevel - 1;
+            nodeIdx = pNode * capacity + nextBit;
+        }
+    }
+
+    /// <summary>Counts indexed entries intersecting <paramref name="bounds"/> without reading values or allocating a result list.</summary>
+    public int CountIntersections(Rectangle bounds)
+    {
+        if (Count == 0 || !_extent.Intersects(bounds)) return 0;
+        if (bounds.Contains(_extent)) return Count;
+        return _blocksPerNode == 4
+            ? CountIntersections16(in bounds)
+            : CountIntersectionsGeneric(in bounds);
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int CountIntersections16(in Rectangle bounds)
+    {
+        Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
+        Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
+        Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
+        Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        if (_branchBlocks is null)
+            return BitOperations.PopCount(BoxBlock4.Test4Blocks(ref blocksRef, vqMinX, vqMaxX, vqMinY, vqMaxY));
+
+        Vector256<float> vfqMinXDn = Vector256.Create(BranchBlock8.RoundDown(bounds.MinX));
+        Vector256<float> vfqMaxXUp = Vector256.Create(BranchBlock8.RoundUp(bounds.MaxX));
+        Vector256<float> vfqMinYDn = Vector256.Create(BranchBlock8.RoundDown(bounds.MinY));
+        Vector256<float> vfqMaxYUp = Vector256.Create(BranchBlock8.RoundUp(bounds.MaxY));
+
+        float qMinXUp = BranchBlock8.RoundUp(bounds.MinX);
+        float qMaxXDn = BranchBlock8.RoundDown(bounds.MaxX);
+        float qMinYUp = BranchBlock8.RoundUp(bounds.MinY);
+        float qMaxYDn = BranchBlock8.RoundDown(bounds.MaxY);
+        bool canContain = qMaxXDn > qMinXUp && qMaxYDn > qMinYUp;
+
+        ref BranchBlock8 branchRef = ref MemoryMarshal.GetArrayDataReference(_branchBlocks);
+        ref int levelStartsRef = ref MemoryMarshal.GetArrayDataReference(_levelBlockStarts);
+        ref int spansRef = ref MemoryMarshal.GetArrayDataReference(_spans);
+        int capacity = _capacity;
+        int totalCount = Count;
+
+        Unsafe.SkipInit(out PackedFrameStack stackBuf);
+        ref ulong stackRef = ref Unsafe.As<PackedFrameStack, ulong>(ref stackBuf);
+        int sp = 0;
+        int level = _levelBlockStarts.Length - 1;
+        int nodeIdx = 0;
+        int found = 0;
+
+        while (true)
+        {
+            if (level == 0)
+            {
+                uint mask = BoxBlock4.Test4Blocks(ref Unsafe.Add(ref blocksRef, (nuint)(nodeIdx << 2)), vqMinX, vqMaxX, vqMinY, vqMaxY);
+                found += BitOperations.PopCount(mask);
+            }
+            else
+            {
+                nuint branchBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)level) + (nodeIdx << 1));
+                ref BranchBlock8 br0 = ref Unsafe.Add(ref branchRef, branchBase);
+                uint mask = BranchBlock8.Test2Blocks(ref br0, vfqMinXDn, vfqMaxXUp, vfqMinYDn, vfqMaxYUp);
+                if (mask != 0)
+                {
+                    if (canContain)
+                    {
+                        uint contained = mask & BranchBlock8.Test2BlocksContainedBy(ref br0, qMinXUp, qMaxXDn, qMinYUp, qMaxYDn);
+                        if (contained != 0)
+                        {
+                            found += CountMaskedSubtrees(nodeIdx * capacity, Unsafe.Add(ref spansRef, (nuint)level), totalCount, contained);
+                            mask &= ~contained;
+                        }
+                    }
+                    if (mask != 0)
+                        Unsafe.Add(ref stackRef, (nuint)sp++) = ((ulong)(uint)level << 48) | ((ulong)mask << 32) | (uint)nodeIdx;
+                }
+            }
+
+            if (sp == 0) return found;
+            ref ulong top = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32) & 0xFFFFu;
+            int pLevel = (int)(packed >> 48);
+            int pNode = (int)(uint)packed;
+            int nextBit = BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            if (pMask != 0) top = ((ulong)(uint)pLevel << 48) | ((ulong)pMask << 32) | (uint)pNode;
+            else sp--;
+            level = pLevel - 1;
+            nodeIdx = pNode * capacity + nextBit;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int CountMaskedSubtrees(int childBase, int childSpan, int totalCount, uint mask)
+    {
+        int found = 0;
+        while (mask != 0)
+        {
+            int runStartBit = BitOperations.TrailingZeroCount(mask);
+            uint shifted = mask >> runStartBit;
+            int runLen = BitOperations.TrailingZeroCount(~shifted);
+            mask ^= ((1u << runLen) - 1u) << runStartBit;
+            int first = (childBase + runStartBit) * childSpan;
+            found += Math.Min(runLen * childSpan, totalCount - first);
+        }
+        return found;
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int CountIntersectionsGeneric(in Rectangle bounds)
+    {
+        Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
+        Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
+        Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
+        Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref int levelStartsRef = ref MemoryMarshal.GetArrayDataReference(_levelBlockStarts);
+        ref int spansRef = ref MemoryMarshal.GetArrayDataReference(_spans);
+        int capacity = _capacity;
+        int blocksPerNode = _blocksPerNode;
+        int totalCount = Count;
+
+        Unsafe.SkipInit(out GenericFrameStack stackBuf);
+        ref GenericStackFrame stackRef = ref Unsafe.As<GenericFrameStack, GenericStackFrame>(ref stackBuf);
+        int sp = 0;
+        int level = _levelBlockStarts.Length - 1;
+        int nodeIdx = 0;
+        int found = 0;
+
+        while (true)
+        {
+            nuint blockBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)level) + nodeIdx * blocksPerNode);
+            ref BoxBlock4 b0 = ref Unsafe.Add(ref blocksRef, blockBase);
+            BoxBlock4.TestGenericBlocks(ref b0, blocksPerNode, vqMinX, vqMaxX, vqMinY, vqMaxY, out ulong maskLo, out ulong maskHi);
+            if ((maskLo | maskHi) != 0)
+            {
+                if (level == 0) found += BitOperations.PopCount(maskLo) + BitOperations.PopCount(maskHi);
+                else Unsafe.Add(ref stackRef, (nuint)sp++) = new GenericStackFrame { Level = level, NodeIndex = nodeIdx, MaskLo = maskLo, MaskHi = maskHi };
+            }
+
+            bool descended = false;
+            while (sp > 0)
+            {
+                ref GenericStackFrame frame = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+                int pLevel = frame.Level;
+                int pNode = frame.NodeIndex;
+                nuint pBlockBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)pLevel) + pNode * blocksPerNode);
+                ref BoxBlock4 pb0 = ref Unsafe.Add(ref blocksRef, pBlockBase);
+                int childBase = pNode * capacity;
+                int childSpan = Unsafe.Add(ref spansRef, (nuint)pLevel);
+                while (frame.MaskLo != 0)
+                {
+                    int bit = BitOperations.TrailingZeroCount(frame.MaskLo);
+                    frame.MaskLo &= frame.MaskLo - 1;
+                    if (BoxBlock4.BoxContained(ref pb0, (nuint)bit, bounds.MinX, bounds.MaxX, bounds.MinY, bounds.MaxY))
+                    {
+                        int first = (childBase + bit) * childSpan;
+                        found += Math.Min(childSpan, totalCount - first);
+                    }
+                    else { if ((frame.MaskLo | frame.MaskHi) == 0) sp--; level = pLevel - 1; nodeIdx = childBase + bit; descended = true; break; }
+                }
+                if (descended) break;
+                while (frame.MaskHi != 0)
+                {
+                    int bit = 64 + BitOperations.TrailingZeroCount(frame.MaskHi);
+                    frame.MaskHi &= frame.MaskHi - 1;
+                    if (BoxBlock4.BoxContained(ref pb0, (nuint)bit, bounds.MinX, bounds.MaxX, bounds.MinY, bounds.MaxY))
+                    {
+                        int first = (childBase + bit) * childSpan;
+                        found += Math.Min(childSpan, totalCount - first);
+                    }
+                    else { if ((frame.MaskLo | frame.MaskHi) == 0) sp--; level = pLevel - 1; nodeIdx = childBase + bit; descended = true; break; }
+                }
+                if (descended) break;
+                sp--;
+            }
+            if (!descended) return found;
+        }
+    }
+
+    /// <summary>Visits intersecting values with a zero-allocation struct visitor and returns the number of items visited.</summary>
+    public int Search<TVisitor>(Rectangle bounds, ref TVisitor visitor)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        if (Count == 0 || !_extent.Intersects(bounds)) return 0;
+        if (bounds.Contains(_extent))
+        {
+            T[] values = _values;
+            for (int i = 0; i < values.Length; i++)
+                if (!visitor.Visit(values[i])) return i + 1;
+            return values.Length;
+        }
+        return _blocksPerNode == 4
+            ? SearchVisitor16(in bounds, ref visitor)
+            : SearchVisitorGeneric(in bounds, ref visitor);
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SearchVisitor16<TVisitor>(in Rectangle bounds, ref TVisitor visitor)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
+        Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
+        Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
+        Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref T valsRef = ref MemoryMarshal.GetArrayDataReference(_values);
+        int totalCount = Count;
+
+        if (_branchBlocks is null)
+        {
+            uint lm = BoxBlock4.Test4Blocks(ref blocksRef, vqMinX, vqMaxX, vqMinY, vqMaxY);
+            int c = 0;
+            while (lm != 0)
+            {
+                nuint bit = (nuint)BitOperations.TrailingZeroCount(lm);
+                lm &= lm - 1;
+                c++;
+                if (!visitor.Visit(Unsafe.Add(ref valsRef, bit))) return c;
+            }
+            return c;
+        }
+
+        Vector256<float> vfqMinXDn = Vector256.Create(BranchBlock8.RoundDown(bounds.MinX));
+        Vector256<float> vfqMaxXUp = Vector256.Create(BranchBlock8.RoundUp(bounds.MaxX));
+        Vector256<float> vfqMinYDn = Vector256.Create(BranchBlock8.RoundDown(bounds.MinY));
+        Vector256<float> vfqMaxYUp = Vector256.Create(BranchBlock8.RoundUp(bounds.MaxY));
+
+        float qMinXUp = BranchBlock8.RoundUp(bounds.MinX);
+        float qMaxXDn = BranchBlock8.RoundDown(bounds.MaxX);
+        float qMinYUp = BranchBlock8.RoundUp(bounds.MinY);
+        float qMaxYDn = BranchBlock8.RoundDown(bounds.MaxY);
+        bool canContain = qMaxXDn > qMinXUp && qMaxYDn > qMinYUp;
+
+        ref BranchBlock8 branchRef = ref MemoryMarshal.GetArrayDataReference(_branchBlocks);
+        ref int levelStartsRef = ref MemoryMarshal.GetArrayDataReference(_levelBlockStarts);
+        ref int spansRef = ref MemoryMarshal.GetArrayDataReference(_spans);
+        int capacity = _capacity;
+
+        Unsafe.SkipInit(out PackedFrameStack stackBuf);
+        ref ulong stackRef = ref Unsafe.As<PackedFrameStack, ulong>(ref stackBuf);
+        int sp = 0;
+        int level = _levelBlockStarts.Length - 1;
+        int nodeIdx = 0;
+        int visited = 0;
+
+        while (true)
+        {
+            if (level == 0)
+            {
+                uint mask = BoxBlock4.Test4Blocks(ref Unsafe.Add(ref blocksRef, (nuint)(nodeIdx << 2)), vqMinX, vqMaxX, vqMinY, vqMaxY);
+                if (mask != 0)
+                {
+                    nuint itemBase = (nuint)(nodeIdx * capacity);
+                    do
+                    {
+                        nuint bit = (nuint)BitOperations.TrailingZeroCount(mask);
+                        mask &= mask - 1;
+                        visited++;
+                        if (!visitor.Visit(Unsafe.Add(ref valsRef, itemBase + bit))) return visited;
+                    } while (mask != 0);
+                }
+            }
+            else
+            {
+                nuint branchBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)level) + (nodeIdx << 1));
+                ref BranchBlock8 br0 = ref Unsafe.Add(ref branchRef, branchBase);
+                uint mask = BranchBlock8.Test2Blocks(ref br0, vfqMinXDn, vfqMaxXUp, vfqMinYDn, vfqMaxYUp);
+                if (mask != 0)
+                {
+                    if (canContain)
+                    {
+                        uint contained = mask & BranchBlock8.Test2BlocksContainedBy(ref br0, qMinXUp, qMaxXDn, qMinYUp, qMaxYDn);
+                        if (contained != 0)
+                        {
+                            uint cMask = contained;
+                            int childBase = nodeIdx * capacity;
+                            int childSpan = Unsafe.Add(ref spansRef, (nuint)level);
+                            while (cMask != 0)
+                            {
+                                int runStartBit = BitOperations.TrailingZeroCount(cMask);
+                                uint shifted = cMask >> runStartBit;
+                                int runLen = BitOperations.TrailingZeroCount(~shifted);
+                                cMask ^= ((1u << runLen) - 1u) << runStartBit;
+                                int first = (childBase + runStartBit) * childSpan;
+                                int len = Math.Min(runLen * childSpan, totalCount - first);
+                                for (int i = 0; i < len; i++)
+                                {
+                                    visited++;
+                                    if (!visitor.Visit(Unsafe.Add(ref valsRef, (nuint)(first + i)))) return visited;
+                                }
+                            }
+                            mask &= ~contained;
+                        }
+                    }
+                    if (mask != 0)
+                        Unsafe.Add(ref stackRef, (nuint)sp++) = ((ulong)(uint)level << 48) | ((ulong)mask << 32) | (uint)nodeIdx;
+                }
+            }
+
+            if (sp == 0) return visited;
+            ref ulong top = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32) & 0xFFFFu;
+            int pLevel = (int)(packed >> 48);
+            int pNode = (int)(uint)packed;
+            int nextBit = BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            if (pMask != 0) top = ((ulong)(uint)pLevel << 48) | ((ulong)pMask << 32) | (uint)pNode;
+            else sp--;
+            level = pLevel - 1;
+            nodeIdx = pNode * capacity + nextBit;
+        }
+    }
+
+    [SkipLocalsInit]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int SearchVisitorGeneric<TVisitor>(in Rectangle bounds, ref TVisitor visitor)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
+        Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
+        Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
+        Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+
+        ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
+        ref T valsRef = ref MemoryMarshal.GetArrayDataReference(_values);
+        ref int levelStartsRef = ref MemoryMarshal.GetArrayDataReference(_levelBlockStarts);
+        int capacity = _capacity;
+        int blocksPerNode = _blocksPerNode;
+
+        Unsafe.SkipInit(out GenericFrameStack stackBuf);
+        ref GenericStackFrame stackRef = ref Unsafe.As<GenericFrameStack, GenericStackFrame>(ref stackBuf);
+        int sp = 0;
+        int level = _levelBlockStarts.Length - 1;
+        int nodeIdx = 0;
+        int visited = 0;
+
+        while (true)
+        {
+            nuint blockBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)level) + nodeIdx * blocksPerNode);
+            ref BoxBlock4 b0 = ref Unsafe.Add(ref blocksRef, blockBase);
+            BoxBlock4.TestGenericBlocks(ref b0, blocksPerNode, vqMinX, vqMaxX, vqMinY, vqMaxY, out ulong maskLo, out ulong maskHi);
+            if ((maskLo | maskHi) != 0)
+            {
+                if (level == 0)
+                {
+                    nuint itemBase = (nuint)(nodeIdx * capacity);
+                    while (maskLo != 0)
+                    {
+                        nuint bit = (nuint)BitOperations.TrailingZeroCount(maskLo);
+                        maskLo &= maskLo - 1;
+                        visited++;
+                        if (!visitor.Visit(Unsafe.Add(ref valsRef, itemBase + bit))) return visited;
+                    }
+                    while (maskHi != 0)
+                    {
+                        nuint bit = (nuint)(64 + BitOperations.TrailingZeroCount(maskHi));
+                        maskHi &= maskHi - 1;
+                        visited++;
+                        if (!visitor.Visit(Unsafe.Add(ref valsRef, itemBase + bit))) return visited;
+                    }
+                }
+                else
+                {
+                    Unsafe.Add(ref stackRef, (nuint)sp++) = new GenericStackFrame { Level = level, NodeIndex = nodeIdx, MaskLo = maskLo, MaskHi = maskHi };
+                }
+            }
+
+            if (sp == 0) return visited;
+            ref GenericStackFrame frame = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+            int nextBit;
+            if (frame.MaskLo != 0) { nextBit = BitOperations.TrailingZeroCount(frame.MaskLo); frame.MaskLo &= frame.MaskLo - 1; }
+            else { nextBit = 64 + BitOperations.TrailingZeroCount(frame.MaskHi); frame.MaskHi &= frame.MaskHi - 1; }
+            int pLevel = frame.Level;
+            int pNode = frame.NodeIndex;
+            if ((frame.MaskLo | frame.MaskHi) == 0) sp--;
+            level = pLevel - 1;
+            nodeIdx = pNode * capacity + nextBit;
+        }
+    }
 }

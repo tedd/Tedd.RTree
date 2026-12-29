@@ -59,4 +59,17 @@ public sealed class SnapshotRTree3D<TCoordinate, T> : IReadOnlySpatialIndex<Box<
     /// <summary>Returns intersecting items from one published version in a new list.</summary>
     public List<T> Search(Box<TCoordinate> bounds)
         => Volatile.Read(ref _current).Search(bounds);
+
+    /// <summary>Returns whether any entry in one published version intersects <paramref name="bounds"/>.</summary>
+    public bool AnyIntersects(Box<TCoordinate> bounds)
+        => Volatile.Read(ref _current).AnyIntersects(bounds);
+
+    /// <summary>Counts entries in one published version intersecting <paramref name="bounds"/>.</summary>
+    public int CountIntersections(Box<TCoordinate> bounds)
+        => Volatile.Read(ref _current).CountIntersections(bounds);
+
+    /// <summary>Visits intersecting items from one published version using a zero-allocation struct visitor.</summary>
+    public int Search<TVisitor>(Box<TCoordinate> bounds, ref TVisitor visitor)
+        where TVisitor : struct, ISpatialVisitor<T>
+        => Volatile.Read(ref _current).Search(bounds, ref visitor);
 }

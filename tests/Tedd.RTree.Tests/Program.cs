@@ -5,6 +5,7 @@ MutablePackedChecks.Run();
 GenericPackedChecks.Run();
 LocalUpdateChecks.Run();
 IntegerMeasureChecks.Run();
+ZeroMaterializationChecks.Run();
 
 static void Check(bool condition, string message)
 {

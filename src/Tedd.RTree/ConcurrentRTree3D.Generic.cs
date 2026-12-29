@@ -758,6 +758,69 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
         return results;
     }
 
+    /// <summary>Returns whether any indexed entry intersects <paramref name="bounds"/> without allocating a result list.</summary>
+    public bool AnyIntersects(Box<TCoordinate> bounds)
+    {
+        ShardBoundsSnapshot? snap = Volatile.Read(ref _shardBoundsSnapshot);
+        if (snap is null) return false;
+        uint mask = snap.TestShards(in bounds, Volatile.Read(ref _activeShards));
+        if (mask == 0) return false;
+        Shard?[] shards = _shards;
+        do
+        {
+            int s = BitOperations.TrailingZeroCount(mask);
+            mask &= mask - 1;
+            Shard shard = shards[s]!;
+            int token = shard.RwLock.EnterRead();
+            try { if (shard.Tree.AnyIntersects(bounds)) return true; }
+            finally { shard.RwLock.ExitRead(token); }
+        } while (mask != 0);
+        return false;
+    }
+
+    /// <summary>Counts indexed entries intersecting <paramref name="bounds"/> without allocating a result list.</summary>
+    public int CountIntersections(Box<TCoordinate> bounds)
+    {
+        ShardBoundsSnapshot? snap = Volatile.Read(ref _shardBoundsSnapshot);
+        if (snap is null) return 0;
+        uint mask = snap.TestShards(in bounds, Volatile.Read(ref _activeShards));
+        if (mask == 0) return 0;
+        int total = 0;
+        Shard?[] shards = _shards;
+        do
+        {
+            int s = BitOperations.TrailingZeroCount(mask);
+            mask &= mask - 1;
+            Shard shard = shards[s]!;
+            int token = shard.RwLock.EnterRead();
+            try { total += shard.Tree.CountIntersections(bounds); }
+            finally { shard.RwLock.ExitRead(token); }
+        } while (mask != 0);
+        return total;
+    }
+
+    /// <summary>Visits intersecting values with a zero-allocation struct visitor and returns the number of items visited.</summary>
+    public int Search<TVisitor>(Box<TCoordinate> bounds, ref TVisitor visitor)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        ShardBoundsSnapshot? snap = Volatile.Read(ref _shardBoundsSnapshot);
+        if (snap is null) return 0;
+        uint mask = snap.TestShards(in bounds, Volatile.Read(ref _activeShards));
+        if (mask == 0) return 0;
+        int visited = 0;
+        Shard?[] shards = _shards;
+        do
+        {
+            int s = BitOperations.TrailingZeroCount(mask);
+            mask &= mask - 1;
+            Shard shard = shards[s]!;
+            int token = shard.RwLock.EnterRead();
+            try { if (!shard.Tree.SearchVisitorCore(in bounds, ref visitor, ref visited)) return visited; }
+            finally { shard.RwLock.ExitRead(token); }
+        } while (mask != 0);
+        return visited;
+    }
+
     /// <summary>Removes all indexed values.</summary>
     public void Clear()
     {

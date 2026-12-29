@@ -651,6 +651,69 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
         return results;
     }
 
+    /// <summary>Returns whether any indexed entry intersects <paramref name="bounds"/> without allocating a result list.</summary>
+    public bool AnyIntersects(Rectangle bounds)
+    {
+        BoxBlock4[]? blocks = Volatile.Read(ref _shardBoundsBlocks);
+        if (blocks is null) return false;
+        uint mask = BoxBlock4.TestBlocksUpTo16(ref MemoryMarshal.GetArrayDataReference(blocks), blocks.Length, in bounds);
+        if (mask == 0) return false;
+        Shard?[] shards = _shards;
+        do
+        {
+            int s = BitOperations.TrailingZeroCount(mask);
+            mask &= mask - 1;
+            Shard shard = shards[s]!;
+            int token = shard.RwLock.EnterRead();
+            try { if (shard.Tree.AnyIntersects(bounds)) return true; }
+            finally { shard.RwLock.ExitRead(token); }
+        } while (mask != 0);
+        return false;
+    }
+
+    /// <summary>Counts indexed entries intersecting <paramref name="bounds"/> without allocating a result list.</summary>
+    public int CountIntersections(Rectangle bounds)
+    {
+        BoxBlock4[]? blocks = Volatile.Read(ref _shardBoundsBlocks);
+        if (blocks is null) return 0;
+        uint mask = BoxBlock4.TestBlocksUpTo16(ref MemoryMarshal.GetArrayDataReference(blocks), blocks.Length, in bounds);
+        if (mask == 0) return 0;
+        int total = 0;
+        Shard?[] shards = _shards;
+        do
+        {
+            int s = BitOperations.TrailingZeroCount(mask);
+            mask &= mask - 1;
+            Shard shard = shards[s]!;
+            int token = shard.RwLock.EnterRead();
+            try { total += shard.Tree.CountIntersections(bounds); }
+            finally { shard.RwLock.ExitRead(token); }
+        } while (mask != 0);
+        return total;
+    }
+
+    /// <summary>Visits intersecting values with a zero-allocation struct visitor and returns the number of items visited.</summary>
+    public int Search<TVisitor>(Rectangle bounds, ref TVisitor visitor)
+        where TVisitor : struct, ISpatialVisitor<T>
+    {
+        BoxBlock4[]? blocks = Volatile.Read(ref _shardBoundsBlocks);
+        if (blocks is null) return 0;
+        uint mask = BoxBlock4.TestBlocksUpTo16(ref MemoryMarshal.GetArrayDataReference(blocks), blocks.Length, in bounds);
+        if (mask == 0) return 0;
+        int visited = 0;
+        Shard?[] shards = _shards;
+        do
+        {
+            int s = BitOperations.TrailingZeroCount(mask);
+            mask &= mask - 1;
+            Shard shard = shards[s]!;
+            int token = shard.RwLock.EnterRead();
+            try { if (!shard.Tree.SearchVisitorCore(in bounds, ref visitor, ref visited)) return visited; }
+            finally { shard.RwLock.ExitRead(token); }
+        } while (mask != 0);
+        return visited;
+    }
+
     /// <summary>Removes all indexed values.</summary>
     public void Clear()
     {
