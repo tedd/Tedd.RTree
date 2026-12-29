@@ -548,6 +548,44 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
                 return optCount;
             }
         }
+        return SearchShardRetryOrSlow(shard, in bounds, results, ref optBuf);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int SearchShardRetryOrSlow(Shard shard, in Rectangle bounds, List<T> results, ref RTree<T>.OptimisticBuffer optBuf)
+    {
+        // Briefly spin for a short (~1 us) concurrent Move to complete so selective readers stay
+        // zero-write optimistic instead of incrementing _slowReaderCount and causing writer convoys.
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            for (int s = 0; s < 16; s++)
+            {
+                if (shard.RwLock.TryBeginOptimisticRead(out long seq))
+                {
+                    RTree<T> tree = Volatile.Read(ref shard.Tree);
+                    if (tree.TrySearchOptimistic16(in bounds, ref optBuf, out int optCount))
+                    {
+                        if (shard.RwLock.ValidateOptimisticRead(seq))
+                        {
+                            if (optCount > 0)
+                            {
+                                if (optCount == 1)
+                                    results.Add(Unsafe.As<RTree<T>.OptimisticBuffer, T>(ref optBuf));
+                                else
+                                    results.AddRange(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<RTree<T>.OptimisticBuffer, T>(ref optBuf), optCount));
+                            }
+                            return optCount;
+                        }
+                        break; // Raced with a write: retry once
+                    }
+                    // Returned false while seq unchanged (broad query >16 hits or >64 steps): go straight to slow path.
+                    if (shard.RwLock.ValidateOptimisticRead(seq))
+                        return SearchShardSlow(shard, in bounds, results);
+                    break;
+                }
+                Thread.SpinWait(8);
+            }
+        }
         return SearchShardSlow(shard, in bounds, results);
     }
 

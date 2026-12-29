@@ -78,15 +78,15 @@ internal sealed class ScalableRwLock
         {
             while (Volatile.Read(ref _writerActive) != 0)
             {
-                if (spin.Count < 128) spin.SpinOnce(sleep1Threshold: -1);
-                else spin.SpinOnce();
+                if (spin.Count < 4096) spin.SpinOnce(sleep1Threshold: -1);
+                else { Thread.Sleep(1); spin.Reset(); }
             }
             Interlocked.Increment(ref _slowReaderCount);
             if (Volatile.Read(ref _writerActive) == 0)
                 return 0;
             Interlocked.Decrement(ref _slowReaderCount);
-            if (spin.Count < 128) spin.SpinOnce(sleep1Threshold: -1);
-            else spin.SpinOnce();
+            if (spin.Count < 4096) spin.SpinOnce(sleep1Threshold: -1);
+            else { Thread.Sleep(1); spin.Reset(); }
         }
     }
 
@@ -114,8 +114,8 @@ internal sealed class ScalableRwLock
         var spin = new SpinWait();
         while (Volatile.Read(ref _slowReaderCount) != 0)
         {
-            if (spin.Count < 128) spin.SpinOnce(sleep1Threshold: -1);
-            else spin.SpinOnce();
+            if (spin.Count < 4096) spin.SpinOnce(sleep1Threshold: -1);
+            else { Thread.Sleep(1); spin.Reset(); }
         }
     }
 
