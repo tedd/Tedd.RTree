@@ -39,19 +39,25 @@ internal sealed class L3Topology
     internal bool HasHybridCores { get; }
     internal bool IsPinningSupported { get; }
     internal L3Domain LastDomain => Domains[^1];
+    private readonly bool _hasMultipleProcessorGroups;
+    private readonly ulong _linuxProcessMask;
 
     private L3Topology(
         L3Domain[] domains,
         int totalLogical,
         int totalPhysical,
         bool hasHybridCores,
-        bool isPinningSupported)
+        bool isPinningSupported,
+        bool hasMultipleProcessorGroups = false,
+        ulong linuxProcessMask = 0)
     {
         Domains = domains;
         TotalLogicalProcessors = Math.Max(1, totalLogical);
         TotalPhysicalCores = Math.Max(1, totalPhysical);
         HasHybridCores = hasHybridCores;
         IsPinningSupported = isPinningSupported;
+        _hasMultipleProcessorGroups = hasMultipleProcessorGroups;
+        _linuxProcessMask = linuxProcessMask;
     }
 
     /// <summary>
@@ -136,20 +142,27 @@ internal sealed class L3Topology
     {
         if (mask == 0) return false;
         if (OperatingSystem.IsWindows())
-        {
             return TrySetWindowsThreadGroupAffinity(group, mask);
-        }
+        if (OperatingSystem.IsLinux() && group == 0)
+            return TrySetLinuxThreadAffinity(mask);
         return false;
     }
 
     /// <summary>
-    /// Clears custom thread confinement back to the full process affinity mask (Windows Group 0 or union).
+    /// Clears custom thread confinement back to the full process affinity mask.
     /// </summary>
     internal bool TryResetCurrentThreadAffinity()
     {
-        if (!OperatingSystem.IsWindows() || !IsPinningSupported) return false;
-        if (TryGetWindowsProcessAffinityMask(out ulong procMask) && procMask != 0)
-            return TrySetWindowsThreadGroupAffinity(0, procMask);
+        if (!IsPinningSupported) return false;
+        if (OperatingSystem.IsWindows())
+        {
+            if (_hasMultipleProcessorGroups) return false;
+            if (TryGetWindowsProcessAffinityMask(out ulong procMask) && procMask != 0)
+                return TrySetWindowsThreadGroupAffinity(0, procMask);
+            return false;
+        }
+        if (OperatingSystem.IsLinux() && _linuxProcessMask != 0)
+            return TrySetLinuxThreadAffinity(_linuxProcessMask);
         return false;
     }
 
@@ -185,14 +198,14 @@ internal sealed class L3Topology
 
     private static unsafe L3Topology? DiscoverWindows()
     {
+        bool hasMultipleGroups = GetActiveProcessorGroupCount() > 1;
         ulong procMask0 = 0;
-        bool hasProcMask0 = TryGetWindowsProcessAffinityMask(out procMask0);
+        bool hasProcMask0 = !hasMultipleGroups && TryGetWindowsProcessAffinityMask(out procMask0);
 
         // 1. Discover physical cores and efficiency classes via RelationProcessorCore.
         var coreMasks = new List<(ushort Group, ulong Mask, byte EfficiencyClass)>();
         byte maxEfficiency = 0;
         byte minEfficiency = byte.MaxValue;
-        bool hasMultipleGroups = false;
 
         if (TryQueryLogicalProcessorInfo(RelationProcessorCore, out byte[]? coreBuf) && coreBuf is not null)
         {
@@ -334,38 +347,78 @@ internal sealed class L3Topology
             totalLogical,
             totalPhysical,
             hasHybrid,
-            isPinningSupported: true);
+            isPinningSupported: true,
+            hasMultipleProcessorGroups: hasMultipleGroups);
     }
 
     private static L3Topology? DiscoverLinux()
     {
         const string cpuRoot = "/sys/devices/system/cpu";
         if (!Directory.Exists(cpuRoot)) return null;
-        var seen = new HashSet<ulong>();
-        var masks = new List<ulong>();
+
+        bool hasProcMask = TryGetLinuxProcessAffinityMask(out ulong procMask) && procMask != 0;
+
+        // Discover SMT sibling groups via topology/thread_siblings_list to derive physical core masks.
+        var coreMasks = new List<ulong>();
+        var seenCores = new HashSet<ulong>();
+        var seenDomains = new HashSet<ulong>();
+        var domainMasks = new List<ulong>();
 
         foreach (string dir in Directory.EnumerateDirectories(cpuRoot, "cpu*"))
         {
+            string siblingsPath = Path.Combine(dir, "topology", "thread_siblings_list");
+            if (File.Exists(siblingsPath))
+            {
+                ulong sibMask = ParseLinuxCpuList(File.ReadAllText(siblingsPath));
+                if (hasProcMask) sibMask &= procMask;
+                if (sibMask != 0 && seenCores.Add(sibMask))
+                    coreMasks.Add(sibMask);
+            }
+
             string listPath = Path.Combine(dir, "cache", "index3", "shared_cpu_list");
-            if (!File.Exists(listPath)) continue;
-            ulong mask = ParseLinuxCpuList(File.ReadAllText(listPath));
-            if (mask != 0 && seen.Add(mask))
-                masks.Add(mask);
+            if (File.Exists(listPath))
+            {
+                ulong mask = ParseLinuxCpuList(File.ReadAllText(listPath));
+                if (hasProcMask) mask &= procMask;
+                if (mask != 0 && seenDomains.Add(mask))
+                    domainMasks.Add(mask);
+            }
         }
 
-        if (masks.Count == 0) return null;
-        masks.Sort((a, b) => BitOperations.TrailingZeroCount(a).CompareTo(BitOperations.TrailingZeroCount(b)));
-
-        var domains = new L3Domain[masks.Count];
-        int totalLogical = 0;
-        for (int i = 0; i < masks.Count; i++)
+        if (domainMasks.Count == 0)
         {
-            ulong m = masks[i];
-            domains[i] = new L3Domain(0, m, m, m, 0, (m & 1UL) != 0);
+            if (!hasProcMask) return null;
+            domainMasks.Add(procMask);
+        }
+        domainMasks.Sort((a, b) => BitOperations.TrailingZeroCount(a).CompareTo(BitOperations.TrailingZeroCount(b)));
+
+        var domains = new L3Domain[domainMasks.Count];
+        int totalLogical = 0;
+        int totalPhysical = 0;
+        for (int i = 0; i < domainMasks.Count; i++)
+        {
+            ulong m = domainMasks[i];
+            ulong physMask = 0;
+            for (int c = 0; c < coreMasks.Count; c++)
+            {
+                ulong overlap = coreMasks[c] & m;
+                if (overlap != 0)
+                    physMask |= overlap & (0UL - overlap);
+            }
+            if (physMask == 0) physMask = m;
+
+            domains[i] = new L3Domain(0, m, physMask, m, 0, (m & 1UL) != 0);
             totalLogical += BitOperations.PopCount(m);
+            totalPhysical += BitOperations.PopCount(physMask);
         }
 
-        return new L3Topology(domains, totalLogical, totalLogical, hasHybridCores: false, isPinningSupported: false);
+        return new L3Topology(
+            domains,
+            totalLogical,
+            totalPhysical,
+            hasHybridCores: false,
+            isPinningSupported: hasProcMask,
+            linuxProcessMask: procMask);
     }
 
     private static ulong ParseLinuxCpuList(string text)
@@ -422,10 +475,46 @@ internal sealed class L3Topology
         out nuint lpSystemAffinityMask);
 
     [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern ushort GetActiveProcessorGroupCount();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool SetThreadGroupAffinity(
         IntPtr hThread,
         in GROUP_AFFINITY groupAffinity,
         out GROUP_AFFINITY previousGroupAffinity);
+
+    [DllImport("libc", SetLastError = true)]
+    private static extern int sched_getaffinity(int pid, nuint cpusetsize, out ulong mask);
+
+    [DllImport("libc", SetLastError = true)]
+    private static extern int sched_setaffinity(int pid, nuint cpusetsize, in ulong mask);
+
+    private static bool TryGetLinuxProcessAffinityMask(out ulong mask)
+    {
+        try
+        {
+            if (sched_getaffinity(0, (nuint)sizeof(ulong), out mask) == 0)
+                return true;
+        }
+        catch
+        {
+            // Ignore when libc P/Invoke is unavailable or restricted.
+        }
+        mask = 0;
+        return false;
+    }
+
+    private static bool TrySetLinuxThreadAffinity(ulong mask)
+    {
+        try
+        {
+            return sched_setaffinity(0, (nuint)sizeof(ulong), in mask) == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     private static unsafe bool TryQueryLogicalProcessorInfo(int relationship, out byte[]? buffer)
     {

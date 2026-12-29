@@ -23,7 +23,8 @@ internal static class SearchBatchExecutor
         where TBounds : struct
     {
         public TRunner Runner;
-        public TBounds[] Queries = null!;
+        public byte* QueriesPtr;
+        public TBounds[]? QueriesManaged;
         public List<T>[] Results = null!;
         public int* Counts;
         public int QueryCount;
@@ -34,23 +35,45 @@ internal static class SearchBatchExecutor
         public void Execute(int workerId, int workerCount)
         {
             TRunner runner = Runner;
-            TBounds[] queries = Queries;
+            byte* queriesPtr = QueriesPtr;
+            TBounds[]? queriesManaged = QueriesManaged;
             List<T>[] results = Results;
             int* counts = Counts;
             int total = QueryCount;
             int chunk = ChunkSize;
             long localFound = 0;
 
-            while (true)
+            if (!RuntimeHelpers.IsReferenceOrContainsReferences<TBounds>())
             {
-                int start = Interlocked.Add(ref NextIndex, chunk) - chunk;
-                if (start >= total) break;
-                int end = Math.Min(total, start + chunk);
-                for (int i = start; i < end; i++)
+                ref TBounds qBase = ref Unsafe.AsRef<TBounds>(queriesPtr);
+                ref List<T> rBase = ref MemoryMarshal.GetArrayDataReference(results);
+                while (true)
                 {
-                    int found = runner.SearchOne(in queries[i], results[i]);
-                    counts[i] = found;
-                    localFound += found;
+                    int start = Interlocked.Add(ref NextIndex, chunk) - chunk;
+                    if (start >= total) break;
+                    int end = Math.Min(total, start + chunk);
+                    for (nuint i = (nuint)start; i < (nuint)end; i++)
+                    {
+                        int found = runner.SearchOne(in Unsafe.Add(ref qBase, i), Unsafe.Add(ref rBase, i));
+                        counts[i] = found;
+                        localFound += found;
+                    }
+                }
+            }
+            else
+            {
+                TBounds[] queries = queriesManaged!;
+                while (true)
+                {
+                    int start = Interlocked.Add(ref NextIndex, chunk) - chunk;
+                    if (start >= total) break;
+                    int end = Math.Min(total, start + chunk);
+                    for (int i = start; i < end; i++)
+                    {
+                        int found = runner.SearchOne(in queries[i], results[i]);
+                        counts[i] = found;
+                        localFound += found;
+                    }
                 }
             }
 
@@ -81,10 +104,16 @@ internal static class SearchBatchExecutor
             throw new ArgumentException("Provide at least one count slot per query.", nameof(counts));
 
         int qLen = queries.Length;
+        bool hasAdjacentDuplicate = false;
+        List<T>? prevList = null;
         for (int i = 0; i < qLen; i++)
         {
-            if (results[i] is null)
+            List<T> cur = results[i];
+            if (cur is null)
                 throw new ArgumentException("Result lists must not be null.", nameof(results));
+            if (ReferenceEquals(cur, prevList))
+                hasAdjacentDuplicate = true;
+            prevList = cur;
         }
 
         if (qLen == 0)
@@ -98,7 +127,7 @@ internal static class SearchBatchExecutor
             allowMultiL3: qLen >= 128,
             physicalCoresOnly: true);
 
-        if (workers <= 1 || !HasDistinctResultLists(results))
+        if (workers <= 1 || hasAdjacentDuplicate || !HasDistinctResultLists(results))
         {
             long seqTotal = 0;
             for (int i = 0; i < qLen; i++)
@@ -110,20 +139,54 @@ internal static class SearchBatchExecutor
             return seqTotal;
         }
 
-        TBounds[] rentedQueries = ArrayPool<TBounds>.Shared.Rent(qLen);
+        TBounds[]? rentedQueries = null;
         List<T>[] rentedResults = ArrayPool<List<T>>.Shared.Rent(qLen);
         try
         {
-            queries.CopyTo(rentedQueries);
             results.CopyTo(rentedResults);
 
             // Chunk size 16 aligns counts[] writes to 64-byte cache lines while work-stealing broad queries.
             int chunkSize = qLen >= workers * 32 ? 16 : Math.Max(4, qLen / (workers * 2));
+            BatchJob<TRunner, TBounds, T> job = CachedJob<TRunner, TBounds, T>.Instance ??= new();
+
+            if (!RuntimeHelpers.IsReferenceOrContainsReferences<TBounds>())
+            {
+                // Pin unmanaged query span directly: zero 32-48 KiB ArrayPool rent/copy/return overhead.
+                fixed (byte* queriesPtr = &Unsafe.As<TBounds, byte>(ref MemoryMarshal.GetReference(queries)))
+                fixed (int* countsPtr = counts)
+                {
+                    job.Runner = runner;
+                    job.QueriesPtr = queriesPtr;
+                    job.QueriesManaged = null;
+                    job.Results = rentedResults;
+                    job.Counts = countsPtr;
+                    job.QueryCount = qLen;
+                    job.ChunkSize = chunkSize;
+                    job.NextIndex = 0;
+                    job.TotalFound = 0;
+                    try
+                    {
+                        bool confineLastL3 = workers <= AdaptiveShardExecutor.LastL3PhysicalCount;
+                        AdaptiveShardExecutor.Run(workers, job, confineAllToLastL3: confineLastL3);
+                        return job.TotalFound;
+                    }
+                    finally
+                    {
+                        job.Runner = default;
+                        job.QueriesPtr = null;
+                        job.Results = null!;
+                        job.Counts = null;
+                    }
+                }
+            }
+
+            rentedQueries = ArrayPool<TBounds>.Shared.Rent(qLen);
+            queries.CopyTo(rentedQueries);
             fixed (int* countsPtr = counts)
             {
-                BatchJob<TRunner, TBounds, T> job = CachedJob<TRunner, TBounds, T>.Instance ??= new();
                 job.Runner = runner;
-                job.Queries = rentedQueries;
+                job.QueriesPtr = null;
+                job.QueriesManaged = rentedQueries;
                 job.Results = rentedResults;
                 job.Counts = countsPtr;
                 job.QueryCount = qLen;
@@ -139,7 +202,7 @@ internal static class SearchBatchExecutor
                 finally
                 {
                     job.Runner = default;
-                    job.Queries = null!;
+                    job.QueriesManaged = null;
                     job.Results = null!;
                     job.Counts = null;
                 }
@@ -147,37 +210,47 @@ internal static class SearchBatchExecutor
         }
         finally
         {
-            if (RuntimeHelpers.IsReferenceOrContainsReferences<TBounds>())
+            if (rentedQueries is not null)
+            {
                 Array.Clear(rentedQueries, 0, qLen);
+                ArrayPool<TBounds>.Shared.Return(rentedQueries);
+            }
             Array.Clear(rentedResults, 0, qLen);
-            ArrayPool<TBounds>.Shared.Return(rentedQueries);
             ArrayPool<List<T>>.Shared.Return(rentedResults);
         }
     }
 
+    // Open-addressed index table (int slots storing index + 1): half the cache footprint of object?[],
+    // zero GC write barriers, zero return-time clear, and stackalloc for batches <= 128.
     private static bool HasDistinctResultLists<T>(ReadOnlySpan<List<T>> results)
     {
         int n = results.Length;
         int tableSize = (int)BitOperations.RoundUpToPowerOf2((uint)(n * 2));
         int mask = tableSize - 1;
-        object?[] table = ArrayPool<object?>.Shared.Rent(tableSize);
+        int[]? rented = null;
+        Span<int> table = tableSize <= 256
+            ? stackalloc int[tableSize]
+            : (rented = ArrayPool<int>.Shared.Rent(tableSize)).AsSpan(0, tableSize);
         try
         {
-            table.AsSpan(0, tableSize).Clear();
-            ref object? tblRef = ref MemoryMarshal.GetArrayDataReference(table);
+            if (rented is not null)
+                table.Clear();
+            ref int tblRef = ref MemoryMarshal.GetReference(table);
+            ref List<T> resRef = ref MemoryMarshal.GetReference(results);
             for (int i = 0; i < n; i++)
             {
-                object item = results[i];
+                List<T> item = Unsafe.Add(ref resRef, (nuint)i);
                 int slot = RuntimeHelpers.GetHashCode(item) & mask;
                 while (true)
                 {
-                    ref object? existing = ref Unsafe.Add(ref tblRef, (nuint)slot);
-                    if (existing is null)
+                    ref int entry = ref Unsafe.Add(ref tblRef, (nuint)slot);
+                    int existing = entry;
+                    if (existing == 0)
                     {
-                        existing = item;
+                        entry = i + 1;
                         break;
                     }
-                    if (ReferenceEquals(existing, item))
+                    if (ReferenceEquals(Unsafe.Add(ref resRef, (nuint)(existing - 1)), item))
                         return false;
                     slot = (slot + 1) & mask;
                 }
@@ -186,8 +259,8 @@ internal static class SearchBatchExecutor
         }
         finally
         {
-            table.AsSpan(0, tableSize).Clear();
-            ArrayPool<object?>.Shared.Return(table);
+            if (rented is not null)
+                ArrayPool<int>.Shared.Return(rented);
         }
     }
 }
