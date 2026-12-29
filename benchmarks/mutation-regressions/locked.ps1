@@ -17,7 +17,7 @@ try {
         'test' {
             & dotnet build "$PSScriptRoot\..\..\tests\Tedd.RTree.Tests\Tedd.RTree.Tests.csproj" -c Release --artifacts-path "$r\test-artifacts" -o "$r\tests" -p:UseSharedCompilation=false
             if($LASTEXITCODE -ne 0){throw 'Test build failed'}
-            & dotnet exec --fx-version 10.0.13 "$r\tests\Tedd.RTree.Tests.dll"
+            & dotnet exec --fx-version 10.0.16 "$r\tests\Tedd.RTree.Tests.dll"
         }
         'caller' {
             & dotnet build "$PSScriptRoot\..\generic-packed\Bench.csproj" -t:Rebuild -c Release --artifacts-path "$r\caller-artifacts" -o "$r\caller" -p:UseSharedCompilation=false "-p:LibraryPath=$r\baseline-library\Tedd.RTree.dll"
@@ -38,7 +38,7 @@ try {
                     $coordinate=$case[1];$label=if($case[2] -eq 'original'){'original'}else{$coordinate}
                     $env:DOTNET_JitStdOutFile="$PSScriptRoot\..\..\Research\2026-10-18-mutation-regressions\$Stage-$label-jit.txt"
                     if(Test-Path -LiteralPath $env:DOTNET_JitStdOutFile){throw 'Do not append to frozen code evidence'}
-                    & dotnet exec --fx-version 10.0.13 "$r\$Stage-worker\Bench.dll" $case[0] $coordinate 10000 clustered $case[2] > "$r\$Stage-$label-codegen.out"
+                    & dotnet exec --fx-version 10.0.16 "$r\$Stage-worker\Bench.dll" $case[0] $coordinate 10000 clustered $case[2] > "$r\$Stage-$label-codegen.out"
                     if($LASTEXITCODE -ne 0){throw 'Codegen failed'}
                     $lines=Get-Content -LiteralPath $env:DOTNET_JitStdOutFile | ForEach-Object {$_.TrimEnd()}
                     [IO.File]::WriteAllText([IO.Path]::GetFullPath($env:DOTNET_JitStdOutFile),($lines -join "`n")+"`n")
@@ -51,7 +51,7 @@ try {
             foreach($project in @('Tedd.RTree.Tests','Tedd.RTree.Benchmarks')) {
                 $assemblies=@(Get-ChildItem -LiteralPath "$r\full-artifacts\bin\$project" -Recurse -Filter "$project.dll")
                 if($assemblies.Count -ne 1){throw 'Ambiguous validation assembly'}
-                $arguments=@('exec','--fx-version','10.0.13',$assemblies[0].FullName)
+                $arguments=@('exec','--fx-version','10.0.16',$assemblies[0].FullName)
                 if($project -eq 'Tedd.RTree.Benchmarks'){$arguments+='--validate-packages'}
                 & dotnet @arguments
                 if($LASTEXITCODE -ne 0){throw "$project validation failed"}

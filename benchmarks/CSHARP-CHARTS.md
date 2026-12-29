@@ -1,12 +1,12 @@
 # C# libraries in the shared 2D comparison
 
-C# measured 17 December 2026 (.NET 10.0.16). All five C# chart scores use this complete fresh 180-process record. The three Rust scores retain the separate [optimized direct/interop record](MUTABLE-PACKED.md). Geometry, runtime and timing settings match; sessions were not interleaved. No rescaling or selection between old/new Tedd timings is performed. Small differences need further measurement.
+C# measured 29 December 2026 (.NET 10.0.16). All five C# chart scores use this complete fresh 180-process record. The three Rust scores retain the separate [optimized direct/interop record](MUTABLE-PACKED.md). Geometry, runtime and timing settings match; sessions were not interleaved. No rescaling or selection between old/new Tedd timings is performed. Small differences need further measurement.
 
 ## APIs and construction
 
 | Library | Version | Construction / query API |
 |---|---|---|
-| Tedd.RTree | Source ef92ba2 (NuGet 1.0.22+) | BulkLoad; reused result list |
+| Tedd.RTree | Source a21d92d (NuGet 1.0.26+) | BulkLoad; reused result list |
 | RBush | 4.0.0 | BulkLoad; Search collection |
 | NTS STRtree | 2.6.0 | Insert batch + Build; better median of Query list / reusable IItemVisitor |
 | RTree | 1.1.0 | Incremental Add; Intersects collection; exact float z=0 embedding |
@@ -18,51 +18,51 @@ NTS does not accept inserts after construction. Enyim targets .NET Framework and
 
 | Entries | Distribution | Library | Build ms | Mode | 64 queries µs | Mode |
 |---:|---|---|---:|---|---:|---|
-| 1,000 | uniform | Tedd.RTree (C#) | 0.028 | candidate | 18.70 | candidate |
-| 1,000 | uniform | RBush (C#) | 0.372 | rbush | 140.56 | rbush |
-| 1,000 | uniform | NTS STRtree (C#) | 0.487 | nts-visitor | 158.68 | nts-visitor |
-| 1,000 | uniform | RTree (C#) | 0.963 | rtree | 157.79 | rtree |
-| 1,000 | uniform | Enyim RTree (C#) | 0.385 | enyim | 1003.72 | enyim |
+| 1,000 | uniform | Tedd.RTree (C#) | 0.023 | candidate | 17.44 | candidate |
+| 1,000 | uniform | RBush (C#) | 0.395 | rbush | 156.31 | rbush |
+| 1,000 | uniform | NTS STRtree (C#) | 0.486 | nts-list | 178.54 | nts-visitor |
+| 1,000 | uniform | RTree (C#) | 1.069 | rtree | 173.23 | rtree |
+| 1,000 | uniform | Enyim RTree (C#) | 0.396 | enyim | 1183.88 | enyim |
 | 1,000 | uniform | static_aabb2d_index (Rust) | 0.017 | native-static | 11.66 | native-static |
 | 1,000 | uniform | geo-index Hilbert (Rust) | 0.042 | native-geo-hilbert | 27.76 | native-geo-hilbert |
 | 1,000 | uniform | geo-index STR (Rust) | 0.035 | native-geo-str | 28.09 | native-geo-str |
-| 1,000 | clustered | Tedd.RTree (C#) | 0.026 | candidate | 11.26 | candidate |
-| 1,000 | clustered | RBush (C#) | 0.352 | rbush | 179.26 | rbush |
-| 1,000 | clustered | NTS STRtree (C#) | 0.450 | nts-list | 151.05 | nts-visitor |
-| 1,000 | clustered | RTree (C#) | 0.982 | rtree | 153.48 | rtree |
-| 1,000 | clustered | Enyim RTree (C#) | 0.329 | enyim | 936.33 | enyim |
+| 1,000 | clustered | Tedd.RTree (C#) | 0.024 | candidate | 12.90 | candidate |
+| 1,000 | clustered | RBush (C#) | 0.391 | rbush | 180.70 | rbush |
+| 1,000 | clustered | NTS STRtree (C#) | 0.495 | nts-visitor | 153.86 | nts-visitor |
+| 1,000 | clustered | RTree (C#) | 1.035 | rtree | 191.80 | rtree |
+| 1,000 | clustered | Enyim RTree (C#) | 0.379 | enyim | 1103.46 | enyim |
 | 1,000 | clustered | static_aabb2d_index (Rust) | 0.020 | native-static | 10.48 | native-static |
 | 1,000 | clustered | geo-index Hilbert (Rust) | 0.042 | native-geo-hilbert | 26.20 | native-geo-hilbert |
 | 1,000 | clustered | geo-index STR (Rust) | 0.035 | native-geo-str | 25.94 | native-geo-str |
-| 10,000 | uniform | Tedd.RTree (C#) | 0.266 | candidate | 88.50 | candidate |
-| 10,000 | uniform | RBush (C#) | 7.705 | rbush | 1155.39 | rbush |
-| 10,000 | uniform | NTS STRtree (C#) | 6.467 | nts-visitor | 1271.94 | nts-visitor |
-| 10,000 | uniform | RTree (C#) | 16.431 | rtree | 1586.78 | rtree |
-| 10,000 | uniform | Enyim RTree (C#) | 7.156 | enyim | 10991.45 | enyim |
+| 10,000 | uniform | Tedd.RTree (C#) | 0.358 | candidate | 82.29 | candidate |
+| 10,000 | uniform | RBush (C#) | 7.974 | rbush | 1378.24 | rbush |
+| 10,000 | uniform | NTS STRtree (C#) | 8.111 | nts-visitor | 2217.18 | nts-visitor |
+| 10,000 | uniform | RTree (C#) | 15.978 | rtree | 2039.83 | rtree |
+| 10,000 | uniform | Enyim RTree (C#) | 6.917 | enyim | 13251.03 | enyim |
 | 10,000 | uniform | static_aabb2d_index (Rust) | 0.592 | interop-static | 76.24 | native-static |
 | 10,000 | uniform | geo-index Hilbert (Rust) | 0.613 | native-geo-hilbert | 128.54 | native-geo-hilbert |
 | 10,000 | uniform | geo-index STR (Rust) | 0.593 | native-geo-str | 136.00 | native-geo-str |
-| 10,000 | clustered | Tedd.RTree (C#) | 0.293 | candidate | 61.37 | candidate |
-| 10,000 | clustered | RBush (C#) | 6.677 | rbush | 1201.63 | rbush |
-| 10,000 | clustered | NTS STRtree (C#) | 6.778 | nts-list | 1407.16 | nts-visitor |
-| 10,000 | clustered | RTree (C#) | 15.654 | rtree | 1539.82 | rtree |
-| 10,000 | clustered | Enyim RTree (C#) | 5.517 | enyim | 10715.34 | enyim |
+| 10,000 | clustered | Tedd.RTree (C#) | 0.413 | candidate | 50.89 | candidate |
+| 10,000 | clustered | RBush (C#) | 7.469 | rbush | 1808.37 | rbush |
+| 10,000 | clustered | NTS STRtree (C#) | 8.024 | nts-list | 2011.22 | nts-list |
+| 10,000 | clustered | RTree (C#) | 15.979 | rtree | 1958.53 | rtree |
+| 10,000 | clustered | Enyim RTree (C#) | 6.557 | enyim | 12994.82 | enyim |
 | 10,000 | clustered | static_aabb2d_index (Rust) | 0.558 | interop-static | 66.80 | native-static |
 | 10,000 | clustered | geo-index Hilbert (Rust) | 0.611 | native-geo-hilbert | 107.68 | native-geo-hilbert |
 | 10,000 | clustered | geo-index STR (Rust) | 0.576 | native-geo-str | 107.19 | native-geo-str |
-| 100,000 | uniform | Tedd.RTree (C#) | 3.605 | candidate | 976.49 | candidate |
-| 100,000 | uniform | RBush (C#) | 115.535 | rbush | 18935.47 | rbush |
-| 100,000 | uniform | NTS STRtree (C#) | 118.747 | nts-list | 31768.82 | nts-visitor |
-| 100,000 | uniform | RTree (C#) | 201.266 | rtree | 35643.07 | rtree |
-| 100,000 | uniform | Enyim RTree (C#) | 126.403 | enyim | 140437.86 | enyim |
+| 100,000 | uniform | Tedd.RTree (C#) | 2.864 | candidate | 668.10 | candidate |
+| 100,000 | uniform | RBush (C#) | 163.409 | rbush | 31415.56 | rbush |
+| 100,000 | uniform | NTS STRtree (C#) | 146.161 | nts-list | 49489.91 | nts-visitor |
+| 100,000 | uniform | RTree (C#) | 330.294 | rtree | 51798.70 | rtree |
+| 100,000 | uniform | Enyim RTree (C#) | 161.914 | enyim | 235027.26 | enyim |
 | 100,000 | uniform | static_aabb2d_index (Rust) | 7.683 | native-static | 1216.34 | native-static |
 | 100,000 | uniform | geo-index Hilbert (Rust) | 6.817 | native-geo-hilbert | 1309.37 | native-geo-hilbert |
 | 100,000 | uniform | geo-index STR (Rust) | 6.926 | interop-geo-str | 1303.28 | native-geo-str |
-| 100,000 | clustered | Tedd.RTree (C#) | 4.416 | candidate | 920.55 | candidate |
-| 100,000 | clustered | RBush (C#) | 104.801 | rbush | 24346.59 | rbush |
-| 100,000 | clustered | NTS STRtree (C#) | 111.938 | nts-list | 26474.22 | nts-visitor |
-| 100,000 | clustered | RTree (C#) | 237.663 | rtree | 50879.47 | rtree |
-| 100,000 | clustered | Enyim RTree (C#) | 97.383 | enyim | 157155.96 | enyim |
+| 100,000 | clustered | Tedd.RTree (C#) | 2.549 | candidate | 635.62 | candidate |
+| 100,000 | clustered | RBush (C#) | 126.697 | rbush | 33220.26 | rbush |
+| 100,000 | clustered | NTS STRtree (C#) | 139.014 | nts-visitor | 43973.21 | nts-visitor |
+| 100,000 | clustered | RTree (C#) | 234.104 | rtree | 66395.37 | rtree |
+| 100,000 | clustered | Enyim RTree (C#) | 139.812 | enyim | 355268.18 | enyim |
 | 100,000 | clustered | static_aabb2d_index (Rust) | 6.642 | native-static | 1271.43 | native-static |
 | 100,000 | clustered | geo-index Hilbert (Rust) | 6.849 | native-geo-hilbert | 1335.92 | native-geo-hilbert |
 | 100,000 | clustered | geo-index STR (Rust) | 6.390 | interop-geo-str | 1291.14 | native-geo-str |

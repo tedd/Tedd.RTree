@@ -36,7 +36,7 @@ random.Random(49217).shuffle(jobs)
 env = dict(os.environ, DOTNET_TieredCompilation='0')
 hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (root/'worker').glob('*.dll')}
 repository = Path(__file__).resolve().parents[2]
-protocol = dict(rounds=5,shuffle_seed=49217,jobs=jobs,hashes=hashes,affinity_mask=4,runtime='10.0.13',
+protocol = dict(rounds=5,shuffle_seed=49217,jobs=jobs,hashes=hashes,affinity_mask=4,runtime='10.0.16',
     source_revision=subprocess.check_output(['git','-C',str(repository),'rev-parse','HEAD'],text=True).strip(),
     source_hashes={str(p.relative_to(repository)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (repository/'src/Tedd.RTree').glob('*') if p.is_file()},
     caller_sha256=hashlib.sha256(Path(__file__).with_name('Worker.cs').read_bytes()).hexdigest(),
@@ -53,13 +53,13 @@ for boxes in ([],[(-10,-5,0,5),(0,5,10,15),(0,5,10,15),(20,30,21,31)]):
         values=list(reversed(boxes)) if reverse else boxes
         boundary.write_text(str(len(values))+'\n'+'\n'.join(' '.join(map(str,b)) for b in values+queries)+'\n')
         for name in names:
-            p=subprocess.run(['dotnet','exec','--fx-version','10.0.13',str(root/'worker/Bench.dll'),str(boundary),name,'validate'],env=env,capture_output=True,text=True)
+            p=subprocess.run(['dotnet','exec','--fx-version','10.0.16',str(root/'worker/Bench.dll'),str(boundary),name,'validate'],env=env,capture_output=True,text=True)
             boundary_results.append(dict(library=name,size=len(values),reverse=reverse,returncode=p.returncode,stdout=p.stdout,stderr=p.stderr))
             (destination/'boundaries.json').write_text(json.dumps(boundary_results,indent=2))
             assert p.returncode==0 and 'validated=' in p.stderr,(name,p.stdout,p.stderr)
 samples,processes=[],[]
 for index,(round_number,n,distribution,fixture,name) in enumerate(jobs):
-    command=['dotnet','exec','--fx-version','10.0.13',str(root/'worker/Bench.dll'),fixture,name]
+    command=['dotnet','exec','--fx-version','10.0.16',str(root/'worker/Bench.dll'),fixture,name]
     started=time.time_ns()
     p=subprocess.Popen(command,cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
     try: stdout,stderr=p.communicate(timeout=180)

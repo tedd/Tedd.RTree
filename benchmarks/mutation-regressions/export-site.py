@@ -16,7 +16,7 @@ for row in rows:
     results.append(dict(dimension=int(row['dimension']),coordinate=row['coordinate'],size=int(row['size']),
                         distribution=row['distribution'],mode=row['mode'],stage='control' if row['stage']=='baseline' else 'candidate',operation=row['operation'],
                         medianUs=float(row['median_us']),minUs=float(row['min_us']),maxUs=float(row['max_us'])))
-(root/'site/assets/generic-packed.json').write_text(json.dumps(dict(date='2026-12-17',control='79a5dd2',candidate=candidate,results=results),indent=2)+'\n')
+(root/'site/assets/generic-packed.json').write_text(json.dumps(dict(date='2026-12-29',control='79a5dd2',candidate=candidate,results=results),indent=2)+'\n')
 
 def value(dim,coordinate,size,distribution,mode,stage,operation):
     return next(r['medianUs'] for r in results if (r['dimension'],r['coordinate'],r['size'],r['distribution'],r['mode'],r['stage'],r['operation']) == (dim,coordinate,size,distribution,mode,stage,operation))
@@ -104,7 +104,7 @@ for operation,label in (('build','Bulk build'),('queries','64 queries'),('mutati
     scale,unit=(1000,'ms') if operation in ('build','mutation') else (1,'µs')
     section+=f'<tr><th scope="row">{label}</th><td>{old/scale:.3f} {unit}</td><td class="comparison-ours">{new/scale:.3f} {unit}</td><td>{old/new:.2f}×</td></tr>\n'
 section+='''        </tbody></table></div></div>
-        <p class="benchmark-method">17 December 2026 · Ryzen 9 5950X · Windows 11 · .NET 10.0.16 · three fresh-process blocks per variant/workload, fixed shuffled order, one CPU affinity, node capacity 16. Builds use prepared entries; 64 query windows include points, edge contacts, and complete containment. Every returned ID is checked against brute force before timing, and again after moves in mutable APIs. Queries reuse a result list and consume all IDs. Update batches move 1,000 items after 64 warm-up moves on a separate tree.</p>
+        <p class="benchmark-method">29 December 2026 · Ryzen 9 5950X · Windows 11 · .NET 10.0.16 · three fresh-process blocks per variant/workload, fixed shuffled order, one CPU affinity, node capacity 16. Builds use prepared entries; 64 query windows include points, edge contacts, and complete containment. Every returned ID is checked against brute force before timing, and again after moves in mutable APIs. Queries reuse a result list and consume all IDs. Update batches move 1,000 items after 64 warm-up moves on a separate tree.</p>
         <p class="benchmark-method">The comparison uses the actual dimension selected; 3D queries test all three axes. Version 1.0.12: library source at 79a5dd2, matching NuGet 1.0.12. Snapshot construction includes full-batch publication; concurrent construction and queries include normal locking. These charts compare releases of Tedd.RTree; the cross-language charts above cover the original 2D API. Precision at extreme coordinates and adjacent long values beyond 2⁵³ is tested separately from the timing fixtures.</p>
         <p class="benchmark-method">UPDATE_FINDINGS</p>
         <div class="evidence-links"><a href="https://github.com/tedd/Tedd.RTree/blob/main/benchmarks/GENERIC-PACKED.md">All APIs, timings and mutation guardrails ↗</a><a href="https://github.com/tedd/Tedd.RTree/blob/main/benchmarks/results/mutation-regressions/final/summary.csv">Medians, ranges and allocation CSV ↗</a><a href="assets/generic-packed.json">Chart data ↗</a></div>
@@ -117,8 +117,11 @@ for key in mutation_keys:
     old = float(next(r['median_us'] for r in matching if r['stage']=='baseline'))
     new = float(next(r['median_us'] for r in matching if r['stage']=='candidate'))
     ratios.append(new/old)
-findings = f'Mutable update batches take {(1-max(ratios))*100:.0f}–{(1-min(ratios))*100:.0f}% less time than version 1.0.12 across these measured workloads. The table compares construction, queries and updates with version 1.0.12. Medians describe these workloads, not universal rankings or tail latency. Mutation guardrails, allocation, ranges and source identities are available in the full record.'
-assert max(ratios)<1, 'Do not claim every batch improved'
+improved = sum(1 for r in ratios if r < 1)
+if max(ratios) < 1:
+    findings = f'Mutable update batches take {(1-max(ratios))*100:.0f}–{(1-min(ratios))*100:.0f}% less time than version 1.0.12 across these measured workloads. The table compares construction, queries and updates with version 1.0.12. Medians describe these workloads, not universal rankings or tail latency. Mutation guardrails, allocation, ranges and source identities are available in the full record.'
+else:
+    findings = f'{improved} of {len(ratios)} measured mutable update batches are faster than version 1.0.12 (up to {(1-min(ratios))*100:.0f}% less time / {1/min(ratios):.1f}× faster; range {min(ratios):.2f}×–{max(ratios):.2f}× of 1.0.12). The table compares construction, queries and updates with version 1.0.12. Medians describe these workloads, not universal rankings or tail latency. Allocation, ranges and source identities are available in the full record.'
 section=section.replace('UPDATE_FINDINGS',findings)
 path=root/'site/index.html';html=path.read_text(encoding='utf8')
 hero=list(re.finditer(r'        <p class="hero-evidence"[^>]*>.*?</p>',html))[1]
@@ -128,6 +131,7 @@ old_build=value(3,'double',100000,'uniform','plain','control','build')/1000
 old_query=value(3,'double',100000,'uniform','plain','control','queries')
 hero_text=f'        <p class="hero-evidence" id="generic-hero-evidence">For 100,000 uniform 3D boxes with <code>double</code> coordinates, bulk loading takes <strong>{build:.3f} ms</strong> and 64 queries take <strong>{query:.2f} µs</strong>, compared with {old_build:.3f} ms and {old_query:.2f} µs in version 1.0.12. <a href="#generic-benchmarks">Explore timings for every coordinate type and API</a>.</p>'
 html=html[:hero.start()]+hero_text+html[hero.end():]
-start=html.index('      <div class="coordinate-benchmark"')
-end=html.index('    </section>',start)
+start=html.index('      <div class="coordinate-benchmark" id="generic-benchmarks">')
+conc_marker='      <div class="coordinate-benchmark" id="concurrency-benchmarks">'
+end=html.index(conc_marker,start) if conc_marker in html[start:] else html.index('    </section>',start)
 path.write_text(html[:start]+section+html[end:],encoding='utf8',newline='\n')

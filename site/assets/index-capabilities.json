@@ -1,13 +1,13 @@
 {
-  "reviewedDate": "2026-12-17",
+  "reviewedDate": "2026-12-29",
   "scope": "Named index implementations and versions; Tedd.RTree includes its 2D/3D API family.",
   "indexes": [
     {
-      "id": "candidate", "label": "Tedd.RTree (C#)", "version": "1.0.22+",
+      "id": "candidate", "label": "Tedd.RTree (C#)", "version": "1.0.26+",
       "changes": "Insert, remove and move", "dimensions": "2D and 3D",
       "coordinates": "int, long, float, double", "construction": "Bulk or incremental", "immutable": false, "insertAfterBuild": true,
       "matrix": { "bulk": true, "incremental": true, "insert": true, "remove": true, "move": true, "d2": true, "d3": true, "int": true, "long": true, "float": true, "double": true },
-      "source": "https://github.com/tedd/Tedd.RTree/tree/ef92ba2/src/Tedd.RTree"
+      "source": "https://github.com/tedd/Tedd.RTree/tree/a21d92d/src/Tedd.RTree"
     },
     {
       "id": "rbush", "label": "RBush (C#)", "version": "4.0.0",

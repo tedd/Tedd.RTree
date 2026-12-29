@@ -1,79 +1,57 @@
-# Concurrency and moving-entry measurements
+# Concurrency, multi-core & L3-adaptive scaling measurements
+
+Measured 29 December 2026 on AMD Ryzen 9 5950X (16 physical / 32 logical cores, 2×32 MiB L3 CCDs), Windows 11, .NET 10.0.16 x64 Release, unpinned multi-core, Dynamic PGO enabled. Identical caller binary (`benchmarks/concurrency-scaling/Worker.cs`) swapped over `1.0.25` (`433228a`) and `Current` (`a21d92d`) across shuffled fresh processes. Every run verifies result counts/checksums against brute force before timing.
 
 ## Reproduce
 
 ```powershell
-dotnet build Tedd.RTree.sln -c Release
-dotnet run --project tests/Tedd.RTree.Tests/Tedd.RTree.Tests.csproj -c Release --no-build
-dotnet run --project benchmarks/Tedd.RTree.Benchmarks/Tedd.RTree.Benchmarks.csproj -c Release --no-build -- --filter '*ParallelSearchBenchmarks*' '*ShardedSearchBenchmarks*' '*SearchWrapperBenchmarks*' '*MovingUpdateBenchmarks*'
-dotnet run --project benchmarks/Tedd.RTree.Benchmarks/Tedd.RTree.Benchmarks.csproj -c Release --no-build -- --probe-concurrency
+pwsh -NoProfile -File benchmarks/concurrency-scaling/locked.ps1 setup
+pwsh -NoProfile -File benchmarks/concurrency-scaling/locked.ps1 build
+pwsh -NoProfile -File benchmarks/concurrency-scaling/locked.ps1 measure
+C:\Python314\python.exe benchmarks/concurrency-scaling/export-site.py
 ```
 
-The fixture code is in [ConcurrencyBenchmarks.cs](Tedd.RTree.Benchmarks/ConcurrencyBenchmarks.cs) and [ConcurrencyProbe.cs](Tedd.RTree.Benchmarks/ConcurrencyProbe.cs). The starting repository commit was `b5158be`. BenchmarkDotNet 0.15.8 used .NET 10.0.12 x64 RyuJIT x86-64-v3, AMD Ryzen 9 5950X, Windows 11 10.0.26200, one launch, three warmups, and three measured iterations. The GC was concurrent workstation. Timed runs were serialized. No affinity was pinned. Values below are local observations, not a general throughput guarantee.
+## Architecture
 
-The fixture has 10,000 uniformly placed 1–5 unit rectangles in a 1,000 × 1,000 region, seed 73211, and node capacity 16. Point queries have zero width; broad queries have width 1,000. Each method returns or consumes the result count. Worker-local lists keep output ownership independent. Setup checks result equivalence before timing. The sharded single-query fixture uses one fixed window beginning at (250, 250); its absolute times should be compared within that fixture only.
+- **L3 cache domain discovery (`L3Topology`)**: Queries `GetLogicalProcessorInformationEx(RelationCache)` and `RelationProcessorCore` on Windows (intersected with process affinity) and `/sys/devices/system/cpu/cpu*/cache/index3/shared_cpu_list` on Linux.
+- **Last-L3 confinement & 3-tier dynamic load adaptation (`AdaptiveShardExecutor`)**: Confines shard worker threads to the last L3 domain when `BitOperations.PopCount(mask) >= shardCount`, avoiding Core 0 DPCs and cross-CCD Infinity Fabric coherence bouncing. Automatically detects external host preemption across dispatch skew, end skew, and barrier waits, widening affinity and stepping worker count down under saturation with hysteresis recovery.
+- **Sharded hybrid optimistic `ConcurrentRTree<T>` (`ScalableRwLock` + `BoxBlock4`)**: Hardware-adaptive spatial sharding (up to 16 shards), sharded location maps, an L1D-resident AoSoA AVX2 shard-bounds snapshot, and cache-line-isolated zero-write optimistic seqlock reads that eliminate cross-CCD cache-line invalidation on concurrent searches while removing reader-stripe scans on writes.
+- **Parallel `BulkLoad` & work-stealing `SearchBatch` (`SearchBatchExecutor`)**: Multi-core fused Hilbert/Morton key quantization and radix sort for large bulk builds, plus zero-allocation 16-query cache-line-aligned work-stealing `SearchBatch` with automatic sequential fallback for small batches or aliased output lists.
 
-## Parallel search
+## Sustained concurrent readers and writers (2 s)
 
-Splitting one query over four separately built 2,500-entry trees adds scheduling and merging. The direct 10,000-entry tree was faster on both tested windows:
+| Workload | 1.0.25 reads/s | Current reads/s | Read gain | 1.0.25 p99 | Current p99 | p99 gain | 1.0.25 writer ops/s | Current writer ops/s | Writer gain |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4R+1W Point · Concurrent | 2,395,576 | **19,178,972** | **8.01×** | 54.6 µs | **3.45 µs** | **15.8×** | 54,978 | **262,466** | **4.77×** |
+| 4R+1W Broad · Concurrent | 111,378 | **459,628** | **4.13×** | 180.8 µs | **50.9 µs** | **3.55×** | 44,750 | **234,759** | **5.25×** |
+| 4R+1W Point · Snapshot | 21,648,908 | **35,444,848** | **1.64×** | 1.55 µs | **0.70 µs** | **2.21×** | 639,932 | **639,927** | **1.00×** |
+| 4R+1W Broad · Snapshot | 892,510 | **1,803,506** | **2.02×** | 22.5 µs | **9.25 µs** | **2.43×** | 621,174 | **642,380** | **1.03×** |
+| 12R+4W Point · Concurrent (100k) | 248 | **13,119,486** | **52,922×** | 770.59 ms | **10.1 µs** | **76,676×** | 234,528 | **985,165** | **4.20×** |
+| 12R+4W Mixed · Concurrent (100k) | 174 | **3,634,231** | **20,910×** | 948.95 ms | **29.9 µs** | **31,737×** | 229,552 | **934,240** | **4.07×** |
 
-| Single query | Direct tree | Four shards, serial | Four shards, parallel |
-|---|---:|---:|---:|
-| Point | 0.051 ± 0.001 µs | 0.185 ± 0.003 µs | 1.946 ± 0.035 µs |
-| Broad | 17.733 ± 0.172 µs | 17.714 ± 0.048 µs | 26.824 ± 0.131 µs |
+## ConcurrentRTree read scaling (1 to 32 threads, 100,000 entries)
 
-The parallel form allocated about 1.9–2.1 KB per query. A separate one-query dispatch control took 0.050 µs directly and 1.45–2.03 µs through `Parallel.For` for a point query; only one worker performed useful work in that control. These results reject per-query parallel dispatch for the tested 10,000-entry searches. [Sharded raw data](results/concurrency/shards.csv), [dispatch control](results/concurrency/parallel-single.csv).
+| Threads | 1.0.25 M queries/s | Current M queries/s | 1.0.25 batch (16,384 q) | Current batch (16,384 q) | Speedup |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1.68 | **4.26** | 9.766 ms | **3.843 ms** | **2.54×** |
+| 4 | 1.22 | **16.55** | 13.41 ms | **990.2 µs** | **13.5×** |
+| 8 | 1.46 | **32.16** | 11.21 ms | **509.4 µs** | **22.0×** |
+| 16 | 4.97 | **64.53** | 3.297 ms | **253.9 µs** | **13.0×** |
+| 32 | 3.73 | **97.97** | 4.390 ms | **167.2 µs** | **26.3×** |
 
-Independent queries can be divided among existing workers, with one result list per worker. Each invocation of this benchmark dispatches one batch to four or eight workers:
+## Multi-core parallel BulkLoad and SearchBatch (100,000 entries / 1,024 queries)
 
-| Batch | Sequential | Four workers | Eight workers |
-|---|---:|---:|---:|
-| 64 point queries | 5.811 ± 0.007 µs | 5.474 ± 0.117 µs | 6.559 ± 0.035 µs |
-| 1,024 point queries | 235.765 ± 2.157 µs | 113.693 ± 6.883 µs | 77.155 ± 8.745 µs |
-| 64 broad queries | 561.282 ± 1.517 µs | 936.477 ± 10.911 µs | 806.276 ± 3.279 µs |
-| 1,024 broad queries | 9,343.461 ± 30.364 µs | 15,353.398 ± 191.290 µs | 11,747.666 ± 52.183 µs |
+| Index | Operation | 1.0.25 | Current | Speedup | Allocation (1.0.25 → Current) |
+|---|---|---:|---:|---:|---|
+| RTree 2D double | BulkLoad / ReplaceAll (100k) | 4.137 ms | **0.825 ms** | **5.02×** | 4.81 MB → 3.92 MB |
+| RTree 2D double | SearchBatch (1,024 queries) | 4.209 ms | **211.8 µs** | **19.9×** | 1 B → 0 B |
+| PackedRTree 2D | BulkLoad / ReplaceAll (100k) | 2.675 ms | **0.816 ms** | **3.28×** | 3.64 MB → 3.64 MB |
+| PackedRTree 2D | SearchBatch (1,024 queries) | 3.273 ms | **248.9 µs** | **13.2×** | 0 B → 0 B |
+| SnapshotRTree 2D | BulkLoad / ReplaceAll (100k) | 2.604 ms | **0.763 ms** | **3.41×** | 3.64 MB → 3.64 MB |
+| SnapshotRTree 2D | SearchBatch (1,024 queries) | 3.729 ms | **218.0 µs** | **17.1×** | 1 B → 0 B |
+| RTree3D int | BulkLoad / ReplaceAll (100k) | 6.184 ms | **1.070 ms** | **5.78×** | 3.89 MB → 3.06 MB |
+| RTree3D int | SearchBatch (1,024 queries) | 4.928 ms | **202.4 µs** | **24.3×** | 1 B → 0 B |
+| RTree3D double | BulkLoad / ReplaceAll (100k) | 9.614 ms | **0.972 ms** | **9.89×** | 6.64 MB → 5.65 MB |
+| RTree3D double | SearchBatch (1,024 queries) | 5.961 ms | **232.1 µs** | **25.7×** | 1 B → 0 B |
 
-At 1,024 selective queries, eight workers gave about three times the sequential throughput. The broad-query batch regressed on this machine; the cause was not isolated with hardware counters. There is no general parallel-search switch in the library. Applications with many independent queries can schedule coarse batches themselves. [Raw batch data](results/concurrency/parallel-batches.csv).
-
-## Two update contracts
-
-`SnapshotRTree<T>` builds a new packed tree under a writer-only lock and publishes its reference with `Volatile.Write`. Each search takes one reference with `Volatile.Read` and traverses that version. A search started before publication may finish on the previous version. Readers do not wait for the rebuild. Old versions remain allocated until their readers finish and the GC reclaims them. Concurrent writers serialize. The caller must keep the input batch unchanged during `ReplaceAll`.
-
-`ConcurrentRTree<T>` requires unique, stable values as keys. A `ReaderWriterLockSlim` protects the location map and mutable tree. `Move` removes and reinserts one entry, then returns after the new bounds are visible. Existing searches hold the read lock until completion, so a writer may wait. The underlying `RTree<T>` now provides `Remove(bounds, item)` and `Update(oldBounds, item, newBounds)`; it remains unsynchronized for callers that want to manage their own access. Both concurrent APIs require a separate result list for each simultaneous search.
-
-Uncontended search overhead for 64 queries:
-
-| Queries | Direct tree | Published snapshot | Reader/writer lock |
-|---|---:|---:|---:|
-| Point | 5.831 ± 0.018 µs | 6.028 ± 0.056 µs | 6.728 ± 0.014 µs |
-| Broad | 550.468 ± 2.451 µs | 552.350 ± 0.618 µs | 555.923 ± 1.624 µs |
-
-The snapshot wrapper added about 3% to point-search time in this fixture; the reader/writer lock added about 15%. Both changes were below 1% for broad queries. [Raw search data](results/concurrency/wrappers.csv).
-
-Update cost, alternating two prepared sets of bounds at 10,000 total entries:
-
-| Entries moved | Publish complete snapshot | Move each immediately |
-|---:|---:|---:|
-| 100 | 1.856 ± 0.006 ms / 1,100 KB | 0.061 ± 0.008 ms / 4 KB |
-| 1,000 | 1.873 ± 0.019 ms / 1,100 KB | 0.756 ± 0.012 ms / 33 KB |
-| 10,000 | 1.753 ± 0.011 ms / 1,100 KB | 14.768 ± 0.078 ms / 2,346 KB |
-
-These are update-only times without readers. Snapshot rebuild has essentially fixed work for 10,000 total entries; the mutable path pays for each move and structural repair. The mutable benchmark alternates positions over repeated calls, so its tree evolves naturally during measurement. For most entries moving, snapshot replacement is about 8.4 times faster and allocates less in this fixture. At sparse update counts, immediate moves are cheaper. The data bracket a workload-specific crossover between 1,000 and 10,000 moves; they do not locate it precisely. Reusing deletion scratch reduced allocation at 10,000 moves from 3,764 KB to 2,346 KB, with no material time change. A 60 Hz replacement rate would allocate about 64 MiB/s for the index alone; preparing a new input batch adds its own cost. [Original update run](results/concurrency/moves.csv), [retained scratch run](results/concurrency/moves-scratch.csv).
-
-## Readers while most entries move
-
-The sustained probe runs four dedicated search threads for two seconds. A writer alternates full 10,000-entry batches, sleeping 10 ms after each update; the measured frame count is the actual achieved rate. Search latency is sampled once per 64 calls. These runs include thread contention, allocation, GC, and new-tree cache turnover. Their short duration and varying machine state make precise throughput ratios provisional.
-
-Across the two runs on the retained code, the snapshot writer completed 125–132 replacements in two seconds. The immediate writer completed 9–15 full sets of individual moves while readers were active. Snapshot point searches had sampled p99 latency of 0.3–0.4 µs; immediate point searches had p99 of 40.1–41.8 µs. For broad searches, snapshot p99 was 34.1–84.2 µs and immediate p99 was 132.5–158 µs. Broad-query throughput under snapshot replacement was lower than for an unchanged tree, even though searches took no lock. Its magnitude varied substantially between runs. The test does not isolate CPU contention from cache and GC effects. [Retained-code run 1](results/concurrency/sustained-scratch-1.csv), [run 2](results/concurrency/sustained-scratch-2.csv). [Earlier run 1](results/concurrency/sustained-1.csv) and [run 2](results/concurrency/sustained-2.csv) preceded the deletion-scratch change.
-
-## Decision and candidate ledger
-
-| Area | Tested candidate | Disposition |
-|---|---|---|
-| T1, worker ownership | Worker-local result lists and counters | Retained in benchmarks; no shared writable search state was introduced. False-sharing padding has no identified hot shared field. |
-| T2, ownership and publication | Immutable published tree versus a locked mutable tree | Both retained as separate APIs. Snapshot publication serves frequent whole-batch movement; immediate moves serve sparse changes or strict per-move visibility. |
-| T3, locking | `ReaderWriterLockSlim` around mutation and searches | Retained for immediate mode. It adds point-search overhead and can substantially delay updates under sustained readers. |
-| T4, scheduling | One-query dispatch, four sharded trees, and coarse independent-query batches | Per-query parallelization rejected at 10,000 entries. Coarse point-query batches can gain throughput; broad batches regressed on this machine. |
-| M1, mutation scratch | Reuse the deletion reinsertion list | Retained for lower allocation; 10,000 moves allocated 2,346 KB instead of 3,764 KB. |
-
-Search and update must be assessed together. A published snapshot gives each search one coherent frame, whereas the immediate index can expose successive individual moves from a frame. Neither API can make a mutable value object itself thread-safe; only indexed bounds and membership are controlled here.
+Raw process logs and per-round samples: [protocol](results/concurrency-scaling/protocol.json), [summary](results/concurrency-scaling/summary.json), [samples](results/concurrency-scaling/samples.json), [processes](results/concurrency-scaling/processes.json).

@@ -2,7 +2,7 @@
 
 A .NET 10 spatial index library with mutable 2D and 3D R-trees and an immutable packed 2D index. It indexes axis-aligned rectangles or boxes and returns items whose bounds intersect a query. Boundary contact counts as intersection.
 
-In the [published C# spatial comparison](benchmarks/CSHARP-CHARTS.md) (17 December 2026, .NET 10.0.16, Ryzen 9 5950X), Tedd.RTree had the fastest measured median for both bulk construction and 64 intersection queries across all six tested 2D `double` fixtures (1,000 to 100,000 entries, uniform and clustered): for 100,000 uniform 2D rectangles, bulk loading takes **3.605 ms** (27.74 M entries/s) and 64 queries take **976.49 µs**. In the [interleaved 2D/3D comparison](benchmarks/results/mutation-regressions/final/summary.csv) against version 1.0.12 on 100,000 uniform 3D `double` boxes, bulk loading takes **5.280 ms** (2.36× faster than 12.454 ms), 64 queries take **713.64 µs** (1.17× faster than 836.74 µs), and 1,000 updates take **9.931 ms** (2.50× faster than 24.872 ms); 2D/3D `int` update batches are **4.6×–4.7× faster**. These results describe those specific workloads, not every query size or API variant. The 2D trees use vectorized Hilbert ordering and radix sort for bulk packing, least-enlargement insertion with quadratic node splits, in-place local-move updates, and bounding-box pruning during search. Caller-owned result lists and reusable bulk-load workspaces reduce repeated allocation.
+In the [published C# spatial comparison](benchmarks/CSHARP-CHARTS.md) (29 December 2026, .NET 10.0.16, Ryzen 9 5950X, single-CPU affinity), Tedd.RTree had the fastest measured median for both bulk construction and 64 intersection queries across all six tested 2D `double` fixtures (1,000 to 100,000 entries, uniform and clustered): for 100,000 uniform 2D rectangles, single-core bulk loading takes **2.864 ms** (34.91 M entries/s, **2.38×** faster than Rust `geo-index`, **57×** faster than RBush) and 64 queries take **668.10 µs** (**1.82×** faster than Rust `static_aabb2d_index`, **47×** faster than RBush). In the [interleaved 2D/3D comparison](benchmarks/GENERIC-PACKED.md) against version 1.0.12 on 100,000 uniform 3D `double` boxes (single-core), bulk loading takes **5.333 ms** (2.93× faster), 64 queries take **456.03 µs** (1.99× faster), and 1,000 updates take **14.761 ms** (1.84× faster); 2D/3D `int` update batches are **11.0×–15.1× faster**. On full multi-core hardware ([concurrency & L3 scaling](benchmarks/CONCURRENCY.md)), L3-cache-domain-aware parallel `BulkLoad` builds 100,000 2D rectangles in **0.825 ms** (5.02× vs 1.0.25) and 100,000 3D `double` boxes in **0.972 ms** (9.89×), parallel `SearchBatch` runs 1,024 queries **13.2×–25.7× faster** with 0 B allocation, and sharded optimistic `ConcurrentRTree` scales linearly to **98.0 M queries/s** at 32 threads (**26.3×**) and **13.12 M reads/s** under sustained 12R+4W contention. These results describe those specific workloads, not every query size or API variant. The trees use flat AoSoA/SoA AVX2 SIMD node arenas, branch-level containment hoisting, L3-topology-aware dynamic load adaptation, vectorized Hilbert/Morton ordering, radix sort, least-enlargement insertion with quadratic node splits, and in-place local-move updates. Caller-owned result lists and reusable bulk-load workspaces reduce repeated allocation.
 
 [Documentation, examples, and benchmark comparison](https://tedd.no/Tedd.RTree/).
 
@@ -58,7 +58,7 @@ int[] counts = new int[queries.Length];
 long total = packed.SearchBatch(queries, matches, counts);
 ```
 
-The same method is available on the coordinate-generic 2D and 3D trees and their concurrent and snapshot variants. A concurrent batch holds one read lock for its entire duration; writers wait until it completes. A snapshot batch uses one published tree for every query, even during replacement. Batches run sequentially. Clear the result lists before reusing them when only the latest matches are needed. Concurrent batches must own separate output storage, and query inputs must remain unchanged while a batch runs. `BulkLoad` handles initial batch construction; `ReplaceAll` handles complete batch replacement on snapshot indexes.
+The same method is available on the coordinate-generic 2D and 3D trees and their concurrent and snapshot variants. Large batches with distinct result lists parallelize automatically across L3-topology-aware worker pools with 0 B steady-state allocation, falling back to sequential execution for small batches or aliased output lists. A snapshot batch uses one published tree for every query, even during replacement. Clear the result lists before reusing them when only the latest matches are needed. Concurrent batches must own separate output storage, and query inputs must remain unchanged while a batch runs. `BulkLoad` handles initial batch construction; `ReplaceAll` handles complete batch replacement on snapshot indexes.
 
 ## Coordinate types and 3D bounds
 
@@ -107,7 +107,7 @@ index.Add(new Rectangle(0, 0, 10, 10), 42);
 index.Move(42, new Rectangle(20, 20, 30, 30));
 ```
 
-`ConcurrentRTree<T>` serializes changes and protects searches with a reader/writer lock. At 10,000 entries, moving 100 or 1,000 entries was cheaper than rebuilding; moving all 10,000 was substantially dearer. The two APIs have distinct visibility contracts. Every concurrent search needs its own result list. See [concurrency measurements](https://github.com/tedd/Tedd.RTree/blob/main/benchmarks/CONCURRENCY.md).
+`ConcurrentRTree<T>` uses hardware-adaptive spatial sharding, an L1D-resident AoSoA AVX2 shard-bounds snapshot, and cache-line-isolated zero-write optimistic seqlock reads (`ScalableRwLock`) so concurrent searches scale across cores and CCDs without atomic cache-line bouncing while keeping individual moves immediately visible. The two APIs have distinct visibility contracts. Every concurrent search needs its own result list. See [concurrency & L3 scaling measurements](https://github.com/tedd/Tedd.RTree/blob/main/benchmarks/CONCURRENCY.md).
 
 ## Build and validation
 
@@ -120,17 +120,31 @@ The differential test compares searches with a linear scan across several node c
 
 ## Benchmarks
 
-Measured 17 December 2026 on Ryzen 9 5950X, Windows 11, .NET 10.0.16 (Release x64, single-CPU affinity, node capacity 16, fresh interleaved processes, every returned ID validated against brute force):
+Measured 29 December 2026 on Ryzen 9 5950X (16P/32L, 2×32 MiB L3), Windows 11, .NET 10.0.16 (Release x64, node capacity 16, fresh interleaved processes, every returned ID validated against brute force):
+
+### Single-core comparisons (1-CPU affinity, apples-to-apples with single-threaded baselines)
 
 | Workload (100,000 uniform entries) | Operation | Tedd.RTree (Current) | Reference | Speedup |
 |---|---|---:|---:|---:|
-| 2D `double` (`RTree<int>`) | Bulk load | **3.605 ms** | 115.535 ms (RBush 4.0.0) | 32.0× |
-| 2D `double` (`RTree<int>`) | 64 queries | **976.49 µs** | 18,935.47 µs (RBush 4.0.0) | 19.4× |
-| 3D `double` (`RTree3D<double, int>`) | Bulk load | **5.280 ms** | 12.454 ms (v1.0.12) | 2.36× |
-| 3D `double` (`RTree3D<double, int>`) | 64 queries | **713.64 µs** | 836.74 µs (v1.0.12) | 1.17× |
-| 3D `double` (`RTree3D<double, int>`) | 1,000 updates | **9.931 ms** | 24.872 ms (v1.0.12) | 2.50× |
-| 3D `int` (`RTree3D<int, int>`) | 1,000 updates | **20.986 ms** | 96.910 ms (v1.0.12) | 4.62× |
-| 2D `int` (`RTree2D<int, int>`) | 1,000 updates | **21.326 ms** | 100.598 ms (v1.0.12) | 4.72× |
+| 2D `double` (`RTree<int>`) | Bulk load | **2.864 ms** | 163.409 ms (RBush 4.0.0) / 6.817 ms (geo-index Rust) | 57.1× / 2.38× |
+| 2D `double` (`RTree<int>`) | 64 queries | **668.10 µs** | 31,415.56 µs (RBush 4.0.0) / 1,216.34 µs (static_aabb2d Rust) | 47.0× / 1.82× |
+| 3D `double` (`RTree3D<double, int>`) | Bulk load | **5.333 ms** | 15.602 ms (v1.0.12) | 2.93× |
+| 3D `double` (`RTree3D<double, int>`) | 64 queries | **456.03 µs** | 907.61 µs (v1.0.12) | 1.99× |
+| 3D `double` (`RTree3D<double, int>`) | 1,000 updates | **14.761 ms** | 27.133 ms (v1.0.12) | 1.84× |
+| 3D `int` (`RTree3D<int, int>`) | 1,000 updates | **6.931 ms** | 104.523 ms (v1.0.12) | 15.08× |
+| 2D `int` (`RTree2D<int, int>`) | 1,000 updates | **11.392 ms** | 125.425 ms (v1.0.12) | 11.01× |
+
+### Multi-core L3-aware & concurrency scaling (unpinned, vs v1.0.25)
+
+| Workload | Operation | v1.0.25 | Current | Speedup |
+|---|---|---:|---:|---:|
+| `RTree<int>` (2D `double`, 100k) | Parallel `BulkLoad` | 4.137 ms | **0.825 ms** | 5.02× |
+| `RTree<int>` (2D `double`, 100k) | Parallel `SearchBatch` (1,024 q) | 4.209 ms | **211.8 µs** (0 B) | 19.9× |
+| `RTree3D<double, int>` (100k) | Parallel `BulkLoad` | 9.614 ms | **0.972 ms** | 9.89× |
+| `RTree3D<double, int>` (100k) | Parallel `SearchBatch` (1,024 q) | 5.961 ms | **232.1 µs** (0 B) | 25.7× |
+| `ConcurrentRTree<int>` (100k) | 32-thread concurrent reads | 3.73 M/s | **97.97 M/s** | 26.3× |
+| `ConcurrentRTree<int>` (10k, 4R+1W) | Sustained point reads + moves | 2.40M/s (p99 54.6 µs) | **19.18M/s** (p99 **3.45 µs**) | 8.01× / 15.8× p99 |
+| `ConcurrentRTree<int>` (100k, 12R+4W) | Sustained point reads + moves | 248/s (p99 771 ms) | **13.12M/s** (p99 **10.1 µs**) | 52,922× / 76,676× p99 |
 
 The [C# 2D chart comparison](https://github.com/tedd/Tedd.RTree/blob/main/benchmarks/CSHARP-CHARTS.md) and [generic 2D/3D API comparison](https://github.com/tedd/Tedd.RTree/blob/main/benchmarks/GENERIC-PACKED.md) report construction, search, allocation, and mutation measurements for `int`, `long`, `float`, and `double`, including snapshot and concurrent APIs. The [cross-language comparison](https://github.com/tedd/Tedd.RTree/blob/main/benchmarks/MUTABLE-PACKED.md) covers the original 2D `double` API and Rust competitors.
 
