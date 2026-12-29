@@ -1,106 +1,106 @@
 # Generic 2D and 3D performance
 
-Measured 29 December 2026: current source `a21d92d` against packed source `79a5dd2` (NuGet 1.0.12) in fresh matched processes. The implementation uses Hilbert ordering in 2D, three-axis Morton ordering in 3D, radix sorting, flat SIMD node arenas, and branch-level containment hoisting. Split/subtree metrics are reused; bounded integer products are exact, with BigInteger fallback for large extents. Individual updates retain remove/reinsert semantics with in-place fast paths and identical traversal fingerprints.
+Measured 29 December 2026: current source `a1c7b5e` against packed source `79a5dd2` (NuGet 1.0.12) in fresh matched processes. The implementation uses vectorized Hilbert ordering in 2D and 3D, radix sorting, flat SIMD node arenas, AVX2 leaf stream compaction, and branch-level containment hoisting. Split/subtree metrics are reused; bounded integer products are exact, with BigInteger fallback for large extents. Individual updates retain remove/reinsert semantics with in-place fast paths and identical traversal fingerprints.
 
-The 40 mutable configurations have current/1.0.12 update-time ratios of 0.066–1.309. Private bounds-union constructors are selectively inlined after generated-code inspection. These are complete 1,000-move batches, not individual latency percentiles. Construction, pre-update queries, post-update queries, allocation and every process range remain visible in the complete CSV and guardrail audit.
+The 40 mutable configurations have current/1.0.12 update-time ratios of 0.083–0.827. Private bounds-union constructors are selectively inlined after generated-code inspection. These are complete 1,000-move batches, not individual latency percentiles. Construction, pre-update queries, post-update queries, allocation and every process range remain visible in the complete CSV and guardrail audit.
 
 ## Construction and queries
 
 | API | Coordinates | Entries | Distribution | 1.0.12 build ms | Current build ms | 1.0.12 queries µs | Current queries µs |
 |---|---|---:|---|---:|---:|---:|---:|
-| 2D plain | double | 10,000 | clustered | 0.835 | 0.555 | 121.38 | 81.26 |
-| 2D concurrent | double | 10,000 | uniform | 1.584 | 2.223 | 117.00 | 97.48 |
-| 2D plain | double | 10,000 | uniform | 0.806 | 0.605 | 119.51 | 96.12 |
-| 2D snapshot | double | 10,000 | uniform | 0.756 | 0.561 | 127.31 | 93.64 |
-| 2D plain | double | 100,000 | clustered | 9.802 | 3.762 | 951.93 | 814.03 |
-| 2D plain | double | 100,000 | uniform | 11.429 | 2.824 | 1047.73 | 677.17 |
-| 2D plain | float | 10,000 | clustered | 0.691 | 0.357 | 116.27 | 80.09 |
-| 2D concurrent | float | 10,000 | uniform | 1.973 | 1.539 | 121.02 | 90.35 |
-| 2D plain | float | 10,000 | uniform | 0.731 | 0.331 | 160.37 | 84.35 |
-| 2D snapshot | float | 10,000 | uniform | 0.645 | 0.324 | 114.15 | 86.15 |
-| 2D plain | float | 100,000 | clustered | 9.098 | 3.600 | 953.23 | 559.66 |
-| 2D plain | float | 100,000 | uniform | 9.797 | 2.977 | 1092.80 | 672.91 |
-| 2D plain | int | 10,000 | clustered | 0.772 | 0.322 | 101.60 | 68.78 |
-| 2D concurrent | int | 10,000 | uniform | 1.963 | 1.560 | 121.82 | 76.71 |
-| 2D plain | int | 10,000 | uniform | 0.784 | 0.354 | 116.03 | 86.21 |
-| 2D snapshot | int | 10,000 | uniform | 0.798 | 0.359 | 111.20 | 88.18 |
-| 2D plain | int | 100,000 | clustered | 10.756 | 2.826 | 958.84 | 556.36 |
-| 2D plain | int | 100,000 | uniform | 9.687 | 3.466 | 1019.12 | 666.48 |
-| 2D plain | long | 10,000 | clustered | 0.781 | 0.671 | 105.59 | 75.07 |
-| 2D concurrent | long | 10,000 | uniform | 1.589 | 2.190 | 122.23 | 98.82 |
-| 2D plain | long | 10,000 | uniform | 0.821 | 0.896 | 93.27 | 115.63 |
-| 2D snapshot | long | 10,000 | uniform | 0.883 | 0.963 | 113.78 | 102.03 |
-| 2D plain | long | 100,000 | clustered | 11.512 | 6.681 | 955.41 | 513.03 |
-| 2D plain | long | 100,000 | uniform | 11.789 | 5.870 | 1150.41 | 584.04 |
-| 3D plain | double | 10,000 | clustered | 1.014 | 0.724 | 99.78 | 71.06 |
-| 3D concurrent | double | 10,000 | uniform | 2.231 | 2.646 | 137.09 | 105.41 |
-| 3D plain | double | 10,000 | uniform | 0.887 | 0.692 | 153.33 | 101.32 |
-| 3D snapshot | double | 10,000 | uniform | 1.055 | 0.738 | 183.10 | 110.45 |
-| 3D plain | double | 100,000 | clustered | 14.444 | 3.426 | 594.81 | 267.28 |
-| 3D plain | double | 100,000 | uniform | 15.602 | 5.333 | 907.61 | 456.03 |
-| 3D plain | float | 10,000 | clustered | 0.853 | 0.621 | 96.30 | 55.48 |
-| 3D concurrent | float | 10,000 | uniform | 1.314 | 1.973 | 160.82 | 78.44 |
-| 3D plain | float | 10,000 | uniform | 0.753 | 0.487 | 141.80 | 82.36 |
-| 3D snapshot | float | 10,000 | uniform | 0.970 | 0.607 | 197.17 | 94.68 |
-| 3D plain | float | 100,000 | clustered | 12.116 | 4.835 | 570.14 | 257.07 |
-| 3D plain | float | 100,000 | uniform | 17.080 | 4.122 | 823.17 | 414.83 |
-| 3D plain | int | 10,000 | clustered | 1.032 | 0.490 | 94.68 | 63.58 |
-| 3D concurrent | int | 10,000 | uniform | 2.523 | 1.962 | 183.33 | 94.76 |
-| 3D plain | int | 10,000 | uniform | 0.898 | 0.461 | 141.57 | 85.59 |
-| 3D snapshot | int | 10,000 | uniform | 0.961 | 0.520 | 122.92 | 142.05 |
-| 3D plain | int | 100,000 | clustered | 14.141 | 4.532 | 447.31 | 253.75 |
-| 3D plain | int | 100,000 | uniform | 13.191 | 4.222 | 750.86 | 377.80 |
-| 3D plain | long | 10,000 | clustered | 1.136 | 1.041 | 93.53 | 58.92 |
-| 3D concurrent | long | 10,000 | uniform | 2.481 | 2.832 | 150.62 | 106.36 |
-| 3D plain | long | 10,000 | uniform | 1.127 | 0.832 | 134.46 | 115.22 |
-| 3D snapshot | long | 10,000 | uniform | 1.087 | 0.956 | 154.66 | 95.81 |
-| 3D plain | long | 100,000 | clustered | 14.960 | 8.861 | 454.21 | 273.48 |
-| 3D plain | long | 100,000 | uniform | 16.969 | 10.743 | 817.27 | 466.96 |
+| 2D plain | double | 10,000 | clustered | 0.812 | 0.457 | 120.38 | 73.07 |
+| 2D concurrent | double | 10,000 | uniform | 1.569 | 2.202 | 123.61 | 116.81 |
+| 2D plain | double | 10,000 | uniform | 0.777 | 0.441 | 114.28 | 92.58 |
+| 2D snapshot | double | 10,000 | uniform | 0.801 | 0.568 | 137.07 | 87.10 |
+| 2D plain | double | 100,000 | clustered | 9.979 | 3.463 | 1072.34 | 591.41 |
+| 2D plain | double | 100,000 | uniform | 12.622 | 3.083 | 1145.42 | 671.46 |
+| 2D plain | float | 10,000 | clustered | 0.652 | 0.333 | 107.27 | 67.14 |
+| 2D concurrent | float | 10,000 | uniform | 1.745 | 1.520 | 141.91 | 100.73 |
+| 2D plain | float | 10,000 | uniform | 0.714 | 0.316 | 107.20 | 74.14 |
+| 2D snapshot | float | 10,000 | uniform | 0.696 | 0.335 | 120.08 | 84.80 |
+| 2D plain | float | 100,000 | clustered | 8.022 | 3.466 | 1024.46 | 618.50 |
+| 2D plain | float | 100,000 | uniform | 11.158 | 2.935 | 1137.69 | 647.42 |
+| 2D plain | int | 10,000 | clustered | 0.751 | 0.308 | 105.97 | 63.25 |
+| 2D concurrent | int | 10,000 | uniform | 1.923 | 1.565 | 130.72 | 84.43 |
+| 2D plain | int | 10,000 | uniform | 0.735 | 0.312 | 109.65 | 81.35 |
+| 2D snapshot | int | 10,000 | uniform | 0.784 | 0.319 | 115.17 | 78.36 |
+| 2D plain | int | 100,000 | clustered | 10.561 | 2.354 | 900.82 | 571.66 |
+| 2D plain | int | 100,000 | uniform | 10.894 | 3.384 | 1029.46 | 622.23 |
+| 2D plain | long | 10,000 | clustered | 0.885 | 0.616 | 90.78 | 73.76 |
+| 2D concurrent | long | 10,000 | uniform | 1.565 | 2.208 | 112.55 | 121.39 |
+| 2D plain | long | 10,000 | uniform | 0.887 | 0.499 | 130.50 | 93.04 |
+| 2D snapshot | long | 10,000 | uniform | 0.835 | 0.566 | 117.77 | 94.43 |
+| 2D plain | long | 100,000 | clustered | 11.810 | 3.822 | 876.73 | 572.29 |
+| 2D plain | long | 100,000 | uniform | 10.032 | 4.088 | 1050.19 | 659.88 |
+| 3D plain | double | 10,000 | clustered | 1.000 | 0.621 | 96.94 | 62.21 |
+| 3D concurrent | double | 10,000 | uniform | 2.210 | 2.454 | 160.26 | 119.46 |
+| 3D plain | double | 10,000 | uniform | 0.974 | 0.776 | 171.75 | 79.36 |
+| 3D snapshot | double | 10,000 | uniform | 1.001 | 0.752 | 150.98 | 84.12 |
+| 3D plain | double | 100,000 | clustered | 10.156 | 6.691 | 498.41 | 277.35 |
+| 3D plain | double | 100,000 | uniform | 13.132 | 4.479 | 790.06 | 388.06 |
+| 3D plain | float | 10,000 | clustered | 0.837 | 0.610 | 98.97 | 62.83 |
+| 3D concurrent | float | 10,000 | uniform | 1.996 | 1.939 | 159.35 | 92.81 |
+| 3D plain | float | 10,000 | uniform | 0.850 | 0.617 | 119.85 | 67.71 |
+| 3D snapshot | float | 10,000 | uniform | 0.691 | 0.607 | 109.79 | 67.75 |
+| 3D plain | float | 100,000 | clustered | 11.824 | 4.375 | 447.82 | 247.33 |
+| 3D plain | float | 100,000 | uniform | 12.450 | 4.409 | 861.54 | 314.42 |
+| 3D plain | int | 10,000 | clustered | 0.952 | 0.520 | 91.67 | 60.33 |
+| 3D concurrent | int | 10,000 | uniform | 1.904 | 1.946 | 136.62 | 77.36 |
+| 3D plain | int | 10,000 | uniform | 1.138 | 0.602 | 123.72 | 72.85 |
+| 3D snapshot | int | 10,000 | uniform | 0.993 | 0.533 | 144.23 | 71.70 |
+| 3D plain | int | 100,000 | clustered | 12.482 | 4.326 | 460.19 | 257.32 |
+| 3D plain | int | 100,000 | uniform | 13.608 | 4.126 | 692.83 | 329.40 |
+| 3D plain | long | 10,000 | clustered | 1.100 | 0.656 | 92.77 | 60.77 |
+| 3D concurrent | long | 10,000 | uniform | 2.211 | 2.641 | 148.68 | 119.44 |
+| 3D plain | long | 10,000 | uniform | 1.162 | 0.774 | 158.86 | 88.02 |
+| 3D snapshot | long | 10,000 | uniform | 1.076 | 0.706 | 142.76 | 90.23 |
+| 3D plain | long | 100,000 | clustered | 10.847 | 5.957 | 488.46 | 250.21 |
+| 3D plain | long | 100,000 | uniform | 14.931 | 7.249 | 719.67 | 374.93 |
 
 ## Mutable update batches
 
 | API | Coordinates | Entries | Distribution | 1.0.12 ms | Current ms | Current/1.0.12 | Post-update queries µs |
 |---|---|---:|---|---:|---:|---:|---:|
-| 2D plain | double | 10,000 | clustered | 9.301 | 6.545 | 0.704 | 158.44 |
-| 2D concurrent | double | 10,000 | uniform | 9.297 | 7.489 | 0.805 | 161.65 |
-| 2D plain | double | 10,000 | uniform | 11.296 | 6.993 | 0.619 | 143.19 |
-| 2D plain | double | 100,000 | clustered | 15.107 | 14.588 | 0.966 | 1181.62 |
-| 2D plain | double | 100,000 | uniform | 29.384 | 21.225 | 0.722 | 1134.28 |
-| 2D plain | float | 10,000 | clustered | 8.933 | 7.318 | 0.819 | 123.20 |
-| 2D concurrent | float | 10,000 | uniform | 10.592 | 8.110 | 0.766 | 154.73 |
-| 2D plain | float | 10,000 | uniform | 9.997 | 8.375 | 0.838 | 143.10 |
-| 2D plain | float | 100,000 | clustered | 13.462 | 17.622 | 1.309 | 1259.95 |
-| 2D plain | float | 100,000 | uniform | 27.671 | 20.957 | 0.757 | 1215.93 |
-| 2D plain | int | 10,000 | clustered | 30.519 | 3.676 | 0.120 | 122.83 |
-| 2D concurrent | int | 10,000 | uniform | 41.434 | 4.581 | 0.111 | 143.29 |
-| 2D plain | int | 10,000 | uniform | 42.167 | 5.904 | 0.140 | 154.33 |
-| 2D plain | int | 100,000 | clustered | 53.975 | 10.861 | 0.201 | 1118.56 |
-| 2D plain | int | 100,000 | uniform | 125.425 | 11.392 | 0.091 | 1151.23 |
-| 2D plain | long | 10,000 | clustered | 42.207 | 9.893 | 0.234 | 144.14 |
-| 2D concurrent | long | 10,000 | uniform | 44.931 | 12.423 | 0.276 | 166.19 |
-| 2D plain | long | 10,000 | uniform | 42.344 | 13.561 | 0.320 | 176.74 |
-| 2D plain | long | 100,000 | clustered | 59.299 | 18.855 | 0.318 | 1135.28 |
-| 2D plain | long | 100,000 | uniform | 154.164 | 32.724 | 0.212 | 1020.15 |
-| 3D plain | double | 10,000 | clustered | 12.983 | 11.783 | 0.908 | 160.33 |
-| 3D concurrent | double | 10,000 | uniform | 10.201 | 7.525 | 0.738 | 153.17 |
-| 3D plain | double | 10,000 | uniform | 10.820 | 7.746 | 0.716 | 130.95 |
-| 3D plain | double | 100,000 | clustered | 19.529 | 18.786 | 0.962 | 474.08 |
-| 3D plain | double | 100,000 | uniform | 27.133 | 14.761 | 0.544 | 735.90 |
-| 3D plain | float | 10,000 | clustered | 13.822 | 11.622 | 0.841 | 110.87 |
-| 3D concurrent | float | 10,000 | uniform | 11.567 | 7.328 | 0.633 | 125.12 |
-| 3D plain | float | 10,000 | uniform | 11.269 | 8.060 | 0.715 | 112.52 |
-| 3D plain | float | 100,000 | clustered | 34.894 | 16.199 | 0.464 | 458.78 |
-| 3D plain | float | 100,000 | uniform | 27.119 | 13.624 | 0.502 | 609.51 |
-| 3D plain | int | 10,000 | clustered | 60.442 | 7.628 | 0.126 | 114.19 |
-| 3D concurrent | int | 10,000 | uniform | 49.711 | 5.946 | 0.120 | 131.35 |
-| 3D plain | int | 10,000 | uniform | 51.227 | 5.821 | 0.114 | 109.00 |
-| 3D plain | int | 100,000 | clustered | 67.558 | 9.799 | 0.145 | 463.27 |
-| 3D plain | int | 100,000 | uniform | 104.523 | 6.931 | 0.066 | 599.15 |
-| 3D plain | long | 10,000 | clustered | 53.142 | 17.736 | 0.334 | 115.79 |
-| 3D concurrent | long | 10,000 | uniform | 54.807 | 11.260 | 0.205 | 148.68 |
-| 3D plain | long | 10,000 | uniform | 45.175 | 11.759 | 0.260 | 134.72 |
-| 3D plain | long | 100,000 | clustered | 72.730 | 25.505 | 0.351 | 474.12 |
-| 3D plain | long | 100,000 | uniform | 116.753 | 20.996 | 0.180 | 694.11 |
+| 2D plain | double | 10,000 | clustered | 9.284 | 4.397 | 0.474 | 136.97 |
+| 2D concurrent | double | 10,000 | uniform | 9.143 | 5.822 | 0.637 | 218.54 |
+| 2D plain | double | 10,000 | uniform | 9.087 | 5.466 | 0.602 | 149.01 |
+| 2D plain | double | 100,000 | clustered | 14.832 | 10.164 | 0.685 | 1162.65 |
+| 2D plain | double | 100,000 | uniform | 29.255 | 12.252 | 0.419 | 1151.20 |
+| 2D plain | float | 10,000 | clustered | 9.023 | 4.480 | 0.497 | 136.22 |
+| 2D concurrent | float | 10,000 | uniform | 9.906 | 4.938 | 0.499 | 168.01 |
+| 2D plain | float | 10,000 | uniform | 10.764 | 5.576 | 0.518 | 107.61 |
+| 2D plain | float | 100,000 | clustered | 14.581 | 9.585 | 0.657 | 1045.35 |
+| 2D plain | float | 100,000 | uniform | 28.350 | 12.473 | 0.440 | 1161.45 |
+| 2D plain | int | 10,000 | clustered | 36.521 | 3.634 | 0.100 | 140.77 |
+| 2D concurrent | int | 10,000 | uniform | 42.187 | 5.034 | 0.119 | 167.61 |
+| 2D plain | int | 10,000 | uniform | 41.010 | 5.344 | 0.130 | 142.24 |
+| 2D plain | int | 100,000 | clustered | 54.724 | 8.784 | 0.161 | 896.01 |
+| 2D plain | int | 100,000 | uniform | 129.772 | 11.208 | 0.086 | 1195.99 |
+| 2D plain | long | 10,000 | clustered | 44.160 | 3.727 | 0.084 | 125.60 |
+| 2D concurrent | long | 10,000 | uniform | 46.739 | 5.453 | 0.117 | 190.57 |
+| 2D plain | long | 10,000 | uniform | 42.520 | 5.166 | 0.122 | 147.27 |
+| 2D plain | long | 100,000 | clustered | 62.157 | 9.589 | 0.154 | 1209.33 |
+| 2D plain | long | 100,000 | uniform | 144.223 | 11.964 | 0.083 | 1166.18 |
+| 3D plain | double | 10,000 | clustered | 14.027 | 7.995 | 0.570 | 90.85 |
+| 3D concurrent | double | 10,000 | uniform | 12.073 | 6.247 | 0.517 | 164.27 |
+| 3D plain | double | 10,000 | uniform | 10.675 | 5.833 | 0.546 | 128.94 |
+| 3D plain | double | 100,000 | clustered | 19.186 | 15.867 | 0.827 | 520.45 |
+| 3D plain | double | 100,000 | uniform | 26.224 | 13.057 | 0.498 | 553.21 |
+| 3D plain | float | 10,000 | clustered | 13.751 | 7.916 | 0.576 | 123.08 |
+| 3D concurrent | float | 10,000 | uniform | 11.361 | 6.234 | 0.549 | 140.35 |
+| 3D plain | float | 10,000 | uniform | 11.367 | 6.111 | 0.538 | 102.09 |
+| 3D plain | float | 100,000 | clustered | 19.358 | 11.912 | 0.615 | 469.24 |
+| 3D plain | float | 100,000 | uniform | 26.353 | 12.388 | 0.470 | 495.52 |
+| 3D plain | int | 10,000 | clustered | 55.422 | 7.058 | 0.127 | 106.61 |
+| 3D concurrent | int | 10,000 | uniform | 48.742 | 5.696 | 0.117 | 129.49 |
+| 3D plain | int | 10,000 | uniform | 47.821 | 5.805 | 0.121 | 97.26 |
+| 3D plain | int | 100,000 | clustered | 67.957 | 10.190 | 0.150 | 480.47 |
+| 3D plain | int | 100,000 | uniform | 119.920 | 11.724 | 0.098 | 505.58 |
+| 3D plain | long | 10,000 | clustered | 55.844 | 7.570 | 0.136 | 89.70 |
+| 3D concurrent | long | 10,000 | uniform | 50.260 | 6.443 | 0.128 | 168.95 |
+| 3D plain | long | 10,000 | uniform | 50.361 | 6.182 | 0.123 | 119.20 |
+| 3D plain | long | 100,000 | clustered | 56.840 | 12.540 | 0.221 | 490.12 |
+| 3D plain | long | 100,000 | uniform | 106.088 | 13.277 | 0.125 | 491.42 |
 
 ## Guardrails and interpretation
 
@@ -112,7 +112,7 @@ Earlier source epochs and every failed/inconclusive guardrail remain in the inve
 
 ## Method and limits
 
-Ryzen 9 5950X, Windows 11, .NET SDK 10.0.405/runtime 10.0.16, Release x64 managed code. Node capacity 16, affinity mask 4, tiering disabled. Three shuffled fresh-process replications, seed 71933; one identical caller binary in every arm, normal fresh library builds and fixed source/executable hashes. All 288 final workers validate exact IDs; the 48 additional original-API and distant-move workers are retained in the supplementary record. The shared Global\Tedd.RTree.PerformanceHost mutex serializes cooperating builds/tests/profiles/measurements. External desktop load, thermal/frequency variation and runtime scheduling remain uncontrolled. Fresh PIDs do not prove statistical independence.
+Ryzen 9 5950X, Windows 11, .NET SDK 10.0.405/runtime 10.0.16, Release x64 managed code. Node capacity 16, affinity mask 4, tiering disabled. Three shuffled fresh-process replications, seed 71933; one identical caller binary in every arm, normal fresh library builds and fixed source/executable hashes. All 288 final workers validate exact IDs; the 48 additional original-API and distant-move workers are retained in the supplementary record. The shared Global\Tedd.DotNetLab.Measurement.v1 mutex serializes cooperating builds/tests/profiles/measurements. External desktop load, thermal/frequency variation and runtime scheduling remain uncontrolled. Fresh PIDs do not prove statistical independence.
 
 Fixture seed 73211; 10,000 or 100,000 integer-valued bounds represented exactly in int/long/float/double. Uniform or eight diagonal clusters; queries cover points, edge contacts, widths 20/200/1000 and full containment. Each operation calibrates to at least 100 ms, then measures one block. IDs are consumed; result lists are reused. Geometry/adapters are prepared outside timing; construction includes an identical small adapter. Current-thread allocation counters do not measure live memory/working set. Mutation timing measures the first 1,000 IDs displaced (+7,-9,+11) after 64 warm moves on a separate tree. It does not establish sustained churn performance.
 

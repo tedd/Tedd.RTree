@@ -9,7 +9,7 @@ managed=list(csv.DictReader((folder/'summary.csv').open()))
 native=list(csv.DictReader((root/'benchmarks/results/mutation-regressions/cross/summary.csv').open()))
 labels={'candidate':'Tedd.RTree (C#)','rbush':'RBush (C#)','nts':'NTS STRtree (C#)','rtree':'RTree (C#)','enyim':'Enyim RTree (C#)',
         'static':'static_aabb2d_index (Rust)','geo-hilbert':'geo-index Hilbert (Rust)','geo-str':'geo-index STR (Rust)'}
-versions={'candidate':'source a21d92d / NuGet 1.0.26+','rbush':'4.0.0','nts':'2.6.0','rtree':'1.1.0','enyim':'1.0.5','static':'2.1.0','geo-hilbert':'0.4.0','geo-str':'0.4.0'}
+versions={'candidate':'source a1c7b5e / NuGet 1.0.32+','rbush':'4.0.0','nts':'2.6.0','rtree':'1.1.0','enyim':'1.0.5','static':'2.1.0','geo-hilbert':'0.4.0','geo-str':'0.4.0'}
 results=[]
 for size in (1000,10000,100000):
     for distribution in ('uniform','clustered'):
@@ -163,7 +163,7 @@ record=['# C# libraries in the shared 2D comparison','',
     'C# measured 29 December 2026 (.NET 10.0.16). All five C# chart scores use this complete fresh 180-process record. The three Rust scores retain the separate [optimized direct/interop record](MUTABLE-PACKED.md). Geometry, runtime and timing settings match; sessions were not interleaved. No rescaling or selection between old/new Tedd timings is performed. Small differences need further measurement.','',
     '## APIs and construction','',
     '| Library | Version | Construction / query API |','|---|---|---|',
-    '| Tedd.RTree | Source a21d92d (NuGet 1.0.26+) | BulkLoad; reused result list |',
+    '| Tedd.RTree | Source a1c7b5e (NuGet 1.0.32+) | BulkLoad; reused result list |',
     '| RBush | 4.0.0 | BulkLoad; Search collection |',
     '| NTS STRtree | 2.6.0 | Insert batch + Build; better median of Query list / reusable IItemVisitor |',
     '| RTree | 1.1.0 | Incremental Add; Intersects collection; exact float z=0 embedding |',

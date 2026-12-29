@@ -2,10 +2,10 @@ param([Parameter(Mandatory)][string]$Workspace,[Parameter(Mandatory)][string]$Ac
 $ErrorActionPreference='Stop'
 $r=[IO.Path]::GetFullPath($Workspace)
 if($r -ne 'D:\Workspaces\AI\rtree-mutation-regressions'){throw 'Invalid workspace'}
-$mutex=[Threading.Mutex]::new($false,'Global\Tedd.RTree.PerformanceHost');$held=$false
+$mutex=[Threading.Mutex]::new($false,'Global\Tedd.DotNetLab.Measurement.v1');$held=$false
 try {
-    try {$held=$mutex.WaitOne(45000)} catch [Threading.AbandonedMutexException] {$held=$true}
-    if(-not $held){throw 'Performance host busy'}
+    try {$held=$mutex.WaitOne(1800000)} catch [Threading.AbandonedMutexException] {$held=$true}
+    if(-not $held){throw 'DotNetLab measurement lock busy'}
     $env:TEMP=$r;$env:TMP=$r
     switch($Action) {
         'build' {

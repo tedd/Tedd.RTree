@@ -2,10 +2,10 @@ param([ValidateSet('build','measure')][string]$Action)
 $ErrorActionPreference='Stop'
 $r='D:\Workspaces\AI\rtree-csharp-charts'
 $repository=[IO.Path]::GetFullPath("$PSScriptRoot\..\..")
-$mutex=[Threading.Mutex]::new($false,'Global\Tedd.RTree.PerformanceHost');$held=$false
+$mutex=[Threading.Mutex]::new($false,'Global\Tedd.DotNetLab.Measurement.v1');$held=$false
 try {
-    try {$held=$mutex.WaitOne(45000)} catch [Threading.AbandonedMutexException] {$held=$true}
-    if(-not $held){throw 'Performance host busy'}
+    try {$held=$mutex.WaitOne(1800000)} catch [Threading.AbandonedMutexException] {$held=$true}
+    if(-not $held){throw 'DotNetLab measurement lock busy'}
     New-Item -ItemType Directory -Path $r -Force | Out-Null
     $env:TEMP=$r;$env:TMP=$r;$env:DOTNET_CLI_HOME="$r\dotnet-home"
     $env:DOTNET_CLI_TELEMETRY_OPTOUT='1';$env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE='1'

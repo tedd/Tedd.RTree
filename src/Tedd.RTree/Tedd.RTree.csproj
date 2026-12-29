@@ -9,7 +9,7 @@
     <Version>1.0.0</Version>
     <PackageId>Tedd.RTree</PackageId>
     <Authors>Tedd Hansen</Authors>
-    <Description>High-performance mutable 2D and 3D R-trees and an immutable packed 2D index for .NET 10. Features AVX2/AVX AoSoA/SoA SIMD search, branch-level containment hoisting, L3-cache-domain-aware parallel BulkLoad and SearchBatch with dynamic load adaptation, sharded optimistic seqlock ConcurrentRTree, SnapshotRTree, Hilbert (2D) and Morton (3D) radix packing, and int, long, float, and double coordinates.</Description>
+    <Description>High-performance mutable 2D and 3D R-trees and an immutable packed 2D index for .NET 10. Features AVX2/AVX AoSoA/SoA SIMD search, conservative 8-wide float branch envelopes, AVX2 PermuteVar8x32 leaf stream compaction, branch-level containment hoisting, zero-allocation AnyIntersects/CountIntersections/ISpatialVisitor queries, L3-cache-domain-aware parallel BulkLoad and zero-copy SearchBatch with dynamic load adaptation, sharded direct-to-list optimistic seqlock ConcurrentRTree, SnapshotRTree, vectorized 2D and 3D Hilbert radix packing, and int, long, float, and double coordinates.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/tedd/Tedd.RTree</PackageProjectUrl>

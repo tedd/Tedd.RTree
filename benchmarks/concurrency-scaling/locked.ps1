@@ -2,10 +2,10 @@ param([ValidateSet('setup','build','measure')][string]$Action)
 $ErrorActionPreference='Stop'
 $r='D:\Workspaces\AI\rtree-concurrency-scaling'
 $repository=[IO.Path]::GetFullPath("$PSScriptRoot\..\..")
-$mutex=[Threading.Mutex]::new($false,'Global\Tedd.RTree.PerformanceHost');$held=$false
+$mutex=[Threading.Mutex]::new($false,'Global\Tedd.DotNetLab.Measurement.v1');$held=$false
 try {
-    try {$held=$mutex.WaitOne(45000)} catch [Threading.AbandonedMutexException] {$held=$true}
-    if(-not $held){throw 'Performance host busy'}
+    try {$held=$mutex.WaitOne(1800000)} catch [Threading.AbandonedMutexException] {$held=$true}
+    if(-not $held){throw 'DotNetLab measurement lock busy'}
     New-Item -ItemType Directory -Path $r -Force | Out-Null
     $env:TEMP=$r;$env:TMP=$r
     $env:MSBUILDDISABLENODEREUSE='1'
