@@ -896,6 +896,251 @@ public sealed class RTree3D<TCoordinate, T> : IMutableSpatialIndex<Box<TCoordina
         return SearchCore(in bounds, results);
     }
 
+    /// <summary>
+    /// Unbounded, bounds-guarded, cycle-capped optimistic search appending directly into
+    /// <paramref name="results"/> for seqlock readers.
+    /// Caller MUST validate the seqlock sequence number and roll back <paramref name="results"/> on failure.
+    /// </summary>
+    [SkipLocalsInit]
+    internal bool TrySearchOptimistic16(in Box<TCoordinate> bounds, List<T> results, out int foundCount)
+    {
+        if (_capacity > 16 || _stride != 16)
+        {
+            foundCount = 0;
+            return false;
+        }
+
+        int root = Volatile.Read(ref _root);
+        int[] payloads = Volatile.Read(ref _nodePayloads);
+        int[] counts = Volatile.Read(ref _nodeCounts);
+        Box<TCoordinate>[] nodeBounds = Volatile.Read(ref _nodeBounds);
+        TCoordinate[] coords = Volatile.Read(ref _coords);
+        T[] values = Volatile.Read(ref _values);
+        int[] children = Volatile.Read(ref _children);
+
+        if ((uint)root >= (uint)counts.Length || (uint)root >= (uint)nodeBounds.Length)
+        {
+            foundCount = 0;
+            return false;
+        }
+
+        int rootCount = counts[root];
+        if (rootCount == 0)
+        {
+            foundCount = 0;
+            return true;
+        }
+
+        Box<TCoordinate> rb = nodeBounds[root];
+        if (!rb.Intersects(bounds))
+        {
+            foundCount = 0;
+            return true;
+        }
+        if (bounds.Contains(rb))
+        {
+            foundCount = 0;
+            return false;
+        }
+
+        nuint payloadLen = (nuint)payloads.Length;
+        nuint countLen = (nuint)counts.Length;
+        nuint coordNodes = (nuint)coords.Length / 96u; // stride=16 => 96 coords/node
+        nuint valuesLen = (nuint)values.Length;
+        nuint childrenLen = (nuint)children.Length;
+        int capacity = _capacity;
+        const int maxSteps = 48;
+
+        ref int payloadsRef = ref MemoryMarshal.GetArrayDataReference(payloads);
+        ref int countsRef = ref MemoryMarshal.GetArrayDataReference(counts);
+        ref TCoordinate coordsRef = ref MemoryMarshal.GetArrayDataReference(coords);
+        ref T valsRef = ref MemoryMarshal.GetArrayDataReference(values);
+        ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(children);
+
+        Unsafe.SkipInit(out SearchStack16 stackBuf);
+        ref ulong stackRef = ref Unsafe.As<SearchStack16, ulong>(ref stackBuf);
+        nuint sp = 0;
+        nuint nodeId = (nuint)(uint)root;
+        int found = 0;
+        int steps = 0;
+
+        while (true)
+        {
+            if (++steps > maxSteps || nodeId >= payloadLen || nodeId >= countLen || nodeId >= coordNodes)
+            {
+                foundCount = 0;
+                return false;
+            }
+
+            int count = Unsafe.Add(ref countsRef, nodeId);
+            if ((uint)count > (uint)capacity)
+            {
+                foundCount = 0;
+                return false;
+            }
+
+            uint hit = count == 0
+                ? 0u
+                : TestNodeIntersects16(ref Unsafe.Add(ref coordsRef, nodeId * 96), count, in bounds);
+
+            if (hit != 0)
+            {
+                int payload = Unsafe.Add(ref payloadsRef, nodeId);
+                if (payload >= 0)
+                {
+                    nuint valBase = (nuint)(uint)payload;
+                    if (valBase + (nuint)count > valuesLen)
+                    {
+                        foundCount = 0;
+                        return false;
+                    }
+                    found += LeafAppend.AppendMasked16(results, ref Unsafe.Add(ref valsRef, valBase), hit, hasFull16Src: valBase + 16 <= valuesLen);
+                }
+                else
+                {
+                    if (sp >= 32)
+                    {
+                        foundCount = 0;
+                        return false;
+                    }
+                    Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
+                }
+            }
+
+            if (sp == 0)
+            {
+                foundCount = found;
+                return true;
+            }
+
+            ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32);
+            nuint pNode = (uint)packed;
+
+            if (pNode >= payloadLen)
+            {
+                foundCount = 0;
+                return false;
+            }
+            int pPayload = Unsafe.Add(ref payloadsRef, pNode);
+            if (pPayload >= 0)
+            {
+                foundCount = 0;
+                return false;
+            }
+            nuint childBase = (nuint)(uint)(~pPayload);
+            nuint nextBit = (nuint)BitOperations.TrailingZeroCount(pMask);
+            if (childBase + nextBit >= childrenLen)
+            {
+                foundCount = 0;
+                return false;
+            }
+            pMask &= pMask - 1;
+            nodeId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + nextBit);
+
+            if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
+            else sp--;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint TestNodeIntersects16(ref TCoordinate c0, int count, in Box<TCoordinate> bounds)
+    {
+        if (Avx2.IsSupported && typeof(TCoordinate) == typeof(int))
+            return TestNodeIntersects16Int(ref Unsafe.As<TCoordinate, int>(ref c0), count, in Unsafe.As<Box<TCoordinate>, Box<int>>(ref Unsafe.AsRef(in bounds)));
+        if (Avx.IsSupported && typeof(TCoordinate) == typeof(float))
+            return TestNodeIntersects16Float(ref Unsafe.As<TCoordinate, float>(ref c0), count, in Unsafe.As<Box<TCoordinate>, Box<float>>(ref Unsafe.AsRef(in bounds)));
+        if (Avx.IsSupported && typeof(TCoordinate) == typeof(double))
+            return TestNodeIntersects16Double(ref Unsafe.As<TCoordinate, double>(ref c0), count, in Unsafe.As<Box<TCoordinate>, Box<double>>(ref Unsafe.AsRef(in bounds)));
+        if (Avx2.IsSupported && typeof(TCoordinate) == typeof(long))
+            return TestNodeIntersects16Long(ref Unsafe.As<TCoordinate, long>(ref c0), count, in Unsafe.As<Box<TCoordinate>, Box<long>>(ref Unsafe.AsRef(in bounds)));
+        uint sm = 0;
+        for (nuint i = 0; i < (nuint)count; i++)
+            if (ReadSlot(ref c0, 16, i).Intersects(in bounds)) sm |= 1u << (int)i;
+        return sm;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint TestNodeIntersects16Int(ref int c0, int count, in Box<int> q)
+    {
+        var vqMinX = Vector256.Create(q.MinX); var vqMaxX = Vector256.Create(q.MaxX);
+        var vqMinY = Vector256.Create(q.MinY); var vqMaxY = Vector256.Create(q.MaxY);
+        var vqMinZ = Vector256.Create(q.MinZ); var vqMaxZ = Vector256.Create(q.MaxZ);
+        var fail0 = Avx2.Or(Avx2.Or(
+            Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 0), vqMaxX), Avx2.CompareGreaterThan(vqMinX, Vector256.LoadUnsafe(ref c0, 16))),
+            Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 32), vqMaxY), Avx2.CompareGreaterThan(vqMinY, Vector256.LoadUnsafe(ref c0, 48)))),
+            Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 64), vqMaxZ), Avx2.CompareGreaterThan(vqMinZ, Vector256.LoadUnsafe(ref c0, 80))));
+        uint hit = (~(uint)Avx.MoveMask(fail0.AsSingle())) & 0xFFu;
+        if (count > 8)
+        {
+            var fail1 = Avx2.Or(Avx2.Or(
+                Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 8), vqMaxX), Avx2.CompareGreaterThan(vqMinX, Vector256.LoadUnsafe(ref c0, 24))),
+                Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 40), vqMaxY), Avx2.CompareGreaterThan(vqMinY, Vector256.LoadUnsafe(ref c0, 56)))),
+                Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 72), vqMaxZ), Avx2.CompareGreaterThan(vqMinZ, Vector256.LoadUnsafe(ref c0, 88))));
+            hit |= ((~(uint)Avx.MoveMask(fail1.AsSingle())) & 0xFFu) << 8;
+        }
+        return hit & ((1u << count) - 1u);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint TestNodeIntersects16Float(ref float c0, int count, in Box<float> q)
+    {
+        var vqMinX = Vector256.Create(q.MinX); var vqMaxX = Vector256.Create(q.MaxX);
+        var vqMinY = Vector256.Create(q.MinY); var vqMaxY = Vector256.Create(q.MaxY);
+        var vqMinZ = Vector256.Create(q.MinZ); var vqMaxZ = Vector256.Create(q.MaxZ);
+        var hit0 = Avx.And(Avx.And(
+            Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref c0, 0)), Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref c0, 16))),
+            Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref c0, 32)), Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref c0, 48)))),
+            Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxZ, Vector256.LoadUnsafe(ref c0, 64)), Avx.CompareLessThanOrEqual(vqMinZ, Vector256.LoadUnsafe(ref c0, 80))));
+        uint hit = (uint)Avx.MoveMask(hit0);
+        if (count > 8)
+        {
+            var hit1 = Avx.And(Avx.And(
+                Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref c0, 8)), Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref c0, 24))),
+                Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref c0, 40)), Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref c0, 56)))),
+                Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxZ, Vector256.LoadUnsafe(ref c0, 72)), Avx.CompareLessThanOrEqual(vqMinZ, Vector256.LoadUnsafe(ref c0, 88))));
+            hit |= (uint)Avx.MoveMask(hit1) << 8;
+        }
+        return hit & ((1u << count) - 1u);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint TestNodeIntersects16Double(ref double c0, int count, in Box<double> q)
+    {
+        var vqMinX = Vector256.Create(q.MinX); var vqMaxX = Vector256.Create(q.MaxX);
+        var vqMinY = Vector256.Create(q.MinY); var vqMaxY = Vector256.Create(q.MaxY);
+        var vqMinZ = Vector256.Create(q.MinZ); var vqMaxZ = Vector256.Create(q.MaxZ);
+        uint hit = 0;
+        for (nuint off = 0; off < (nuint)count; off += 4)
+        {
+            var h = Avx.And(Avx.And(
+                Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref c0, off)), Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref c0, 16 + off))),
+                Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref c0, 32 + off)), Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref c0, 48 + off)))),
+                Avx.And(Avx.CompareGreaterThanOrEqual(vqMaxZ, Vector256.LoadUnsafe(ref c0, 64 + off)), Avx.CompareLessThanOrEqual(vqMinZ, Vector256.LoadUnsafe(ref c0, 80 + off))));
+            hit |= (uint)Avx.MoveMask(h) << (int)off;
+        }
+        return hit & ((1u << count) - 1u);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint TestNodeIntersects16Long(ref long c0, int count, in Box<long> q)
+    {
+        var vqMinX = Vector256.Create(q.MinX); var vqMaxX = Vector256.Create(q.MaxX);
+        var vqMinY = Vector256.Create(q.MinY); var vqMaxY = Vector256.Create(q.MaxY);
+        var vqMinZ = Vector256.Create(q.MinZ); var vqMaxZ = Vector256.Create(q.MaxZ);
+        uint hit = 0;
+        for (nuint off = 0; off < (nuint)count; off += 4)
+        {
+            var fail = Avx2.Or(Avx2.Or(
+                Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, off), vqMaxX), Avx2.CompareGreaterThan(vqMinX, Vector256.LoadUnsafe(ref c0, 16 + off))),
+                Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 32 + off), vqMaxY), Avx2.CompareGreaterThan(vqMinY, Vector256.LoadUnsafe(ref c0, 48 + off)))),
+                Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 64 + off), vqMaxZ), Avx2.CompareGreaterThan(vqMinZ, Vector256.LoadUnsafe(ref c0, 80 + off))));
+            hit |= ((~(uint)Avx.MoveMask(fail.AsDouble())) & 0xFu) << (int)off;
+        }
+        return hit & ((1u << count) - 1u);
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private int SearchCore(in Box<TCoordinate> bounds, List<T> results)
     {

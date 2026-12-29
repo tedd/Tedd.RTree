@@ -492,16 +492,11 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
 
     /// <summary>Appends intersecting values to <paramref name="results"/> and returns the number appended.</summary>
     /// <remarks>Each concurrent search must use a separate result list.</remarks>
-    [SkipLocalsInit]
     public int Search(Rectangle bounds, List<T> results)
     {
         ArgumentNullException.ThrowIfNull(results);
         BoxBlock4[]? blocks = Volatile.Read(ref _shardBoundsBlocks);
         if (blocks is null) return 0;
-
-        RTree<T>.OptimisticBuffer optBuf;
-        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>()) optBuf = default;
-        else Unsafe.SkipInit(out optBuf);
 
         int active = Volatile.Read(ref _activeShards);
         if (active == 1)
@@ -510,7 +505,7 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
             if (bounds.MinX > b0.MaxX0 || bounds.MaxX < b0.MinX0 ||
                 bounds.MinY > b0.MaxY0 || bounds.MaxY < b0.MinY0)
                 return 0;
-            return SearchShard(_shards[0]!, in bounds, results, ref optBuf);
+            return SearchShard(_shards[0]!, in bounds, results);
         }
 
         // Single L1D-resident AVX2 check tests all <=16 shard outer bounds with zero pointer chases.
@@ -523,62 +518,60 @@ public sealed class ConcurrentRTree<T> : IDisposable, IReadOnlySpatialIndex<Rect
         {
             int s = BitOperations.TrailingZeroCount(mask);
             mask &= mask - 1;
-            found += SearchShard(shards[s]!, in bounds, results, ref optBuf);
+            found += SearchShard(shards[s]!, in bounds, results);
         } while (mask != 0);
         return found;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int SearchShard(Shard shard, in Rectangle bounds, List<T> results, ref RTree<T>.OptimisticBuffer optBuf)
+    private static void RollbackResults(List<T> results, int mark)
     {
-        // Zero-write optimistic seqlock fast path: zero LOCK XADD, zero cache-line dirtying.
+        int cur = results.Count;
+        if (cur > mark)
+        {
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                CollectionsMarshal.AsSpan(results).Slice(mark).Clear();
+            CollectionsMarshal.SetCount(results, mark);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int SearchShard(Shard shard, in Rectangle bounds, List<T> results)
+    {
+        // Zero-write unbounded direct-to-List<T> optimistic seqlock fast path:
+        // zero LOCK XADD, zero cache-line dirtying, zero intermediate buffer copy.
         if (shard.RwLock.TryBeginOptimisticRead(out long seq))
         {
+            int mark = results.Count;
             RTree<T> tree = Volatile.Read(ref shard.Tree);
-            if (tree.TrySearchOptimistic16(in bounds, ref optBuf, out int optCount) &&
+            if (tree.TrySearchOptimistic16(in bounds, results, out int optCount) &&
                 shard.RwLock.ValidateOptimisticRead(seq))
-            {
-                if (optCount > 0)
-                {
-                    if (optCount == 1)
-                        results.Add(Unsafe.As<RTree<T>.OptimisticBuffer, T>(ref optBuf));
-                    else
-                        results.AddRange(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<RTree<T>.OptimisticBuffer, T>(ref optBuf), optCount));
-                }
                 return optCount;
-            }
+            RollbackResults(results, mark);
         }
-        return SearchShardRetryOrSlow(shard, in bounds, results, ref optBuf);
+        return SearchShardRetryOrSlow(shard, in bounds, results);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static int SearchShardRetryOrSlow(Shard shard, in Rectangle bounds, List<T> results, ref RTree<T>.OptimisticBuffer optBuf)
+    private static int SearchShardRetryOrSlow(Shard shard, in Rectangle bounds, List<T> results)
     {
-        // Briefly spin for a short (~1 us) concurrent Move to complete so selective readers stay
-        // zero-write optimistic instead of incrementing _slowReaderCount and causing writer convoys.
         for (int attempt = 0; attempt < 2; attempt++)
         {
             for (int s = 0; s < 16; s++)
             {
                 if (shard.RwLock.TryBeginOptimisticRead(out long seq))
                 {
+                    int mark = results.Count;
                     RTree<T> tree = Volatile.Read(ref shard.Tree);
-                    if (tree.TrySearchOptimistic16(in bounds, ref optBuf, out int optCount))
+                    if (tree.TrySearchOptimistic16(in bounds, results, out int optCount))
                     {
                         if (shard.RwLock.ValidateOptimisticRead(seq))
-                        {
-                            if (optCount > 0)
-                            {
-                                if (optCount == 1)
-                                    results.Add(Unsafe.As<RTree<T>.OptimisticBuffer, T>(ref optBuf));
-                                else
-                                    results.AddRange(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<RTree<T>.OptimisticBuffer, T>(ref optBuf), optCount));
-                            }
                             return optCount;
-                        }
+                        RollbackResults(results, mark);
                         break; // Raced with a write: retry once
                     }
-                    // Returned false while seq unchanged (broad query >16 hits or >64 steps): go straight to slow path.
+                    RollbackResults(results, mark);
+                    // Returned false while seq unchanged (e.g. capacity != 16 or deep tree): go straight to slow path.
                     if (shard.RwLock.ValidateOptimisticRead(seq))
                         return SearchShardSlow(shard, in bounds, results);
                     break;

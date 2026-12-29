@@ -25,9 +25,6 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     private struct SplitValBuffer17 { private T _element0; }
 
     [InlineArray(32)]
-    internal struct OptimisticBuffer { private T _0; }
-
-    [InlineArray(32)]
     private struct SearchStack16 { private ulong _0; }
 
     private struct GenericStackFrame
@@ -885,13 +882,13 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
     }
 
     /// <summary>
-    /// Bounds-guarded, cycle-capped optimistic search into a stack-local buffer for seqlock readers.
-    /// Returns false if a concurrent resize/mutation is detected, the query matches &gt;32 items,
-    /// triggers subtree containment, visits &gt;64 nodes, or uses capacity &gt; 16.
-    /// Caller MUST validate the seqlock sequence number before publishing <paramref name="buffer"/>[0..foundCount].
+    /// Unbounded, bounds-guarded, cycle-capped optimistic search appending directly into
+    /// <paramref name="results"/> for seqlock readers (zero intermediate buffer copy, zero 32-hit cap).
+    /// Returns false if a concurrent resize/mutation is detected, stack overflows, or capacity != 16.
+    /// Caller MUST validate the seqlock sequence number and roll back <paramref name="results"/> on failure.
     /// </summary>
     [SkipLocalsInit]
-    internal bool TrySearchOptimistic16(in Rectangle bounds, ref OptimisticBuffer buffer, out int foundCount)
+    internal bool TrySearchOptimistic16(in Rectangle bounds, List<T> results, out int foundCount)
     {
         if (_capacity != 16)
         {
@@ -936,6 +933,7 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         nuint blockNodeLen = (nuint)blocks.Length >> 2;
         nuint valuesLen = (nuint)values.Length;
         nuint childrenLen = (nuint)children.Length;
+        const int maxSteps = 48;
 
         Vector256<double> vqMinX = Vector256.Create(bounds.MinX);
         Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
@@ -946,7 +944,6 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
         ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(blocks);
         ref T valsRef = ref MemoryMarshal.GetArrayDataReference(values);
         ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(children);
-        ref T bufRef = ref Unsafe.As<OptimisticBuffer, T>(ref buffer);
 
         Unsafe.SkipInit(out SearchStack16 stackBuf);
         ref ulong stackRef = ref Unsafe.As<SearchStack16, ulong>(ref stackBuf);
@@ -958,7 +955,7 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
 
         while (true)
         {
-            if (++steps > 64 || nodeId >= payloadLen || nodeId >= blockNodeLen)
+            if (++steps > maxSteps || nodeId >= payloadLen || nodeId >= blockNodeLen)
             {
                 foundCount = 0;
                 return false;
@@ -978,21 +975,11 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
                         foundCount = 0;
                         return false;
                     }
-                    do
-                    {
-                        if (found >= 32)
-                        {
-                            foundCount = 0;
-                            return false;
-                        }
-                        nuint bit = (nuint)BitOperations.TrailingZeroCount(mask);
-                        mask &= mask - 1;
-                        Unsafe.Add(ref bufRef, (nuint)found++) = Unsafe.Add(ref valsRef, valBase + bit);
-                    } while (mask != 0);
+                    found += LeafAppend.AppendMasked16(results, ref Unsafe.Add(ref valsRef, valBase), mask, hasFull16Src: true);
                 }
                 else
                 {
-                    if (sp >= 24)
+                    if (sp >= 32)
                     {
                         foundCount = 0;
                         return false;
@@ -1001,61 +988,43 @@ public sealed class RTree<T> : IMutableSpatialIndex<Rectangle, T>
                 }
             }
 
-            while (sp > 0)
+            if (sp == 0)
             {
-                ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
-                ulong packed = top;
-                uint pMask = (uint)(packed >> 32);
-                nuint pNode = (uint)packed;
-
-                if (pNode >= payloadLen || pNode >= blockNodeLen)
-                {
-                    foundCount = 0;
-                    return false;
-                }
-                int pPayload = Unsafe.Add(ref payloadsRef, pNode);
-                if (pPayload >= 0)
-                {
-                    foundCount = 0;
-                    return false;
-                }
-                nuint childBase = (nuint)(uint)(~pPayload);
-                if (childBase + 16 > childrenLen)
-                {
-                    foundCount = 0;
-                    return false;
-                }
-
-                ref BoxBlock4 pb0 = ref Unsafe.Add(ref blocksRef, pNode << 2);
-
-                while (pMask != 0)
-                {
-                    nuint bit = (nuint)BitOperations.TrailingZeroCount(pMask);
-                    pMask &= pMask - 1;
-
-                    if (BoxBlock4.BoxContained(ref pb0, bit, vqMinX.ToScalar(), vqMaxX.ToScalar(), vqMinY.ToScalar(), vqMaxY.ToScalar()))
-                    {
-                        foundCount = 0;
-                        return false;
-                    }
-
-                    nuint childId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + bit);
-                    if (pMask != 0)
-                        top = ((ulong)pMask << 32) | (uint)pNode;
-                    else
-                        sp--;
-
-                    nodeId = childId;
-                    goto VisitNode;
-                }
-
-                sp--;
+                foundCount = found;
+                return true;
             }
 
-            foundCount = found;
-            return true;
+            ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32);
+            nuint pNode = (uint)packed;
 
-        VisitNode:;
+            if (pNode >= payloadLen)
+            {
+                foundCount = 0;
+                return false;
+            }
+            int pPayload = Unsafe.Add(ref payloadsRef, pNode);
+            if (pPayload >= 0)
+            {
+                foundCount = 0;
+                return false;
+            }
+            nuint childBase = (nuint)(uint)(~pPayload);
+            if (childBase + 16 > childrenLen)
+            {
+                foundCount = 0;
+                return false;
+            }
+
+            nuint nextBit = (nuint)BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            nodeId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + nextBit);
+
+            if (pMask != 0)
+                top = ((ulong)pMask << 32) | (uint)pNode;
+            else
+                sp--;
         }
     }
 

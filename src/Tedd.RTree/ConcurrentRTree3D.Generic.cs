@@ -621,10 +621,7 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
         if (active == 1)
         {
             if ((snap.ActiveMask & 1u) == 0 || !snap.ReadBounds(0).Intersects(in bounds)) return 0;
-            Shard s0 = _shards[0]!;
-            int token = s0.RwLock.EnterRead();
-            try { return s0.Tree.Search(bounds, results); }
-            finally { s0.RwLock.ExitRead(token); }
+            return SearchShard(_shards[0]!, in bounds, results);
         }
 
         uint mask = snap.TestShards(in bounds, active);
@@ -636,12 +633,73 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
         {
             int s = BitOperations.TrailingZeroCount(mask);
             mask &= mask - 1;
-            Shard shard = shards[s]!;
-            int token = shard.RwLock.EnterRead();
-            try { found += shard.Tree.Search(bounds, results); }
-            finally { shard.RwLock.ExitRead(token); }
+            found += SearchShard(shards[s]!, in bounds, results);
         } while (mask != 0);
         return found;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void RollbackResults(List<T> results, int mark)
+    {
+        int cur = results.Count;
+        if (cur > mark)
+        {
+            if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+                CollectionsMarshal.AsSpan(results).Slice(mark).Clear();
+            CollectionsMarshal.SetCount(results, mark);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int SearchShard(Shard shard, in Box<TCoordinate> bounds, List<T> results)
+    {
+        if (shard.RwLock.TryBeginOptimisticRead(out long seq))
+        {
+            int mark = results.Count;
+            RTree3D<TCoordinate, T> tree = Volatile.Read(ref shard.Tree);
+            if (tree.TrySearchOptimistic16(in bounds, results, out int optCount) &&
+                shard.RwLock.ValidateOptimisticRead(seq))
+                return optCount;
+            RollbackResults(results, mark);
+        }
+        return SearchShardRetryOrSlow(shard, in bounds, results);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int SearchShardRetryOrSlow(Shard shard, in Box<TCoordinate> bounds, List<T> results)
+    {
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            for (int s = 0; s < 16; s++)
+            {
+                if (shard.RwLock.TryBeginOptimisticRead(out long seq))
+                {
+                    int mark = results.Count;
+                    RTree3D<TCoordinate, T> tree = Volatile.Read(ref shard.Tree);
+                    if (tree.TrySearchOptimistic16(in bounds, results, out int optCount))
+                    {
+                        if (shard.RwLock.ValidateOptimisticRead(seq))
+                            return optCount;
+                        RollbackResults(results, mark);
+                        break;
+                    }
+                    RollbackResults(results, mark);
+                    if (shard.RwLock.ValidateOptimisticRead(seq))
+                        return SearchShardSlow(shard, in bounds, results);
+                    break;
+                }
+                Thread.SpinWait(8);
+            }
+        }
+        return SearchShardSlow(shard, in bounds, results);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int SearchShardSlow(Shard shard, in Box<TCoordinate> bounds, List<T> results)
+    {
+        int token = shard.RwLock.EnterRead();
+        try { return shard.Tree.Search(bounds, results); }
+        finally { shard.RwLock.ExitRead(token); }
     }
 
     private readonly struct UnlockedShardBatchRunner(Shard?[] shards, ShardBoundsSnapshot? snap, int active) : SearchBatchExecutor.ISearchRunner<Box<TCoordinate>, T>
