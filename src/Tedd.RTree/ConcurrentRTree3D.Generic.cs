@@ -2,22 +2,161 @@ using System.Buffers;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 
 namespace Tedd.RTree;
 
 /// <summary>A thread-safe mutable 3D R-tree with immediately visible individual moves.</summary>
 /// <remarks>
 /// Values serve as stable, unique keys. Their equality and hash codes must not change while indexed.
-/// Uses hardware-adaptive spatial sharding, sharded location maps, and cache-line-striped distributed
-/// reader-writer locks so concurrent searches and independent mutations scale linearly.
+/// Uses hardware-adaptive spatial sharding, sharded location maps, an immutable L1D-resident flat SoA
+/// AVX2 shard-bounds snapshot, and cache-line-striped distributed reader-writer locks so concurrent
+/// searches and independent mutations scale linearly.
 /// </remarks>
 public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySpatialIndex<Box<TCoordinate>, T>
     where TCoordinate : struct, INumber<TCoordinate>
     where T : notnull
 {
-    private sealed class BoundsBox(Box<TCoordinate> value)
+    // Immutable L1D-resident flat SoA snapshot of up to 16 shard outer bounds:
+    // MinX[0..15], MaxX[0..15], MinY[0..15], MaxY[0..15], MinZ[0..15], MaxZ[0..15] (384 B for int/float, 768 B for double/long).
+    private sealed class ShardBoundsSnapshot
     {
-        public readonly Box<TCoordinate> Value = value;
+        public readonly TCoordinate[] Coords;
+        public readonly uint ActiveMask;
+
+        public ShardBoundsSnapshot(TCoordinate[] coords, uint activeMask)
+        {
+            Coords = coords;
+            ActiveMask = activeMask;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Box<TCoordinate> ReadBounds(int slot)
+        {
+            ref TCoordinate c0 = ref MemoryMarshal.GetArrayDataReference(Coords);
+            nuint s = (nuint)slot;
+            return Box<TCoordinate>.CreateUnchecked(
+                Unsafe.Add(ref c0, s),
+                Unsafe.Add(ref c0, 32 + s),
+                Unsafe.Add(ref c0, 64 + s),
+                Unsafe.Add(ref c0, 16 + s),
+                Unsafe.Add(ref c0, 48 + s),
+                Unsafe.Add(ref c0, 80 + s));
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static void WriteBounds(TCoordinate[] coords, int slot, in Box<TCoordinate> b)
+        {
+            ref TCoordinate c0 = ref MemoryMarshal.GetArrayDataReference(coords);
+            nuint s = (nuint)slot;
+            Unsafe.Add(ref c0, s) = b.MinX;
+            Unsafe.Add(ref c0, 16 + s) = b.MaxX;
+            Unsafe.Add(ref c0, 32 + s) = b.MinY;
+            Unsafe.Add(ref c0, 48 + s) = b.MaxY;
+            Unsafe.Add(ref c0, 64 + s) = b.MinZ;
+            Unsafe.Add(ref c0, 80 + s) = b.MaxZ;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public uint TestShards(in Box<TCoordinate> query, int activeCount)
+        {
+            uint activeMask = ActiveMask;
+            if (activeMask == 0) return 0;
+
+            ref TCoordinate c0 = ref MemoryMarshal.GetArrayDataReference(Coords);
+            if (Avx2.IsSupported && typeof(TCoordinate) == typeof(int))
+            {
+                Box<int> q = Unsafe.As<Box<TCoordinate>, Box<int>>(ref Unsafe.AsRef(in query));
+                ref int ic0 = ref Unsafe.As<TCoordinate, int>(ref c0);
+                var qMinX = Vector256.Create(q.MinX); var qMaxX = Vector256.Create(q.MaxX);
+                var qMinY = Vector256.Create(q.MinY); var qMaxY = Vector256.Create(q.MaxY);
+                var qMinZ = Vector256.Create(q.MinZ); var qMaxZ = Vector256.Create(q.MaxZ);
+                var fail0 = Avx2.Or(Avx2.Or(
+                    Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref ic0, 0), qMaxX), Avx2.CompareGreaterThan(qMinX, Vector256.LoadUnsafe(ref ic0, 16))),
+                    Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref ic0, 32), qMaxY), Avx2.CompareGreaterThan(qMinY, Vector256.LoadUnsafe(ref ic0, 48)))),
+                    Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref ic0, 64), qMaxZ), Avx2.CompareGreaterThan(qMinZ, Vector256.LoadUnsafe(ref ic0, 80))));
+                uint m = (~(uint)Avx.MoveMask(fail0.AsSingle())) & 0xFFu;
+                if (activeCount > 8)
+                {
+                    var fail1 = Avx2.Or(Avx2.Or(
+                        Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref ic0, 8), qMaxX), Avx2.CompareGreaterThan(qMinX, Vector256.LoadUnsafe(ref ic0, 24))),
+                        Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref ic0, 40), qMaxY), Avx2.CompareGreaterThan(qMinY, Vector256.LoadUnsafe(ref ic0, 56)))),
+                        Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref ic0, 72), qMaxZ), Avx2.CompareGreaterThan(qMinZ, Vector256.LoadUnsafe(ref ic0, 88))));
+                    m |= ((~(uint)Avx.MoveMask(fail1.AsSingle())) & 0xFFu) << 8;
+                }
+                return m & activeMask;
+            }
+            if (Avx.IsSupported && typeof(TCoordinate) == typeof(float))
+            {
+                Box<float> q = Unsafe.As<Box<TCoordinate>, Box<float>>(ref Unsafe.AsRef(in query));
+                ref float fc0 = ref Unsafe.As<TCoordinate, float>(ref c0);
+                var qMinX = Vector256.Create(q.MinX); var qMaxX = Vector256.Create(q.MaxX);
+                var qMinY = Vector256.Create(q.MinY); var qMaxY = Vector256.Create(q.MaxY);
+                var qMinZ = Vector256.Create(q.MinZ); var qMaxZ = Vector256.Create(q.MaxZ);
+                var ok0 = Avx.And(Avx.And(
+                    Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref fc0, 0), qMaxX), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref fc0, 16), qMinX)),
+                    Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref fc0, 32), qMaxY), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref fc0, 48), qMinY))),
+                    Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref fc0, 64), qMaxZ), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref fc0, 80), qMinZ)));
+                uint m = (uint)Avx.MoveMask(ok0);
+                if (activeCount > 8)
+                {
+                    var ok1 = Avx.And(Avx.And(
+                        Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref fc0, 8), qMaxX), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref fc0, 24), qMinX)),
+                        Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref fc0, 40), qMaxY), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref fc0, 56), qMinY))),
+                        Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref fc0, 72), qMaxZ), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref fc0, 88), qMinZ)));
+                    m |= (uint)Avx.MoveMask(ok1) << 8;
+                }
+                return m & activeMask;
+            }
+            if (Avx.IsSupported && typeof(TCoordinate) == typeof(double))
+            {
+                Box<double> q = Unsafe.As<Box<TCoordinate>, Box<double>>(ref Unsafe.AsRef(in query));
+                ref double dc0 = ref Unsafe.As<TCoordinate, double>(ref c0);
+                var qMinX = Vector256.Create(q.MinX); var qMaxX = Vector256.Create(q.MaxX);
+                var qMinY = Vector256.Create(q.MinY); var qMaxY = Vector256.Create(q.MaxY);
+                var qMinZ = Vector256.Create(q.MinZ); var qMaxZ = Vector256.Create(q.MaxZ);
+                uint m = 0;
+                for (nuint off = 0; off < (nuint)activeCount; off += 4)
+                {
+                    var ok = Avx.And(Avx.And(
+                        Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref dc0, off), qMaxX), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref dc0, 16 + off), qMinX)),
+                        Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref dc0, 32 + off), qMaxY), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref dc0, 48 + off), qMinY))),
+                        Avx.And(Avx.CompareLessThanOrEqual(Vector256.LoadUnsafe(ref dc0, 64 + off), qMaxZ), Avx.CompareGreaterThanOrEqual(Vector256.LoadUnsafe(ref dc0, 80 + off), qMinZ)));
+                    m |= (uint)Avx.MoveMask(ok) << (int)off;
+                }
+                return m & activeMask;
+            }
+            if (Avx2.IsSupported && typeof(TCoordinate) == typeof(long))
+            {
+                Box<long> q = Unsafe.As<Box<TCoordinate>, Box<long>>(ref Unsafe.AsRef(in query));
+                ref long lc0 = ref Unsafe.As<TCoordinate, long>(ref c0);
+                var qMinX = Vector256.Create(q.MinX); var qMaxX = Vector256.Create(q.MaxX);
+                var qMinY = Vector256.Create(q.MinY); var qMaxY = Vector256.Create(q.MaxY);
+                var qMinZ = Vector256.Create(q.MinZ); var qMaxZ = Vector256.Create(q.MaxZ);
+                uint m = 0;
+                for (nuint off = 0; off < (nuint)activeCount; off += 4)
+                {
+                    var fail = Avx2.Or(Avx2.Or(
+                        Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref lc0, off), qMaxX), Avx2.CompareGreaterThan(qMinX, Vector256.LoadUnsafe(ref lc0, 16 + off))),
+                        Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref lc0, 32 + off), qMaxY), Avx2.CompareGreaterThan(qMinY, Vector256.LoadUnsafe(ref lc0, 48 + off)))),
+                        Avx2.Or(Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref lc0, 64 + off), qMaxZ), Avx2.CompareGreaterThan(qMinZ, Vector256.LoadUnsafe(ref lc0, 80 + off))));
+                    m |= ((~(uint)Avx.MoveMask(fail.AsDouble())) & 0xFu) << (int)off;
+                }
+                return m & activeMask;
+            }
+
+            uint sm = 0;
+            uint rem = activeMask;
+            while (rem != 0)
+            {
+                int s = BitOperations.TrailingZeroCount(rem);
+                rem &= rem - 1;
+                if (ReadBounds(s).Intersects(in query))
+                    sm |= 1u << s;
+            }
+            return sm;
+        }
     }
 
     private struct ItemLocation(int shard, Box<TCoordinate> bounds)
@@ -36,22 +175,9 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
     {
         public readonly ScalableRwLock RwLock = new(lockStripes);
         public RTree3D<TCoordinate, T> Tree = new(maxEntries);
-        public BoundsBox? OuterBounds;
+        public Box<TCoordinate> OuterBounds;
+        public bool HasBounds;
         public int ItemCount;
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void ExpandOuterBounds(in Box<TCoordinate> bounds)
-        {
-            BoundsBox? current = Volatile.Read(ref OuterBounds);
-            if (current is null)
-            {
-                Volatile.Write(ref OuterBounds, new BoundsBox(bounds));
-            }
-            else if (!current.Value.Contains(bounds))
-            {
-                Volatile.Write(ref OuterBounds, new BoundsBox(Box<TCoordinate>.Union(current.Value, bounds)));
-            }
-        }
     }
 
     private readonly int _maxEntries;
@@ -61,6 +187,8 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
     private readonly LocationStripe[] _locStripes;
     private readonly int _locMask;
     private readonly Lock _expandGate = new();
+    private readonly Lock _boundsPublishLock = new();
+    private ShardBoundsSnapshot? _shardBoundsSnapshot;
     private int _activeShards;
     private int _count;
 
@@ -107,6 +235,50 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
             for (int i = 1; i < _maxShards; i++)
                 _shards[i] ??= new Shard(_maxEntries, _lockStripesPerShard);
             Volatile.Write(ref _activeShards, _maxShards);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void ExpandAndPublishShardBounds(Shard shard, int shardIdx, in Box<TCoordinate> bounds)
+    {
+        Box<TCoordinate> nextOuter = shard.HasBounds ? Box<TCoordinate>.Union(shard.OuterBounds, bounds) : bounds;
+        shard.OuterBounds = nextOuter;
+        shard.HasBounds = true;
+
+        lock (_boundsPublishLock)
+        {
+            ShardBoundsSnapshot? cur = _shardBoundsSnapshot;
+            var nextCoords = new TCoordinate[96];
+            uint nextMask = 1u << shardIdx;
+            if (cur is not null)
+            {
+                Array.Copy(cur.Coords, nextCoords, 96);
+                nextMask |= cur.ActiveMask;
+            }
+            ShardBoundsSnapshot.WriteBounds(nextCoords, shardIdx, in nextOuter);
+            Volatile.Write(ref _shardBoundsSnapshot, new ShardBoundsSnapshot(nextCoords, nextMask));
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void ClearShardBounds(Shard shard, int shardIdx)
+    {
+        shard.HasBounds = false;
+        shard.OuterBounds = default;
+
+        lock (_boundsPublishLock)
+        {
+            ShardBoundsSnapshot? cur = _shardBoundsSnapshot;
+            if (cur is null) return;
+            uint nextMask = cur.ActiveMask & ~(1u << shardIdx);
+            if (nextMask == 0)
+            {
+                Volatile.Write(ref _shardBoundsSnapshot, null);
+                return;
+            }
+            var nextCoords = new TCoordinate[96];
+            Array.Copy(cur.Coords, nextCoords, 96);
+            Volatile.Write(ref _shardBoundsSnapshot, new ShardBoundsSnapshot(nextCoords, nextMask));
         }
     }
 
@@ -202,7 +374,13 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
                 next.BulkLoad(items);
                 _shards[0]!.Tree = next;
                 _shards[0]!.ItemCount = itemCount;
-                Volatile.Write(ref _shards[0]!.OuterBounds, new BoundsBox(extent));
+                _shards[0]!.OuterBounds = extent;
+                _shards[0]!.HasBounds = true;
+
+                var coords0 = new TCoordinate[96];
+                ShardBoundsSnapshot.WriteBounds(coords0, 0, in extent);
+                Volatile.Write(ref _shardBoundsSnapshot, new ShardBoundsSnapshot(coords0, 1u));
+
                 for (int i = 0; i < _locStripes.Length; i++) _locStripes[i].Map = locCopies[i];
                 Volatile.Write(ref _count, itemCount);
                 return;
@@ -255,11 +433,24 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
                 var job = new ParallelShardBuildJob(activeShardsArr, shardInputs, _maxEntries);
                 AdaptiveShardExecutor.Run(buildWorkers, job, confineAllToLastL3: buildWorkers <= AdaptiveShardExecutor.LastL3LogicalCount);
 
+                var snapCoords = new TCoordinate[96];
+                uint snapMask = 0;
                 for (int s = 0; s < targetShards; s++)
                 {
-                    Volatile.Write(ref activeShardsArr[s].OuterBounds,
-                        shardInputs[s].Length > 0 ? new BoundsBox(job.ShardBounds[s]) : null);
+                    if (shardInputs[s].Length > 0)
+                    {
+                        activeShardsArr[s].OuterBounds = job.ShardBounds[s];
+                        activeShardsArr[s].HasBounds = true;
+                        ShardBoundsSnapshot.WriteBounds(snapCoords, s, in job.ShardBounds[s]);
+                        snapMask |= 1u << s;
+                    }
+                    else
+                    {
+                        activeShardsArr[s].OuterBounds = default;
+                        activeShardsArr[s].HasBounds = false;
+                    }
                 }
+                Volatile.Write(ref _shardBoundsSnapshot, snapMask != 0 ? new ShardBoundsSnapshot(snapCoords, snapMask) : null);
                 for (int i = 0; i < _locStripes.Length; i++) _locStripes[i].Map = locCopies[i];
                 Volatile.Write(ref _count, itemCount);
             }
@@ -289,14 +480,18 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
         int active = Volatile.Read(ref _activeShards);
         if (active == 1) return 0;
 
+        ShardBoundsSnapshot? snap = Volatile.Read(ref _shardBoundsSnapshot);
+        uint activeMask = snap?.ActiveMask ?? 0u;
+        uint empty = ((1u << active) - 1u) & ~activeMask;
+        if (empty != 0)
+            return BitOperations.TrailingZeroCount(empty);
+
         int best = 0;
         SpatialMeasure<TCoordinate> bestEnlargement = SpatialMeasure<TCoordinate>.PositiveInfinity;
         SpatialMeasure<TCoordinate> bestArea = SpatialMeasure<TCoordinate>.PositiveInfinity;
         for (int i = 0; i < active; i++)
         {
-            BoundsBox? bb = Volatile.Read(ref _shards[i]!.OuterBounds);
-            if (bb is null) return i;
-            Box<TCoordinate> cur = bb.Value;
+            Box<TCoordinate> cur = snap!.ReadBounds(i);
             SpatialMeasure<TCoordinate> area = cur.Area;
             SpatialMeasure<TCoordinate> unionArea = Box<TCoordinate>.Union(cur, bounds).Area;
             SpatialMeasure<TCoordinate> enlargement = unionArea > area ? unionArea - area : SpatialMeasure<TCoordinate>.Zero;
@@ -331,7 +526,8 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
             shard.RwLock.EnterWrite();
             try
             {
-                shard.ExpandOuterBounds(in bounds);
+                if (!shard.HasBounds || !shard.OuterBounds.Contains(bounds))
+                    ExpandAndPublishShardBounds(shard, shardIdx, in bounds);
                 shard.Tree.Insert(bounds, item);
                 shard.ItemCount++;
             }
@@ -364,11 +560,13 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
             Box<TCoordinate> oldBounds = slot.Bounds;
             if (oldBounds == newBounds) return true;
 
-            Shard shard = _shards[slot.Shard]!;
+            int shardIdx = slot.Shard;
+            Shard shard = _shards[shardIdx]!;
             shard.RwLock.EnterWrite();
             try
             {
-                shard.ExpandOuterBounds(in newBounds);
+                if (!shard.HasBounds || !shard.OuterBounds.Contains(newBounds))
+                    ExpandAndPublishShardBounds(shard, shardIdx, in newBounds);
                 if (!shard.Tree.Update(oldBounds, item, newBounds))
                     throw new InvalidOperationException("The location map and tree disagree.");
                 slot.Bounds = newBounds;
@@ -391,14 +589,15 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
         {
             if (!locStripe.Map.Remove(item, out ItemLocation loc)) return false;
 
-            Shard shard = _shards[loc.Shard]!;
+            int shardIdx = loc.Shard;
+            Shard shard = _shards[shardIdx]!;
             shard.RwLock.EnterWrite();
             try
             {
                 if (!shard.Tree.Remove(loc.Bounds, item))
                     throw new InvalidOperationException("The location map and tree disagree.");
                 if (--shard.ItemCount == 0)
-                    Volatile.Write(ref shard.OuterBounds, null);
+                    ClearShardBounds(shard, shardIdx);
             }
             finally
             {
@@ -415,43 +614,51 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
     public int Search(Box<TCoordinate> bounds, List<T> results)
     {
         ArgumentNullException.ThrowIfNull(results);
+        ShardBoundsSnapshot? snap = Volatile.Read(ref _shardBoundsSnapshot);
+        if (snap is null) return 0;
+
         int active = Volatile.Read(ref _activeShards);
         if (active == 1)
         {
+            if ((snap.ActiveMask & 1u) == 0 || !snap.ReadBounds(0).Intersects(in bounds)) return 0;
             Shard s0 = _shards[0]!;
-            BoundsBox? bb = Volatile.Read(ref s0.OuterBounds);
-            if (bb is null || !bb.Value.Intersects(in bounds)) return 0;
             int token = s0.RwLock.EnterRead();
             try { return s0.Tree.Search(bounds, results); }
             finally { s0.RwLock.ExitRead(token); }
         }
 
+        uint mask = snap.TestShards(in bounds, active);
+        if (mask == 0) return 0;
+
         int found = 0;
-        for (int i = 0; i < active; i++)
+        Shard?[] shards = _shards;
+        do
         {
-            Shard shard = _shards[i]!;
-            BoundsBox? bb = Volatile.Read(ref shard.OuterBounds);
-            if (bb is null || !bb.Value.Intersects(in bounds)) continue;
+            int s = BitOperations.TrailingZeroCount(mask);
+            mask &= mask - 1;
+            Shard shard = shards[s]!;
             int token = shard.RwLock.EnterRead();
             try { found += shard.Tree.Search(bounds, results); }
             finally { shard.RwLock.ExitRead(token); }
-        }
+        } while (mask != 0);
         return found;
     }
 
-    private readonly struct UnlockedShardBatchRunner(Shard?[] shards, int active) : SearchBatchExecutor.ISearchRunner<Box<TCoordinate>, T>
+    private readonly struct UnlockedShardBatchRunner(Shard?[] shards, ShardBoundsSnapshot? snap, int active) : SearchBatchExecutor.ISearchRunner<Box<TCoordinate>, T>
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int SearchOne(in Box<TCoordinate> bounds, List<T> results)
         {
+            if (snap is null) return 0;
+            uint mask = snap.TestShards(in bounds, active);
+            if (mask == 0) return 0;
             int found = 0;
-            for (int i = 0; i < active; i++)
+            do
             {
-                Shard shard = shards[i]!;
-                BoundsBox? bb = Volatile.Read(ref shard.OuterBounds);
-                if (bb is null || !bb.Value.Intersects(in bounds)) continue;
-                found += shard.Tree.Search(bounds, results);
-            }
+                int s = BitOperations.TrailingZeroCount(mask);
+                mask &= mask - 1;
+                found += shards[s]!.Tree.Search(bounds, results);
+            } while (mask != 0);
             return found;
         }
     }
@@ -475,7 +682,8 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
             tokens[i] = _shards[i]!.RwLock.EnterRead();
         try
         {
-            return SearchBatchExecutor.Execute(new UnlockedShardBatchRunner(_shards, active), queries, results, counts);
+            ShardBoundsSnapshot? snap = Volatile.Read(ref _shardBoundsSnapshot);
+            return SearchBatchExecutor.Execute(new UnlockedShardBatchRunner(_shards, snap, active), queries, results, counts);
         }
         finally
         {
@@ -504,8 +712,10 @@ public sealed class ConcurrentRTree3D<TCoordinate, T> : IDisposable, IReadOnlySp
                 Shard shard = _shards[i]!;
                 shard.Tree.Clear();
                 shard.ItemCount = 0;
-                Volatile.Write(ref shard.OuterBounds, null);
+                shard.HasBounds = false;
+                shard.OuterBounds = default;
             }
+            Volatile.Write(ref _shardBoundsSnapshot, null);
             for (int i = 0; i < _locStripes.Length; i++)
                 _locStripes[i].Map.Clear();
             Volatile.Write(ref _count, 0);
