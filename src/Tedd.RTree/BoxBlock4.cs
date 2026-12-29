@@ -294,6 +294,49 @@ internal struct BoxBlock4
                qMaxY >= Unsafe.Add(ref p, lane + 12);
     }
 
+    // Returns 4-bit mask of boxes in block that ARE CONTAINED BY query
+    // (qMinX <= box.MinX && qMaxX >= box.MaxX && qMinY <= box.MinY && qMaxY >= box.MaxY).
+    // Caller MUST AND with the intersection mask so empty sentinel lanes (+Inf,-Inf) are excluded.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static uint TestBlock4ContainedByAvx(
+        ref BoxBlock4 block,
+        Vector256<double> vqMinX, Vector256<double> vqMaxX,
+        Vector256<double> vqMinY, Vector256<double> vqMaxY)
+    {
+        ref double p = ref block.MinX0;
+        Vector256<double> cX = Avx.And(
+            Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref p, 0)),
+            Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref p, 4)));
+        Vector256<double> cY = Avx.And(
+            Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref p, 8)),
+            Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref p, 12)));
+        return (uint)Avx.MoveMask(Avx.And(cX, cY));
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static uint Test4BlocksContainedBy(
+        ref BoxBlock4 b0,
+        Vector256<double> vqMinX, Vector256<double> vqMaxX,
+        Vector256<double> vqMinY, Vector256<double> vqMaxY)
+    {
+        if (Avx.IsSupported)
+        {
+            uint mask = TestBlock4ContainedByAvx(ref b0, vqMinX, vqMaxX, vqMinY, vqMaxY);
+            mask |= TestBlock4ContainedByAvx(ref Unsafe.Add(ref b0, 1), vqMinX, vqMaxX, vqMinY, vqMaxY) << 4;
+            mask |= TestBlock4ContainedByAvx(ref Unsafe.Add(ref b0, 2), vqMinX, vqMaxX, vqMinY, vqMaxY) << 8;
+            mask |= TestBlock4ContainedByAvx(ref Unsafe.Add(ref b0, 3), vqMinX, vqMaxX, vqMinY, vqMaxY) << 12;
+            return mask;
+        }
+        double qMinX = vqMinX.ToScalar(), qMaxX = vqMaxX.ToScalar(), qMinY = vqMinY.ToScalar(), qMaxY = vqMaxY.ToScalar();
+        uint sm = 0;
+        for (nuint bit = 0; bit < 16; bit++)
+        {
+            if (BoxContained(ref b0, bit, qMinX, qMaxX, qMinY, qMaxY))
+                sm |= 1u << (int)bit;
+        }
+        return sm;
+    }
+
     // Returns 4-bit mask of boxes in block that CONTAIN query (box.MinX <= qMinX && box.MaxX >= qMaxX && ...).
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static uint TestContainsBlock4Avx(

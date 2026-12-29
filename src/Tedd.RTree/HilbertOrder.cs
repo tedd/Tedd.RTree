@@ -26,7 +26,105 @@ internal static class HilbertOrder
             return;
         }
 
+        if (n <= 24_576 && scratch.Length >= n)
+        {
+            SortIndicesSequential8Bit(keys, order, scratch);
+            return;
+        }
+
         SortIndicesSequential(keys, order);
+    }
+
+    // Cache-friendly 4-pass 8-bit LSD radix sort for medium N (<= 24,576) where keys fit in L2
+    // and 256-bucket histograms (4 KiB stackalloc) avoid L1D associativity thrashing and ArrayPool rents.
+    [SkipLocalsInit]
+    private static void SortIndicesSequential8Bit(ReadOnlySpan<uint> keys, Span<int> order, Span<int> scratch)
+    {
+        int n = order.Length;
+        Span<int> hist = stackalloc int[1024];
+        hist.Clear();
+
+        ref uint keysRef = ref MemoryMarshal.GetReference(keys);
+        ref int h0 = ref MemoryMarshal.GetReference(hist);
+        ref int h1 = ref Unsafe.Add(ref h0, 256);
+        ref int h2 = ref Unsafe.Add(ref h0, 512);
+        ref int h3 = ref Unsafe.Add(ref h0, 768);
+
+        for (nuint i = 0; i < (nuint)n; i++)
+        {
+            uint k = Unsafe.Add(ref keysRef, i);
+            Unsafe.Add(ref h0, (nuint)(k & 255u))++;
+            Unsafe.Add(ref h1, (nuint)((k >> 8) & 255u))++;
+            Unsafe.Add(ref h2, (nuint)((k >> 16) & 255u))++;
+            Unsafe.Add(ref h3, (nuint)(k >> 24))++;
+        }
+
+        Span<int> src = order;
+        Span<int> dst = scratch;
+        int passes = 0;
+
+        for (int pass = 0; pass < 4; pass++)
+        {
+            int shift = pass << 3;
+            ref int offsets = ref Unsafe.Add(ref h0, pass << 8);
+
+            int total = 0;
+            bool skip = false;
+            for (nuint bucket = 0; bucket < 256; bucket++)
+            {
+                ref int slot = ref Unsafe.Add(ref offsets, bucket);
+                int count = slot;
+                if (count == n)
+                {
+                    skip = true;
+                    break;
+                }
+                slot = total;
+                total += count;
+            }
+            if (skip) continue;
+
+            ref int dstRef = ref MemoryMarshal.GetReference(dst);
+            if (passes == 0)
+            {
+                // Pass 0 reads keys sequentially and emits i directly (no pre-fill of order[]).
+                for (nuint i = 0; i < (nuint)n; i++)
+                {
+                    nuint bucket = (Unsafe.Add(ref keysRef, i) >> shift) & 255u;
+                    ref int pos = ref Unsafe.Add(ref offsets, bucket);
+                    Unsafe.Add(ref dstRef, (nuint)pos) = (int)i;
+                    pos++;
+                }
+            }
+            else
+            {
+                ref int srcRef = ref MemoryMarshal.GetReference(src);
+                for (nuint i = 0; i < (nuint)n; i++)
+                {
+                    int index = Unsafe.Add(ref srcRef, i);
+                    nuint bucket = (Unsafe.Add(ref keysRef, (nuint)index) >> shift) & 255u;
+                    ref int pos = ref Unsafe.Add(ref offsets, bucket);
+                    Unsafe.Add(ref dstRef, (nuint)pos) = index;
+                    pos++;
+                }
+            }
+
+            Span<int> swap = src;
+            src = dst;
+            dst = swap;
+            passes++;
+        }
+
+        if (passes == 0)
+        {
+            ref int ordRef = ref MemoryMarshal.GetReference(order);
+            for (nuint i = 0; i < (nuint)n; i++)
+                Unsafe.Add(ref ordRef, i) = (int)i;
+        }
+        else if ((passes & 1) != 0)
+        {
+            src.CopyTo(order);
+        }
     }
 
     // 3-pass (11+11+10 bit) LSD radix sort on packed ulong ((ulong)key << 32) | (uint)index.

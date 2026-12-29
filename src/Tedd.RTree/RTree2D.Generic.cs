@@ -60,6 +60,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
     private int _leafPayloadUsed;
     private int _branchPayloadUsed;
     private int _root;
+    private bool _isPackedContiguous;
 
     private Stack<int>? _freeNodes;
     private Stack<int>? _freeLeafPayloads;
@@ -102,6 +103,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         _leafPayloadUsed = _capacity;
         _branchPayloadUsed = 0;
         _root = 0;
+        _isPackedContiguous = false;
         _nodePayloads[0] = 0;
         _nodeCounts[0] = 0;
         _nodeBounds[0] = default;
@@ -246,6 +248,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
 
     private void InsertEntry(in Entry entry)
     {
+        _isPackedContiguous = false;
         Insert(_root, in entry, out int sibling);
         if (sibling >= 0)
         {
@@ -266,6 +269,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         try
         {
             if (!RemoveNode(_root, in bounds, item, reinserts)) return false;
+            _isPackedContiguous = false;
             Count--;
             while (_nodePayloads[_root] < 0 && _nodeCounts[_root] == 1)
             {
@@ -497,6 +501,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 }
             }
 
+            _isPackedContiguous = true;
             Count = itemCount;
         }
         finally
@@ -835,6 +840,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         Rectangle2D<int> q = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<int>>(ref Unsafe.AsRef(in bounds));
         var vqMinX = Vector256.Create(q.MinX); var vqMaxX = Vector256.Create(q.MaxX);
         var vqMinY = Vector256.Create(q.MinY); var vqMaxY = Vector256.Create(q.MaxY);
+        bool canContain = q.MaxX > q.MinX && q.MaxY > q.MinY;
 
         ref int payloadsRef = ref MemoryMarshal.GetArrayDataReference(_nodePayloads);
         ref int countsRef = ref MemoryMarshal.GetArrayDataReference(_nodeCounts);
@@ -875,60 +881,72 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
+                    found += BitOperations.PopCount(hit);
                     do
                     {
                         nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
                         hit &= hit - 1;
                         results.Add(Unsafe.Add(ref valsRef, valBase + bit));
-                        found++;
                     } while (hit != 0);
-                }
-                else if (sp < 32)
-                {
-                    Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
                 }
                 else
                 {
-                    found += SearchDeepFallback((int)nodeId, in bounds, results);
+                    if (canContain)
+                    {
+                        var ncX0 = Avx2.Or(Avx2.CompareGreaterThan(vqMinX, Vector256.LoadUnsafe(ref c0, 0)),
+                                           Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 16), vqMaxX));
+                        var ncY0 = Avx2.Or(Avx2.CompareGreaterThan(vqMinY, Vector256.LoadUnsafe(ref c0, 32)),
+                                           Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 48), vqMaxY));
+                        uint contained = (~(uint)Avx.MoveMask(Avx2.Or(ncX0, ncY0).AsSingle())) & 0xFFu;
+                        if (count > 8)
+                        {
+                            var ncX1 = Avx2.Or(Avx2.CompareGreaterThan(vqMinX, Vector256.LoadUnsafe(ref c0, 8)),
+                                               Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 24), vqMaxX));
+                            var ncY1 = Avx2.Or(Avx2.CompareGreaterThan(vqMinY, Vector256.LoadUnsafe(ref c0, 40)),
+                                               Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 56), vqMaxY));
+                            contained |= ((~(uint)Avx.MoveMask(Avx2.Or(ncX1, ncY1).AsSingle())) & 0xFFu) << 8;
+                        }
+                        contained &= hit;
+                        if (contained != 0)
+                        {
+                            found += CollectMaskedChildren(~payload, contained, results);
+                            hit &= ~contained;
+                        }
+                    }
+
+                    if (hit != 0)
+                    {
+                        if (sp < 32)
+                            Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
+                        else
+                        {
+                            nuint cb = (nuint)(uint)(~payload);
+                            do
+                            {
+                                nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                                hit &= hit - 1;
+                                found += SearchDeepFallback(Unsafe.Add(ref childrenRef, cb + bit), in bounds, results);
+                            } while (hit != 0);
+                        }
+                    }
                 }
             }
 
-            while (sp > 0)
-            {
-                ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
-                ulong packed = top;
-                uint pMask = (uint)(packed >> 32);
-                nuint pNode = (uint)packed;
+            if (sp == 0)
+                return found;
 
-                ref int pc0 = ref Unsafe.Add(ref coordsRef, pNode << 6);
-                nuint childBase = (nuint)(uint)(~Unsafe.Add(ref payloadsRef, pNode));
+            ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32);
+            nuint pNode = (uint)packed;
 
-                while (pMask != 0)
-                {
-                    nuint bit = (nuint)BitOperations.TrailingZeroCount(pMask);
-                    pMask &= pMask - 1;
-                    nuint childId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + bit);
+            nuint nextBit = (nuint)BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            nuint childBase = (nuint)(uint)(~Unsafe.Add(ref payloadsRef, pNode));
+            nodeId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + nextBit);
 
-                    if (q.MinX <= Unsafe.Add(ref pc0, bit) &&
-                        q.MaxX >= Unsafe.Add(ref pc0, 16 + bit) &&
-                        q.MinY <= Unsafe.Add(ref pc0, 32 + bit) &&
-                        q.MaxY >= Unsafe.Add(ref pc0, 48 + bit))
-                    {
-                        found += CollectValues((int)childId, results);
-                    }
-                    else
-                    {
-                        if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
-                        else sp--;
-                        nodeId = childId;
-                        goto VisitNode;
-                    }
-                }
-                sp--;
-            }
-
-            return found;
-        VisitNode:;
+            if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
+            else sp--;
         }
     }
 
@@ -939,6 +957,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         Rectangle2D<float> q = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<float>>(ref Unsafe.AsRef(in bounds));
         var vqMinX = Vector256.Create(q.MinX); var vqMaxX = Vector256.Create(q.MaxX);
         var vqMinY = Vector256.Create(q.MinY); var vqMaxY = Vector256.Create(q.MaxY);
+        bool canContain = q.MaxX > q.MinX && q.MaxY > q.MinY;
 
         ref int payloadsRef = ref MemoryMarshal.GetArrayDataReference(_nodePayloads);
         ref int countsRef = ref MemoryMarshal.GetArrayDataReference(_nodeCounts);
@@ -979,60 +998,72 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
+                    found += BitOperations.PopCount(hit);
                     do
                     {
                         nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
                         hit &= hit - 1;
                         results.Add(Unsafe.Add(ref valsRef, valBase + bit));
-                        found++;
                     } while (hit != 0);
-                }
-                else if (sp < 32)
-                {
-                    Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
                 }
                 else
                 {
-                    found += SearchDeepFallback((int)nodeId, in bounds, results);
+                    if (canContain)
+                    {
+                        var cX0 = Avx.And(Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref c0, 0)),
+                                          Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref c0, 16)));
+                        var cY0 = Avx.And(Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref c0, 32)),
+                                          Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref c0, 48)));
+                        uint contained = (uint)Avx.MoveMask(Avx.And(cX0, cY0));
+                        if (count > 8)
+                        {
+                            var cX1 = Avx.And(Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref c0, 8)),
+                                              Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref c0, 24)));
+                            var cY1 = Avx.And(Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref c0, 40)),
+                                              Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref c0, 56)));
+                            contained |= (uint)Avx.MoveMask(Avx.And(cX1, cY1)) << 8;
+                        }
+                        contained &= hit;
+                        if (contained != 0)
+                        {
+                            found += CollectMaskedChildren(~payload, contained, results);
+                            hit &= ~contained;
+                        }
+                    }
+
+                    if (hit != 0)
+                    {
+                        if (sp < 32)
+                            Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
+                        else
+                        {
+                            nuint cb = (nuint)(uint)(~payload);
+                            do
+                            {
+                                nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                                hit &= hit - 1;
+                                found += SearchDeepFallback(Unsafe.Add(ref childrenRef, cb + bit), in bounds, results);
+                            } while (hit != 0);
+                        }
+                    }
                 }
             }
 
-            while (sp > 0)
-            {
-                ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
-                ulong packed = top;
-                uint pMask = (uint)(packed >> 32);
-                nuint pNode = (uint)packed;
+            if (sp == 0)
+                return found;
 
-                ref float pc0 = ref Unsafe.Add(ref coordsRef, pNode << 6);
-                nuint childBase = (nuint)(uint)(~Unsafe.Add(ref payloadsRef, pNode));
+            ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32);
+            nuint pNode = (uint)packed;
 
-                while (pMask != 0)
-                {
-                    nuint bit = (nuint)BitOperations.TrailingZeroCount(pMask);
-                    pMask &= pMask - 1;
-                    nuint childId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + bit);
+            nuint nextBit = (nuint)BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            nuint childBase = (nuint)(uint)(~Unsafe.Add(ref payloadsRef, pNode));
+            nodeId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + nextBit);
 
-                    if (q.MinX <= Unsafe.Add(ref pc0, bit) &&
-                        q.MaxX >= Unsafe.Add(ref pc0, 16 + bit) &&
-                        q.MinY <= Unsafe.Add(ref pc0, 32 + bit) &&
-                        q.MaxY >= Unsafe.Add(ref pc0, 48 + bit))
-                    {
-                        found += CollectValues((int)childId, results);
-                    }
-                    else
-                    {
-                        if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
-                        else sp--;
-                        nodeId = childId;
-                        goto VisitNode;
-                    }
-                }
-                sp--;
-            }
-
-            return found;
-        VisitNode:;
+            if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
+            else sp--;
         }
     }
 
@@ -1043,6 +1074,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         Rectangle2D<double> q = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<double>>(ref Unsafe.AsRef(in bounds));
         var vqMinX = Vector256.Create(q.MinX); var vqMaxX = Vector256.Create(q.MaxX);
         var vqMinY = Vector256.Create(q.MinY); var vqMaxY = Vector256.Create(q.MaxY);
+        bool canContain = q.MaxX > q.MinX && q.MaxY > q.MinY;
 
         ref int payloadsRef = ref MemoryMarshal.GetArrayDataReference(_nodePayloads);
         ref int countsRef = ref MemoryMarshal.GetArrayDataReference(_nodeCounts);
@@ -1077,60 +1109,68 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
+                    found += BitOperations.PopCount(hit);
                     do
                     {
                         nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
                         hit &= hit - 1;
                         results.Add(Unsafe.Add(ref valsRef, valBase + bit));
-                        found++;
                     } while (hit != 0);
-                }
-                else if (sp < 32)
-                {
-                    Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
                 }
                 else
                 {
-                    found += SearchDeepFallback((int)nodeId, in bounds, results);
+                    if (canContain)
+                    {
+                        uint contained = 0;
+                        for (nuint off = 0; off < (nuint)count; off += 4)
+                        {
+                            var cX = Avx.And(Avx.CompareLessThanOrEqual(vqMinX, Vector256.LoadUnsafe(ref c0, off)),
+                                             Avx.CompareGreaterThanOrEqual(vqMaxX, Vector256.LoadUnsafe(ref c0, 16 + off)));
+                            var cY = Avx.And(Avx.CompareLessThanOrEqual(vqMinY, Vector256.LoadUnsafe(ref c0, 32 + off)),
+                                             Avx.CompareGreaterThanOrEqual(vqMaxY, Vector256.LoadUnsafe(ref c0, 48 + off)));
+                            contained |= (uint)Avx.MoveMask(Avx.And(cX, cY)) << (int)off;
+                        }
+                        contained &= hit;
+                        if (contained != 0)
+                        {
+                            found += CollectMaskedChildren(~payload, contained, results);
+                            hit &= ~contained;
+                        }
+                    }
+
+                    if (hit != 0)
+                    {
+                        if (sp < 32)
+                            Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
+                        else
+                        {
+                            nuint cb = (nuint)(uint)(~payload);
+                            do
+                            {
+                                nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                                hit &= hit - 1;
+                                found += SearchDeepFallback(Unsafe.Add(ref childrenRef, cb + bit), in bounds, results);
+                            } while (hit != 0);
+                        }
+                    }
                 }
             }
 
-            while (sp > 0)
-            {
-                ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
-                ulong packed = top;
-                uint pMask = (uint)(packed >> 32);
-                nuint pNode = (uint)packed;
+            if (sp == 0)
+                return found;
 
-                ref double pc0 = ref Unsafe.Add(ref coordsRef, pNode << 6);
-                nuint childBase = (nuint)(uint)(~Unsafe.Add(ref payloadsRef, pNode));
+            ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32);
+            nuint pNode = (uint)packed;
 
-                while (pMask != 0)
-                {
-                    nuint bit = (nuint)BitOperations.TrailingZeroCount(pMask);
-                    pMask &= pMask - 1;
-                    nuint childId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + bit);
+            nuint nextBit = (nuint)BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            nuint childBase = (nuint)(uint)(~Unsafe.Add(ref payloadsRef, pNode));
+            nodeId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + nextBit);
 
-                    if (q.MinX <= Unsafe.Add(ref pc0, bit) &&
-                        q.MaxX >= Unsafe.Add(ref pc0, 16 + bit) &&
-                        q.MinY <= Unsafe.Add(ref pc0, 32 + bit) &&
-                        q.MaxY >= Unsafe.Add(ref pc0, 48 + bit))
-                    {
-                        found += CollectValues((int)childId, results);
-                    }
-                    else
-                    {
-                        if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
-                        else sp--;
-                        nodeId = childId;
-                        goto VisitNode;
-                    }
-                }
-                sp--;
-            }
-
-            return found;
-        VisitNode:;
+            if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
+            else sp--;
         }
     }
 
@@ -1141,6 +1181,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         Rectangle2D<long> q = Unsafe.As<Rectangle2D<TCoordinate>, Rectangle2D<long>>(ref Unsafe.AsRef(in bounds));
         var vqMinX = Vector256.Create(q.MinX); var vqMaxX = Vector256.Create(q.MaxX);
         var vqMinY = Vector256.Create(q.MinY); var vqMaxY = Vector256.Create(q.MaxY);
+        bool canContain = q.MaxX > q.MinX && q.MaxY > q.MinY;
 
         ref int payloadsRef = ref MemoryMarshal.GetArrayDataReference(_nodePayloads);
         ref int countsRef = ref MemoryMarshal.GetArrayDataReference(_nodeCounts);
@@ -1176,60 +1217,69 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
                 if (payload >= 0)
                 {
                     nuint valBase = (nuint)(uint)payload;
+                    found += BitOperations.PopCount(hit);
                     do
                     {
                         nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
                         hit &= hit - 1;
                         results.Add(Unsafe.Add(ref valsRef, valBase + bit));
-                        found++;
                     } while (hit != 0);
-                }
-                else if (sp < 32)
-                {
-                    Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
                 }
                 else
                 {
-                    found += SearchDeepFallback((int)nodeId, in bounds, results);
+                    if (canContain)
+                    {
+                        uint contained = 0;
+                        for (nuint off = 0; off < (nuint)count; off += 4)
+                        {
+                            var ncX = Avx2.Or(Avx2.CompareGreaterThan(vqMinX, Vector256.LoadUnsafe(ref c0, off)),
+                                              Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 16 + off), vqMaxX));
+                            var ncY = Avx2.Or(Avx2.CompareGreaterThan(vqMinY, Vector256.LoadUnsafe(ref c0, 32 + off)),
+                                              Avx2.CompareGreaterThan(Vector256.LoadUnsafe(ref c0, 48 + off), vqMaxY));
+                            uint laneCont = (~(uint)Avx.MoveMask(Avx2.Or(ncX, ncY).AsDouble())) & 0xFu;
+                            contained |= laneCont << (int)off;
+                        }
+                        contained &= hit;
+                        if (contained != 0)
+                        {
+                            found += CollectMaskedChildren(~payload, contained, results);
+                            hit &= ~contained;
+                        }
+                    }
+
+                    if (hit != 0)
+                    {
+                        if (sp < 32)
+                            Unsafe.Add(ref stackRef, sp++) = ((ulong)hit << 32) | (uint)nodeId;
+                        else
+                        {
+                            nuint cb = (nuint)(uint)(~payload);
+                            do
+                            {
+                                nuint bit = (nuint)BitOperations.TrailingZeroCount(hit);
+                                hit &= hit - 1;
+                                found += SearchDeepFallback(Unsafe.Add(ref childrenRef, cb + bit), in bounds, results);
+                            } while (hit != 0);
+                        }
+                    }
                 }
             }
 
-            while (sp > 0)
-            {
-                ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
-                ulong packed = top;
-                uint pMask = (uint)(packed >> 32);
-                nuint pNode = (uint)packed;
+            if (sp == 0)
+                return found;
 
-                ref long pc0 = ref Unsafe.Add(ref coordsRef, pNode << 6);
-                nuint childBase = (nuint)(uint)(~Unsafe.Add(ref payloadsRef, pNode));
+            ref ulong top = ref Unsafe.Add(ref stackRef, sp - 1);
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32);
+            nuint pNode = (uint)packed;
 
-                while (pMask != 0)
-                {
-                    nuint bit = (nuint)BitOperations.TrailingZeroCount(pMask);
-                    pMask &= pMask - 1;
-                    nuint childId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + bit);
+            nuint nextBit = (nuint)BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            nuint childBase = (nuint)(uint)(~Unsafe.Add(ref payloadsRef, pNode));
+            nodeId = (nuint)(uint)Unsafe.Add(ref childrenRef, childBase + nextBit);
 
-                    if (q.MinX <= Unsafe.Add(ref pc0, bit) &&
-                        q.MaxX >= Unsafe.Add(ref pc0, 16 + bit) &&
-                        q.MinY <= Unsafe.Add(ref pc0, 32 + bit) &&
-                        q.MaxY >= Unsafe.Add(ref pc0, 48 + bit))
-                    {
-                        found += CollectValues((int)childId, results);
-                    }
-                    else
-                    {
-                        if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
-                        else sp--;
-                        nodeId = childId;
-                        goto VisitNode;
-                    }
-                }
-                sp--;
-            }
-
-            return found;
-        VisitNode:;
+            if (pMask != 0) top = ((ulong)pMask << 32) | (uint)pNode;
+            else sp--;
         }
     }
 
@@ -1408,7 +1458,70 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
+    private int CollectMaskedChildren(int childBase, uint mask, List<T> results)
+    {
+        ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+        if (_isPackedContiguous)
+        {
+            ref int payloadsRef = ref MemoryMarshal.GetArrayDataReference(_nodePayloads);
+            ref int countsRef = ref MemoryMarshal.GetArrayDataReference(_nodeCounts);
+            int found = 0;
+            while (mask != 0)
+            {
+                int runStartBit = BitOperations.TrailingZeroCount(mask);
+                uint shifted = mask >> runStartBit;
+                int runLen = BitOperations.TrailingZeroCount(~shifted);
+                mask ^= ((1u << runLen) - 1u) << runStartBit;
+
+                int left = Unsafe.Add(ref childrenRef, (nuint)(childBase + runStartBit));
+                int lp;
+                while ((lp = Unsafe.Add(ref payloadsRef, (nuint)left)) < 0)
+                    left = Unsafe.Add(ref childrenRef, (nuint)(~lp));
+
+                int right = Unsafe.Add(ref childrenRef, (nuint)(childBase + runStartBit + runLen - 1));
+                int rp;
+                while ((rp = Unsafe.Add(ref payloadsRef, (nuint)right)) < 0)
+                    right = Unsafe.Add(ref childrenRef, (nuint)(~rp + Unsafe.Add(ref countsRef, (nuint)right) - 1));
+
+                int valLen = rp + Unsafe.Add(ref countsRef, (nuint)right) - lp;
+                results.AddRange(_values.AsSpan(lp, valLen));
+                found += valLen;
+            }
+            return found;
+        }
+
+        int total = 0;
+        do
+        {
+            int bit = BitOperations.TrailingZeroCount(mask);
+            mask &= mask - 1;
+            total += CollectValues(Unsafe.Add(ref childrenRef, (nuint)(childBase + bit)), results);
+        } while (mask != 0);
+        return total;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private int CollectValues(int nodeId, List<T> results)
+    {
+        if (_isPackedContiguous)
+        {
+            ref int payloadsRef = ref MemoryMarshal.GetArrayDataReference(_nodePayloads);
+            ref int countsRef = ref MemoryMarshal.GetArrayDataReference(_nodeCounts);
+            ref int childrenRef = ref MemoryMarshal.GetArrayDataReference(_children);
+            int left = nodeId, lp;
+            while ((lp = Unsafe.Add(ref payloadsRef, (nuint)left)) < 0)
+                left = Unsafe.Add(ref childrenRef, (nuint)(~lp));
+            int right = nodeId, rp;
+            while ((rp = Unsafe.Add(ref payloadsRef, (nuint)right)) < 0)
+                right = Unsafe.Add(ref childrenRef, (nuint)(~rp + Unsafe.Add(ref countsRef, (nuint)right) - 1));
+            int valLen = rp + Unsafe.Add(ref countsRef, (nuint)right) - lp;
+            results.AddRange(_values.AsSpan(lp, valLen));
+            return valLen;
+        }
+        return CollectValuesNonContiguous(nodeId, results);
+    }
+
+    private int CollectValuesNonContiguous(int nodeId, List<T> results)
     {
         int count = _nodeCounts[nodeId];
         int payload = _nodePayloads[nodeId];
@@ -1420,7 +1533,7 @@ public sealed class RTree2D<TCoordinate, T> : IMutableSpatialIndex<Rectangle2D<T
         int found = 0;
         int childBase = ~payload;
         for (int i = 0; i < count; i++)
-            found += CollectValues(_children[childBase + i], results);
+            found += CollectValuesNonContiguous(_children[childBase + i], results);
         return found;
     }
 

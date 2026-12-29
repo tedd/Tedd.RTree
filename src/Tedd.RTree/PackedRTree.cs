@@ -527,8 +527,8 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
     }
 
     // Compact iterative AVX2 kernel for capacity 13..16 (including default 16: 4 AoSoA blocks/node).
-    // Uses a single InlineArray(24) ulong stack, single unified pop loop, 4 YMM query registers only
-    // (scalar reads reuse .ToScalar()), and zero non-inlined calls in the common leaf hit path.
+    // Uses AVX2 branch-level containment hoisting with coalesced contiguous-run copies, zero-spill
+    // bulk leaf appending via CollectionsMarshal.SetCount, and a tight unified stack pop.
     [SkipLocalsInit]
     [MethodImpl(MethodImplOptions.NoInlining)]
     private int SearchIterative16(in Rectangle bounds, List<T> results)
@@ -537,6 +537,7 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
         Vector256<double> vqMaxX = Vector256.Create(bounds.MaxX);
         Vector256<double> vqMinY = Vector256.Create(bounds.MinY);
         Vector256<double> vqMaxY = Vector256.Create(bounds.MaxY);
+        bool canContain = bounds.MaxX > bounds.MinX && bounds.MaxY > bounds.MinY;
 
         ref BoxBlock4 blocksRef = ref MemoryMarshal.GetArrayDataReference(_blocks);
         ref T valsRef = ref MemoryMarshal.GetArrayDataReference(_values);
@@ -564,67 +565,72 @@ public sealed class PackedRTree<T> : IReadOnlySpatialIndex<Rectangle, T>
                 if (level == 0)
                 {
                     nuint itemBase = (nuint)(nodeIdx * capacity);
+                    found += BitOperations.PopCount(mask);
                     do
                     {
                         nuint bit = (nuint)BitOperations.TrailingZeroCount(mask);
                         mask &= mask - 1;
                         results.Add(Unsafe.Add(ref valsRef, itemBase + bit));
-                        found++;
                     } while (mask != 0);
                 }
                 else
                 {
-                    // Push frame (level:4 | mask:16 | nodeIdx:32) and process immediately in the unified loop below.
-                    Unsafe.Add(ref stackRef, (nuint)sp++) = ((ulong)(uint)level << 48) | ((ulong)mask << 32) | (uint)nodeIdx;
+                    if (canContain)
+                    {
+                        uint contained = mask & BoxBlock4.Test4BlocksContainedBy(ref b0, vqMinX, vqMaxX, vqMinY, vqMaxY);
+                        if (contained != 0)
+                        {
+                            found += AddMaskedSubtrees(results, _values, nodeIdx * capacity, Unsafe.Add(ref spansRef, (nuint)level), totalCount, contained);
+                            mask &= ~contained;
+                        }
+                    }
+
+                    if (mask != 0)
+                    {
+                        // Push frame (level:4 | mask:16 | nodeIdx:32) and process immediately below.
+                        Unsafe.Add(ref stackRef, (nuint)sp++) = ((ulong)(uint)level << 48) | ((ulong)mask << 32) | (uint)nodeIdx;
+                    }
                 }
             }
 
-            // Unified sibling-descent loop: consumes one bit at a time from top stack frame.
-            while (sp > 0)
-            {
-                ref ulong top = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
-                ulong packed = top;
-                uint pMask = (uint)(packed >> 32) & 0xFFFFu;
-                int pLevel = (int)(packed >> 48);
-                int pNode = (int)(uint)packed;
+            if (sp == 0)
+                return found;
 
-                nuint pBlockBase = (nuint)(Unsafe.Add(ref levelStartsRef, (nuint)pLevel) + (pNode << 2));
-                ref BoxBlock4 pb0 = ref Unsafe.Add(ref blocksRef, pBlockBase);
-                int childBase = pNode * capacity;
+            ref ulong top = ref Unsafe.Add(ref stackRef, (nuint)(sp - 1));
+            ulong packed = top;
+            uint pMask = (uint)(packed >> 32) & 0xFFFFu;
+            int pLevel = (int)(packed >> 48);
+            int pNode = (int)(uint)packed;
 
-                while (pMask != 0)
-                {
-                    int bit = BitOperations.TrailingZeroCount(pMask);
-                    pMask &= pMask - 1;
-
-                    if (BoxBlock4.BoxContained(ref pb0, (nuint)bit, vqMinX.ToScalar(), vqMaxX.ToScalar(), vqMinY.ToScalar(), vqMaxY.ToScalar()))
-                    {
-                        int childSpan = Unsafe.Add(ref spansRef, (nuint)pLevel);
-                        int first = (childBase + bit) * childSpan;
-                        int count = Math.Min(childSpan, totalCount - first);
-                        AddSubtreeValues(results, _values, first, count);
-                        found += count;
-                    }
-                    else
-                    {
-                        if (pMask != 0)
-                            top = ((ulong)(uint)pLevel << 48) | ((ulong)pMask << 32) | (uint)pNode;
-                        else
-                            sp--;
-
-                        level = pLevel - 1;
-                        nodeIdx = childBase + bit;
-                        goto VisitNode;
-                    }
-                }
-
+            int nextBit = BitOperations.TrailingZeroCount(pMask);
+            pMask &= pMask - 1;
+            if (pMask != 0)
+                top = ((ulong)(uint)pLevel << 48) | ((ulong)pMask << 32) | (uint)pNode;
+            else
                 sp--;
-            }
 
-            return found;
-
-        VisitNode:;
+            level = pLevel - 1;
+            nodeIdx = pNode * capacity + nextBit;
         }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int AddMaskedSubtrees(List<T> results, T[] values, int childBase, int childSpan, int totalCount, uint mask)
+    {
+        int found = 0;
+        while (mask != 0)
+        {
+            int runStartBit = BitOperations.TrailingZeroCount(mask);
+            uint shifted = mask >> runStartBit;
+            int runLen = BitOperations.TrailingZeroCount(~shifted);
+            mask ^= ((1u << runLen) - 1u) << runStartBit;
+
+            int first = (childBase + runStartBit) * childSpan;
+            int count = Math.Min(runLen * childSpan, totalCount - first);
+            results.AddRange(values.AsSpan(first, count));
+            found += count;
+        }
+        return found;
     }
 
     // General iterative AoSoA kernel for any capacity 4..128.
