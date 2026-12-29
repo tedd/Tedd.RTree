@@ -277,20 +277,25 @@ internal static class AdaptiveShardExecutor
 
         private void UpdateContentionHysteresis(long maxStartLatencyTicks, long endSkewTicks, long barrierStalls)
         {
-            // Detect genuine OS preemption (>2 ms) at dispatch, wave completion skew, or barrier waits.
-            // Require a short quiet streak before re-confining so affinities do not thrash under load.
-            long severeThreshold = Stopwatch.Frequency / 200;   // 5.0 ms
-            long moderateThreshold = Stopwatch.Frequency / 500; // 2.0 ms
-            long quietThreshold = Stopwatch.Frequency / 1000;   // 1.0 ms
+            // Ignore first 2 waves of pool lifetime so cold Tier-0 JIT compilation never poisons steady-state parallelism.
+            if (_generation <= 2) return;
+
+            // Detect genuine OS preemption (>8-20 ms, above normal GC/JIT jitter) at dispatch, completion skew,
+            // or barrier waits. Step 0->2 widens off the contended L3 domain first; only if widened waves ALSO
+            // stall (>20 ms) escalate 2->4 to inline backoff.
+            long severeThreshold = Stopwatch.Frequency / 50;    // 20.0 ms
+            long moderateThreshold = Stopwatch.Frequency / 125; // 8.0 ms
+            long quietThreshold = Stopwatch.Frequency / 500;    // 2.0 ms
 
             long now = Stopwatch.GetTimestamp();
             long worstSkew = maxStartLatencyTicks > endSkewTicks ? maxStartLatencyTicks : endSkewTicks;
             int level = _contentionLevel;
             if (worstSkew > severeThreshold || barrierStalls >= 2)
             {
-                level = Math.Min(4, level + 2);
+                // Always try widened multi-worker (level 2) before collapsing to inline (level 4).
+                level = level < 2 ? 2 : Math.Min(4, level + 2);
                 _widenedForContention = true;
-                _widenedUntilTicks = now + (Stopwatch.Frequency / 2); // 500 ms minimum widened hold prevents thrashing
+                _widenedUntilTicks = now + (Stopwatch.Frequency / 4); // 250 ms hold prevents affinity thrashing
                 _quietStreak = 0;
             }
             else if (worstSkew > moderateThreshold || barrierStalls > 0)
@@ -299,7 +304,7 @@ internal static class AdaptiveShardExecutor
                 if (level >= 2)
                 {
                     _widenedForContention = true;
-                    _widenedUntilTicks = now + (Stopwatch.Frequency / 2);
+                    _widenedUntilTicks = now + (Stopwatch.Frequency / 4);
                 }
                 _quietStreak = 0;
             }
@@ -518,7 +523,7 @@ internal static class AdaptiveShardExecutor
                             Interlocked.Decrement(ref _waiters);
                         }
                     }
-                    if (Stopwatch.GetTimestamp() - waitStart > Stopwatch.Frequency / 500)
+                    if (Stopwatch.GetTimestamp() - waitStart > Stopwatch.Frequency / 100)
                         RecordBarrierStall();
                     return;
                 }
