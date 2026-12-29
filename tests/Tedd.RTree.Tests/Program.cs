@@ -256,4 +256,5 @@ GenericTests.Run();
 BatchTests.Run();
 PackedValueChecks.Run();
 SpatialKeyVectorChecks.Run();
+TopologyAndConcurrencyChecks.Run();
 Console.WriteLine("All R-tree differential and boundary checks passed.");
