@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7faf9" />
+    <meta
+      name="description"
+      content="Complete API and architecture documentation for Tedd.RTree on .NET 10: mutable 2D and 3D R-trees, immutable PackedRTree, SnapshotRTree, sharded optimistic ConcurrentRTree, zero-allocation ISpatialVisitor queries, SearchBatch, AVX2 SIMD arenas, and L3-aware parallelism."
+    />
+    <meta
+      property="og:title"
+      content="Documentation — Tedd.RTree"
+    />
+    <meta
+      property="og:description"
+      content="Complete API guide, index selection matrix, bounds semantics, zero-allocation visitors, concurrency models, and SIMD/L3 performance architecture for Tedd.RTree."
+    />
+    <meta property="og:type" content="website" />
+    <title>Documentation — Tedd.RTree</title>
+    <link rel="icon" href="assets/rtree-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="docs.css" />
+    <script src="docs.js" defer></script>
+    <link rel="stylesheet" href="https://tedd.no/shared/project.css" />
+    <script src="https://tedd.no/shared/project.js"></script>
+  </head>
+  <body class="docs-page">
+    <a class="skip-link" href="#docs-main">Skip to documentation</a>
+
+    <header class="site-header" id="top">
+      <a class="brand" href="index.html" aria-label="Tedd.RTree home">
+        <img src="assets/rtree-icon.svg" width="34" height="34" alt="" />
+        <span>TEDD<span class="brand-slash">/</span>RTREE</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="index.html#benchmarks">Benchmarks</a>
+        <a class="nav-active" href="docs.html" aria-current="page"
+          >Documentation</a
+        >
+        <a href="https://github.com/tedd/Tedd.RTree">GitHub</a>
+        <a class="nav-cta" href="https://www.nuget.org/packages/Tedd.RTree"
+          >NuGet</a
+        >
+      </nav>
+    </header>
+
+    <section class="docs-hero">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="docs-hero-inner">
+        <div>
+          <p class="eyebrow"><span></span> Documentation · Tedd.RTree</p>
+          <h1>API &amp; Architecture Reference</h1>
+          <p class="lede">
+            Complete engineering guide to <strong>Tedd.RTree</strong> for
+            <strong>.NET 10</strong>: mutable 2D and 3D R-trees over
+            <code>int</code>, <code>long</code>, <code>float</code>, and
+            <code>double</code> coordinates, immutable
+            <code>PackedRTree&lt;T&gt;</code>, copy-on-write
+            <code>SnapshotRTree</code>, sharded optimistic SeqLock
+            <code>ConcurrentRTree</code>, zero-allocation
+            <code>ISpatialVisitor&lt;T&gt;</code> queries, and L3-aware AVX2
+            parallel execution.
+          </p>
+        </div>
+        <div class="docs-hero-meta">
+          <div class="docs-badges">
+            <span class="badge aqua">v1.0.33</span>
+            <span class="badge">.NET 10</span>
+            <span class="badge">2D &amp; 3D</span>
+            <span class="badge night">AVX2 · L3-Aware</span>
+            <span class="badge">0 Dependencies</span>
+            <span class="badge">Apache-2.0</span>
+          </div>
+          <div
+            class="install-command"
+            role="group"
+            aria-label="NuGet installation command"
+          >
+            <code>dotnet add package Tedd.RTree</code>
+            <button
+              type="button"
+              data-copy="dotnet add package Tedd.RTree"
+              aria-label="Copy installation command"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="docs-mobile-bar">
+      <button
+        type="button"
+        id="docs-menu-toggle"
+        class="docs-menu-toggle"
+        aria-expanded="false"
+        aria-controls="docs-sidebar"
+      >
+        ☰ Documentation menu
+      </button>
+      <a class="docs-mobile-back" href="index.html">← Back to overview</a>
+    </div>
+
+    <div class="docs-shell">
+      <aside
+        class="docs-sidebar"
+        id="docs-sidebar"
+        aria-label="Documentation navigation"
+      >
+        <div class="docs-search-wrap">
+          <input
+            type="search"
+            id="docs-search"
+            class="docs-search"
+            placeholder="Filter APIs, types, topics…"
+            aria-label="Filter documentation sections"
+            autocomplete="off"
+          />
+          <span class="docs-search-kbd" aria-hidden="true">/</span>
+          <p
+            class="docs-search-status"
+            id="docs-search-status"
+            aria-live="polite"
+          ></p>
+        </div>
+
+        <nav aria-label="Documentation sections">
+          <div class="docs-nav-group">
+            <p class="docs-nav-title">Foundations</p>
+            <ul class="docs-nav-list">
+              <li>
+                <a
+                  href="#installation"
+                  data-keywords="nuget install package net10 apache zero dependencies avx2 simd l3"
+                  >Installation &amp; Targets</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#choosing-index"
+                  data-keywords="decision matrix choose type rtree rtree2d rtree3d packedrtree snapshotrtree concurrentrtree"
+                  >Choosing an Index Type</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#bounds-and-entries"
+                  data-keywords="rectangle rectangle2d box spatialentry spatialentry2d spatialentry3d inumber int long float double inclusive touching degenerate nan voxel"
+                  >Bounds, Entries &amp; Coordinates</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div class="docs-nav-group">
+            <p class="docs-nav-title">Spatial Indexes</p>
+            <ul class="docs-nav-list">
+              <li>
+                <a
+                  href="#mutable-rtree"
+                  data-keywords="rtree rtree2d rtree3d insert remove update clear bulkload bulkloadworkspace maxentries count"
+                  >Mutable R-Trees &amp; BulkLoad</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#packed-rtree"
+                  data-keywords="packedrtree immutable static branchblock8 float envelopes boxblock4 containment hoisting"
+                  >Immutable PackedRTree</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#queries-and-visitors"
+                  data-keywords="search searchbatch anyintersects countintersections ispatialvisitor ireadonlyspatialindex imutablespatialindex zero allocation early stop"
+                  >Queries, Visitors &amp; SearchBatch</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div class="docs-nav-group">
+            <p class="docs-nav-title">Concurrency</p>
+            <ul class="docs-nav-list">
+              <li>
+                <a
+                  href="#concurrency"
+                  data-keywords="concurrentrtree concurrentrtree2d concurrentrtree3d snapshotrtree snapshotrtree2d snapshotrtree3d seqlock scalablerwlock replaceall add move remove sharding"
+                  >Snapshot vs Concurrent Models</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div class="docs-nav-group">
+            <p class="docs-nav-title">Internals &amp; Recipes</p>
+            <ul class="docs-nav-list">
+              <li>
+                <a
+                  href="#architecture"
+                  data-keywords="hilbert skilling radix msd lsd avx2 permutevar8x32 leafappend boxblock4 branchblock8 l3topology adaptiveshardexecutor ccd hysteresis"
+                  >Algorithms &amp; Performance</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#examples"
+                  data-keywords="game culling viewport voxel 3d world chunks visitor multithreaded batch"
+                  >End-to-End Examples</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <div class="docs-nav-group">
+            <p class="docs-nav-title">Reference &amp; Contracts</p>
+            <ul class="docs-nav-list">
+              <li>
+                <a
+                  href="#api-reference"
+                  data-keywords="api reference table signatures constructors properties methods constraints namespace"
+                  >Public API Reference</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#validation"
+                  data-keywords="exceptions errors argumentoutofrange invalidoperation argumentnull duplicate limits benchmarks"
+                  >Validation, Errors &amp; Limits</a
+                >
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="docs-article" id="docs-main">
+        <!-- 1. INSTALLATION & TARGETS -->
+        <section class="docs-section" id="installation">
+          <p class="eyebrow">Foundations</p>
+          <h2>
+            Installation &amp; Targets
+            <a
+              class="heading-anchor"
+              href="#installation"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            <strong>Tedd.RTree</strong> is a zero-dependency .NET 10 spatial
+            indexing library licensed under <strong>Apache-2.0</strong>. All
+            public types live in the single <code>Tedd.RTree</code> namespace.
+            Published releases are available on
+            <a href="https://www.nuget.org/packages/Tedd.RTree">NuGet</a>
+            (current release tag <code>v1.0.33</code>).
+          </p>
+
+          <div class="docs-code">
+            <div class="docs-code-bar">
+              <span class="code-title">Install via .NET CLI</span>
+              <span class="docs-code-actions">
+                <span class="code-lang">Shell</span>
+                <button type="button" class="code-copy-btn">Copy</button>
+              </span>
+            </div>
+            <pre><code>dotnet add package Tedd.RTree</code></pre>
+          </div>
+
+          <div class="docs-code">
+            <div class="docs-code-bar">
+              <span class="code-title">Minimal quick start (2D double)</span>
+              <span class="docs-code-actions">
+                <span class="code-lang">C#</span>
+                <button type="button" class="code-copy-btn">Copy</button>
+              </span>
+            </div>
+            <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="kw">var</span> tree = <span class="kw">new</span> <span class="type">RTree</span>&lt;<span class="kw">string</span>&gt;(maxEntries: <span class="num">16</span>);
+tree.Insert(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">10</span>, <span class="num">10</span>), <span class="str">"A"</span>);
+tree.Insert(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">20</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">30</span>), <span class="str">"B"</span>);
+
+<span class="kw">var</span> hits = <span class="kw">new</span> <span class="type">List</span>&lt;<span class="kw">string</span>&gt;();
+<span class="kw">int</span> added = tree.Search(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">5</span>, <span class="num">5</span>, <span class="num">20</span>, <span class="num">20</span>), hits);
+<span class="cmt">// added == 2 ("A" overlaps, "B" touches at (20, 20))</span></code></pre>
+          </div>
+
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Characteristic</th>
+                  <th>Specification</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Target framework</th>
+                  <td><code>net10.0</code> (C# latest, nullable annotations enabled, XML docs &amp; <code>.snupkg</code> symbols included)</td>
+                </tr>
+                <tr>
+                  <th>External dependencies</th>
+                  <td><strong>None</strong> (uses BCL intrinsics, <code>System.Numerics</code>, and <code>ArrayPool&lt;T&gt;</code> only)</td>
+                </tr>
+                <tr>
+                  <th>Hardware acceleration</th>
+                  <td>AVX2 / AVX / SSE2 vectorized node testing, Hilbert key encoding, and 4-byte leaf stream compaction with automatic portable scalar fallbacks on ARM64 and non-AVX CPUs</td>
+                </tr>
+                <tr>
+                  <th>Cache &amp; core topology</th>
+                  <td>Automatic Windows (<code>GetLogicalProcessorInformationEx</code>) and Linux (<code>sysfs</code>) L3 cache domain discovery with adaptive dynamic load hysteresis</td>
+                </tr>
+                <tr>
+                  <th>License</th>
+                  <td><a href="https://github.com/tedd/Tedd.RTree/blob/main/LICENSE">Apache-2.0</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout tip">
+            <p class="callout-title">Building &amp; verifying from source</p>
+            <p>
+              Run <code>dotnet build Tedd.RTree.sln -c Release</code> and
+              <code>dotnet run --project tests/Tedd.RTree.Tests/Tedd.RTree.Tests.csproj -c Release</code>
+              to execute the differential test suite against brute-force scans
+              across node capacities, duplicates, edge contacts, all four
+              coordinate types, and multi-threaded stress checks.
+            </p>
+          </div>
+        </section>
+
+        <!-- 2. CHOOSING AN INDEX TYPE -->
+        <section class="docs-section" id="choosing-index">
+          <p class="eyebrow">Architecture</p>
+          <h2>
+            Choosing an Index Type
+            <a
+              class="heading-anchor"
+              href="#choosing-index"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            Tedd.RTree provides <strong>ten concrete index types</strong> across
+            four behavioral families: mutable trees, an immutable packed 2D
+            tree, copy-on-write snapshot indexes, and live-mutation concurrent
+            indexes. Every family implements
+            <code>IReadOnlySpatialIndex&lt;TBounds, T&gt;</code> and exposes
+            <code>AnyIntersects</code>, <code>CountIntersections</code>, and
+            <code>Search&lt;TVisitor&gt;</code>.
+          </p>
+
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Family &amp; Types</th>
+                  <th>Dimensions &amp; Coords</th>
+                  <th>Mutation Model</th>
+                  <th>Thread Safety</th>
+                  <th>Best Suited For</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th class="wrap-cell">
+                    <strong>Mutable R-Trees</strong><br />
+                    <code>RTree&lt;T&gt;</code><br />
+                    <code>RTree2D&lt;TCoordinate, T&gt;</code><br />
+                    <code>RTree3D&lt;TCoordinate, T&gt;</code>
+                  </th>
+                  <td>
+                    2D <code>double</code> (<code>Rectangle</code>)<br />
+                    2D <code>INumber</code> (<code>Rectangle2D&lt;TCoordinate&gt;</code>)<br />
+                    3D <code>INumber</code> (<code>Box&lt;TCoordinate&gt;</code>)
+                  </td>
+                  <td>
+                    <code>BulkLoad</code> (empty tree), then individual
+                    <code>Insert</code>, <code>Remove(bounds, item)</code>,
+                    <code>Update(old, item, new)</code>, <code>Clear</code>.
+                    Duplicates permitted.
+                  </td>
+                  <td>
+                    Concurrent reads safe while unchanged (separate
+                    <code>List&lt;T&gt;</code> per thread). Mutation during
+                    search is unsafe.
+                  </td>
+                  <td>
+                    Single-threaded loops, externally locked indexes, or static
+                    2D generic / 3D datasets built once via <code>BulkLoad</code>.
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell">
+                    <strong>Immutable Packed</strong><br />
+                    <code>PackedRTree&lt;T&gt;</code>
+                  </th>
+                  <td>
+                    2D <code>double</code> (<code>Rectangle</code>) only
+                  </td>
+                  <td>
+                    Constructed once from
+                    <code>IReadOnlyList&lt;SpatialEntry&lt;T&gt;&gt;</code>.
+                    Immutable thereafter. Duplicates retained.
+                  </td>
+                  <td>
+                    Lock-free concurrent reads and <code>SearchBatch</code>
+                    with separate result lists.
+                  </td>
+                  <td>
+                    Static 2D <code>double</code> geometry, map tiles, and
+                    read-only snapshots (also backs <code>SnapshotRTree&lt;T&gt;</code>).
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell">
+                    <strong>Snapshot (CoW)</strong><br />
+                    <code>SnapshotRTree&lt;T&gt;</code><br />
+                    <code>SnapshotRTree2D&lt;TCoordinate, T&gt;</code><br />
+                    <code>SnapshotRTree3D&lt;TCoordinate, T&gt;</code>
+                  </th>
+                  <td>
+                    2D <code>double</code>, 2D generic, 3D generic
+                  </td>
+                  <td>
+                    Complete batch replacement via
+                    <code>ReplaceAll(items)</code>; writers serialize and swap
+                    published root atomically. Duplicates permitted.
+                  </td>
+                  <td>
+                    Wait-free reads on one consistent published tree;
+                    <code>SearchBatch</code> reads one version throughout even
+                    during replacements.
+                  </td>
+                  <td>
+                    Frame/tick simulations where most objects move together and
+                    readers may observe the latest published frame.
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell">
+                    <strong>Live Concurrent</strong><br />
+                    <code>ConcurrentRTree&lt;T&gt;</code><br />
+                    <code>ConcurrentRTree2D&lt;TCoordinate, T&gt;</code><br />
+                    <code>ConcurrentRTree3D&lt;TCoordinate, T&gt;</code>
+                  </th>
+                  <td>
+                    2D <code>double</code>, 2D generic, 3D generic
+                    (<code>T : notnull</code>)
+                  </td>
+                  <td>
+                    Initial <code>BulkLoad</code>, then live key-based
+                    <code>Add</code>, <code>Move(item, newBounds)</code>,
+                    <code>Remove(item)</code>, <code>Clear</code>. Values must
+                    be unique, stable keys.
+                  </td>
+                  <td>
+                    Hardware-adaptive spatial shards + zero-write optimistic
+                    SeqLock reads + per-shard write locks. Every completed move
+                    is immediately visible.
+                  </td>
+                  <td>
+                    Multi-threaded servers and engines where independent
+                    entities move continuously and searches must reflect each
+                    move immediately.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <p class="callout-title">Static 2D generic &amp; 3D datasets</p>
+            <p>
+              <code>PackedRTree&lt;T&gt;</code> is specialized exclusively for
+              2D <code>double</code> <code>Rectangle</code> bounds (where it
+              pairs exact <code>double</code> leaves with 2× smaller
+              conservative 8-wide <code>float</code> branch blocks). For static
+              2D <code>int</code>/<code>long</code>/<code>float</code> or any
+              3D <code>Box&lt;TCoordinate&gt;</code> dataset, call
+              <code>BulkLoad</code> on <code>RTree2D&lt;TCoordinate, T&gt;</code>
+              or <code>RTree3D&lt;TCoordinate, T&gt;</code>: bulk-loaded trees
+              stay in contiguous packed leaf storage (enabling O(height)
+              subtree counting and contiguous range appends) and are safe for
+              concurrent read-only queries.
+            </p>
+          </div>
+        </section>
+
+        <!-- 3. BOUNDS, ENTRIES & COORDINATES -->
+        <section class="docs-section" id="bounds-and-entries">
+          <p class="eyebrow">Geometry &amp; Precision</p>
+          <h2>
+            Bounds, Entries &amp; Coordinate Types
+            <a
+              class="heading-anchor"
+              href="#bounds-and-entries"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            All bounding primitives are immutable <code>readonly struct</code>
+            value types implementing <code>IEquatable&lt;TSelf&gt;</code> and
+            equality operators (<code>==</code> / <code>!=</code>). Generic
+            bounds constrain <code>TCoordinate</code> to
+            <code>struct, INumber&lt;TCoordinate&gt;</code>.
+          </p>
+
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Entry Record</th>
+                  <th>Properties &amp; Methods</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th><code>Rectangle</code></th>
+                  <td><code>SpatialEntry&lt;T&gt;(Rectangle Bounds, T Item)</code></td>
+                  <td>
+                    <code>double MinX, MinY, MaxX, MaxY</code> ·
+                    <code>Intersects(in Rectangle)</code> ·
+                    <code>Contains(in Rectangle)</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th><code>Rectangle2D&lt;TCoordinate&gt;</code></th>
+                  <td><code>SpatialEntry2D&lt;TCoordinate, TItem&gt;(Bounds, Item)</code></td>
+                  <td>
+                    <code>TCoordinate MinX, MinY, MaxX, MaxY</code> ·
+                    <code>Intersects(in Rectangle2D&lt;TCoordinate&gt;)</code> ·
+                    <code>Contains(in Rectangle2D&lt;TCoordinate&gt;)</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th><code>Box&lt;TCoordinate&gt;</code></th>
+                  <td><code>SpatialEntry3D&lt;TCoordinate, TItem&gt;(Bounds, Item)</code></td>
+                  <td>
+                    <code>TCoordinate MinX, MinY, MinZ, MaxX, MaxY, MaxZ</code> ·
+                    <code>Intersects(in Box&lt;TCoordinate&gt;)</code> ·
+                    <code>Contains(in Box&lt;TCoordinate&gt;)</code>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Inclusive intersection, boundary contact &amp; degenerate bounds</h3>
+          <ul>
+            <li>
+              <strong>Inclusive edges and faces:</strong>
+              <code>Intersects</code> evaluates
+              <code>MinX &lt;= other.MaxX &amp;&amp; MaxX &gt;= other.MinX</code>
+              on every axis. Two rectangles or boxes that touch at a single
+              corner, edge, or face <strong>intersect</strong>.
+            </li>
+            <li>
+              <strong>Inclusive containment:</strong>
+              <code>Contains</code> returns <code>true</code> when
+              <code>Min &lt;= other.Min &amp;&amp; Max &gt;= other.Max</code>
+              on every axis, including identical bounds.
+            </li>
+            <li>
+              <strong>Degenerate point and line bounds are valid:</strong>
+              Constructors accept equal minimum and maximum coordinates
+              (<code>min == max</code>). Use equal min/max to represent a point
+              or discrete grid/voxel cell:
+              <code>new Box&lt;int&gt;(x, y, z, x, y, z)</code>.
+            </li>
+            <li>
+              <strong>Validation at construction:</strong> Every bound
+              constructor verifies <code>TCoordinate.IsFinite(...)</code> on all
+              coordinates and <code>min &lt;= max</code> on every axis. Passing
+              <code>NaN</code>, <code>±Infinity</code>, or inverted coordinates
+              (<code>min &gt; max</code>) throws
+              <code>ArgumentOutOfRangeException</code>.
+            </li>
+          </ul>
+
+          <div class="callout warn">
+            <p class="callout-title">Voxel &amp; grid cell convention</p>
+            <p>
+              Because boundary contact counts as intersection, adjacent unit
+              boxes specified as <code>[x, x + 1]</code> touch along their
+              shared face and will both match a query touching that plane. To
+              index discrete voxel coordinates so neighbors do not overlap,
+              store <code>new Box&lt;int&gt;(x, y, z, x, y, z)</code> (or
+              inclusive cell ranges
+              <code>[minX, minY, minZ, maxX, maxY, maxZ]</code>).
+            </p>
+          </div>
+
+          <h3>SIMD coordinate specializations &amp; exact integer precision</h3>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th><code>TCoordinate</code></th>
+                  <th>Search SIMD Kernel</th>
+                  <th>Bulk-Load Quantization &amp; Split Metric</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th><code>double</code></th>
+                  <td>4-wide AVX <code>Vector256&lt;double&gt;</code> (<code>RTree</code> uses 128 B <code>BoxBlock4</code> AoSoA; generic trees use 4-aligned SoA)</td>
+                  <td>Overflow-safe quarter-center scaling; <code>double</code> area/volume metrics saturated to <code>double.MaxValue</code></td>
+                </tr>
+                <tr>
+                  <th><code>float</code></th>
+                  <td>8-wide AVX <code>Vector256&lt;float&gt;</code> (8-aligned SoA planes)</td>
+                  <td>8-wide AVX2 Hilbert encoding; <code>double</code> area/volume metrics</td>
+                </tr>
+                <tr>
+                  <th><code>int</code></th>
+                  <td>8-wide AVX2 <code>Vector256&lt;int&gt;</code> signed compare (exact integer predicates)</td>
+                  <td>8-wide AVX2 Hilbert encoding; allocation-free exact <code>Int128</code> area/volume (max 3D volume <code>(2³²−1)³ &lt; 2⁹⁶</code> fits in <code>Int128</code>)</td>
+                </tr>
+                <tr>
+                  <th><code>long</code></th>
+                  <td>4-wide AVX2 <code>Vector256&lt;long&gt;</code> signed compare (full 64-bit exactness beyond 2⁵³)</td>
+                  <td><code>Int128</code> origin subtraction for quantization; exact <code>Int128</code> fast path (up to <code>2¹²⁴</code>) with automatic <code>BigInteger</code> overflow fallback</td>
+                </tr>
+                <tr>
+                  <th>Other <code>INumber&lt;T&gt;</code></th>
+                  <td>Portable scalar comparisons using <code>TCoordinate</code> operators</td>
+                  <td><code>SpatialKeyAxis&lt;TCoordinate&gt;</code> quantization and saturating <code>double</code> split metrics</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="docs-code">
+            <div class="docs-code-bar">
+              <span class="code-title">Exact 3D int voxels &amp; full-range 64-bit long coordinates</span>
+              <span class="docs-code-actions">
+                <span class="code-lang">C#</span>
+                <button type="button" class="code-copy-btn">Copy</button>
+              </span>
+            </div>
+            <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="cmt">// Discrete 3D voxel cell (no neighbor face contact):</span>
+<span class="kw">var</span> voxels = <span class="kw">new</span> <span class="type">RTree3D</span>&lt;<span class="kw">int</span>, <span class="kw">int</span>&gt;();
+voxels.Insert(<span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">int</span>&gt;(<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>), item: <span class="num">42</span>);
+<span class="kw">bool</span> occupied = voxels.AnyIntersects(<span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">int</span>&gt;(<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>));
+
+<span class="cmt">// Full 64-bit integer precision beyond IEEE-754 double's 53-bit significand:</span>
+<span class="kw">var</span> galaxy = <span class="kw">new</span> <span class="type">RTree3D</span>&lt;<span class="kw">long</span>, <span class="kw">string</span>&gt;();
+<span class="kw">const long</span> farCoord = <span class="num">9_007_199_254_740_993L</span>; <span class="cmt">// 2^53 + 1</span>
+galaxy.Insert(<span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">long</span>&gt;(farCoord, <span class="num">0</span>, <span class="num">0</span>, farCoord, <span class="num">0</span>, <span class="num">0</span>), <span class="str">"station-alpha"</span>);
+<span class="kw">int</span> adjacentHits = galaxy.CountIntersections(
+    <span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">long</span>&gt;(farCoord - <span class="num">1</span>, <span class="num">0</span>, <span class="num">0</span>, farCoord - <span class="num">1</span>, <span class="num">0</span>, <span class="num">0</span>)); <span class="cmt">// 0 (exact!)</span></code></pre>
+          </div>
+        </section>
+
+        <!-- 4. MUTABLE R-TREES & BULKLOAD -->
+        <section class="docs-section" id="mutable-rtree">
+          <p class="eyebrow">Spatial Indexes</p>
+          <h2>
+            Mutable R-Trees &amp; BulkLoad
+            <a
+              class="heading-anchor"
+              href="#mutable-rtree"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>RTree&lt;T&gt;</code>,
+            <code>RTree2D&lt;TCoordinate, T&gt;</code>, and
+            <code>RTree3D&lt;TCoordinate, T&gt;</code> implement
+            <code>IMutableSpatialIndex&lt;TBounds, T&gt;</code>. Each accepts a
+            <code>maxEntries</code> node capacity from <code>4</code> to
+            <code>128</code> (default <code>16</code>, which activates the
+            dedicated 16-entry AVX2/AoSoA fast paths).
+          </p>
+
+          <div class="docs-card-grid">
+            <div class="docs-card">
+              <h4><code>Insert(bounds, item)</code></h4>
+              <p>
+                Chooses the child requiring least area/volume enlargement (ties
+                broken by smaller current area/volume) and splits overflowing
+                nodes using quadratic splits with <code>[SkipLocalsInit]</code>
+                stack buffers. Duplicate bounds and duplicate values are allowed.
+              </p>
+            </div>
+            <div class="docs-card">
+              <h4><code>Update(oldBounds, item, newBounds)</code></h4>
+              <p>
+                Attempts an <strong>in-place local-move fast path</strong>
+                first: if <code>newBounds</code> fits within the leaf's current
+                MBR, it updates the slot directly without deleting or
+                reinserting, recomputing ancestor MBRs only if
+                <code>oldBounds</code> touched a node boundary. Falls back to
+                <code>Remove</code> + <code>Insert</code> when moving outside
+                the leaf.
+              </p>
+            </div>
+            <div class="docs-card">
+              <h4><code>Remove(bounds, item)</code> &amp; <code>Clear()</code></h4>
+              <p>
+                <code>Remove</code> deletes a single entry matching both
+                <code>bounds</code> and <code>EqualityComparer&lt;T&gt;.Default</code>,
+                condensing underflowing nodes via reinsertion and collapsing a
+                single-child root. <code>Clear</code> resets all arenas and
+                returns <code>Count</code> to <code>0</code>.
+              </p>
+            </div>
+          </div>
+
+          <h3>Bulk loading &amp; automatic parallelization</h3>
+          <p>
+            Call <code>BulkLoad(items)</code> or
+            <code>BulkLoad(items, workspace)</code> on an
+            <strong>empty</strong> mutable tree (<code>Count == 0</code>) to
+            pack a batch bottom-up in Hilbert curve order. Input list order is
+            never modified. Subsequent individual <code>Insert</code>,
+            <code>Update</code>, and <code>Remove</code> calls work seamlessly
+            after bulk loading.
+          </p>
+          <ul>
+            <li>
+              <strong>Automatic L3-aware parallel build:</strong> When
+              <code>items</code> is a <code>SpatialEntry*[]</code> array with at
+              least <code>8,192</code> entries on a multi-core machine,
+              <code>BulkLoad</code> automatically runs a single-wave fused
+              parallel build (parallel extent union, vectorized Hilbert key
+              encoding + top-byte histogram, MSD-256 scatter, L1-resident bucket
+              sort, and bottom-up leaf/branch packing). Pass an array (not a
+              custom <code>IReadOnlyList</code> wrapper) to enable the fused
+              parallel wave without a defensive copy.
+            </li>
+            <li>
+              <strong><code>BulkLoadWorkspace</code> scratch reuse:</strong>
+              Allocates three primitive arrays (<code>Order</code>,
+              <code>HilbertKeys</code>, <code>HilbertScatter</code> —
+              approximately <strong>12 bytes per entry</strong>, excluding array
+              headers) shared across 2D and 3D and every coordinate type. Reuse
+              one workspace sequentially across repeated builds to avoid
+              temporary sorting allocations. Never share one workspace across
+              concurrent builds.
+            </li>
+          </ul>
+
+          <div class="docs-code">
+            <div class="docs-code-bar">
+              <span class="code-title">BulkLoad with reusable BulkLoadWorkspace &amp; incremental updates</span>
+              <span class="docs-code-actions">
+                <span class="code-lang">C#</span>
+                <button type="button" class="code-copy-btn">Copy</button>
+              </span>
+            </div>
+            <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="type">SpatialEntry</span>&lt;<span class="kw">int</span>&gt;[] entries =
+[
+    <span class="kw">new</span>(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">10</span>, <span class="num">10</span>), <span class="num">1</span>),
+    <span class="kw">new</span>(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">12</span>, <span class="num">0</span>, <span class="num">22</span>, <span class="num">10</span>), <span class="num">2</span>),
+    <span class="kw">new</span>(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">24</span>, <span class="num">0</span>, <span class="num">34</span>, <span class="num">10</span>), <span class="num">3</span>),
+];
+
+<span class="cmt">// Reuse sorting scratch sequentially across builds (2D or 3D, any TCoordinate):</span>
+<span class="kw">var</span> workspace = <span class="kw">new</span> <span class="type">BulkLoadWorkspace</span>(capacity: entries.Length);
+
+<span class="kw">var</span> tree = <span class="kw">new</span> <span class="type">RTree</span>&lt;<span class="kw">int</span>&gt;(maxEntries: <span class="num">16</span>);
+tree.BulkLoad(entries, workspace);
+
+<span class="cmt">// Individual updates remain supported after BulkLoad:</span>
+tree.Update(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">10</span>, <span class="num">10</span>), <span class="num">1</span>, <span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">1</span>, <span class="num">1</span>, <span class="num">9</span>, <span class="num">9</span>));
+tree.Insert(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">40</span>, <span class="num">40</span>, <span class="num">50</span>, <span class="num">50</span>), <span class="num">4</span>);
+tree.Remove(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">24</span>, <span class="num">0</span>, <span class="num">34</span>, <span class="num">10</span>), <span class="num">3</span>);
+
+<span class="cmt">// Reset before calling BulkLoad again:</span>
+tree.Clear();
+tree.BulkLoad(entries, workspace);</code></pre>
+          </div>
+        </section>
+
+        <!-- 5. IMMUTABLE PACKED RTREE -->
+        <section class="docs-section" id="packed-rtree">
+          <p class="eyebrow">Static Read-Only Index</p>
+          <h2>
+            Immutable <code>PackedRTree&lt;T&gt;</code>
+            <a
+              class="heading-anchor"
+              href="#packed-rtree"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            <code>PackedRTree&lt;T&gt;</code> is an immutable, flat-arena 2D
+            <code>double</code> spatial index implementing
+            <code>IReadOnlySpatialIndex&lt;Rectangle, T&gt;</code>. Its
+            constructor copies all entries into owned storage, so both the input
+            batch and any supplied <code>BulkLoadWorkspace</code> may be mutated
+            or reused immediately after construction returns.
+          </p>
+
+          <div class="docs-code">
+            <div class="docs-code-bar">
+              <span class="code-title">Constructing and querying PackedRTree&lt;T&gt;</span>
+              <span class="docs-code-actions">
+                <span class="code-lang">C#</span>
+                <button type="button" class="code-copy-btn">Copy</button>
+              </span>
+            </div>
+            <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="type">SpatialEntry</span>&lt;<span class="kw">string</span>&gt;[] parcels =
+[
+    <span class="kw">new</span>(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">10</span>, <span class="num">10</span>), <span class="str">"lot-1"</span>),
+    <span class="kw">new</span>(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">15</span>, <span class="num">5</span>, <span class="num">25</span>, <span class="num">20</span>), <span class="str">"lot-2"</span>),
+];
+
+<span class="kw">var</span> workspace = <span class="kw">new</span> <span class="type">BulkLoadWorkspace</span>(parcels.Length);
+<span class="kw">var</span> index = <span class="kw">new</span> <span class="type">PackedRTree</span>&lt;<span class="kw">string</span>&gt;(parcels, maxEntries: <span class="num">16</span>, workspace: workspace);
+
+<span class="type">List</span>&lt;<span class="kw">string</span>&gt; matches = index.Search(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">5</span>, <span class="num">5</span>, <span class="num">18</span>, <span class="num">18</span>));</code></pre>
+          </div>
+
+          <h3>Internal optimizations in <code>PackedRTree&lt;T&gt;</code></h3>
+          <ul>
+            <li>
+              <strong>Conservative 8-wide <code>float</code> branch envelopes:</strong>
+              For node capacities <code>13..16</code> (including the default
+              <code>16</code>) when tree height &gt; 1, internal branch levels
+              store 16 child envelopes in just two 128-byte
+              <code>BranchBlock8</code> structs (256 B = 4 cache lines — half
+              the memory footprint of <code>double</code> branches). Every
+              minimum is rounded downward (<code>MathF.BitDecrement</code> when
+              needed) and every maximum upward (<code>MathF.BitIncrement</code>),
+              and query bounds are similarly rounded outward for intersection
+              and inward for containment so false negatives are impossible while
+              leaves remain exact <code>double</code> <code>BoxBlock4</code>s.
+            </li>
+            <li>
+              <strong>Zero-pointer level-order addressing:</strong> Because the
+              tree never mutates, child index arithmetic is simply
+              <code>nodeIdx * capacity + bit</code> with no child-pointer array
+              and a fixed 24-frame inline traversal stack.
+            </li>
+            <li>
+              <strong>Branch-level containment hoisting:</strong> When a branch
+              box lies strictly inside the query, the entire contiguous leaf
+              range is appended in bulk (or counted in O(1) for
+              <code>CountIntersections</code>) without descending into child
+              nodes.
+            </li>
+          </ul>
+
+          <h3>When to prefer <code>PackedRTree&lt;T&gt;</code> vs mutable <code>RTree&lt;T&gt;</code></h3>
+          <ul>
+            <li>
+              Choose <strong><code>PackedRTree&lt;T&gt;</code></strong> when
+              your 2D <code>double</code> dataset is immutable or replaced as a
+              whole (e.g., via <code>SnapshotRTree&lt;T&gt;</code>), and you
+              want minimum memory footprint, lowest cache-line traffic at branch
+              levels, and compile-time immutability.
+            </li>
+            <li>
+              Choose <strong><code>RTree&lt;T&gt;</code></strong> (after
+              <code>BulkLoad</code>) when you need individual
+              <code>Insert</code> / <code>Remove</code> / <code>Update</code>
+              mutations after construction.
+            </li>
+            <li>
+              Choose <strong><code>RTree2D&lt;TCoordinate, T&gt;</code></strong>
+              or <strong><code>RTree3D&lt;TCoordinate, T&gt;</code></strong>
+              (with <code>BulkLoad</code>) for static 2D
+              <code>int</code>/<code>long</code>/<code>float</code> or any 3D
+              dataset.
+            </li>
+          </ul>
+        </section>
+
+        <!-- 6. SEARCHING, VISITORS & BATCHED QUERIES -->
+        <section class="docs-section" id="queries-and-visitors">
+          <p class="eyebrow">Query Engine</p>
+          <h2>
+            Searching, Zero-Allocation Visitors &amp; Batched Queries
+            <a
+              class="heading-anchor"
+              href="#queries-and-visitors"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            Every index type in Tedd.RTree offers six query entry points so you
+            can trade convenience for zero heap allocation depending on hot-path
+            needs. Result order is unspecified across all query methods.
+          </p>
+
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Allocation</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th><code>List&lt;T&gt; Search(bounds)</code></th>
+                  <td>New <code>List&lt;T&gt;</code></td>
+                  <td>Convenience overload; allocates and returns a new list of matching items.</td>
+                </tr>
+                <tr>
+                  <th><code>int Search(bounds, List&lt;T&gt; results)</code></th>
+                  <td><strong>0 B</strong> (once list capacity warmed)</td>
+                  <td>Appends intersecting items to caller-owned <code>results</code> (preserving existing entries) and returns the count appended.</td>
+                </tr>
+                <tr>
+                  <th><code>bool AnyIntersects(bounds)</code></th>
+                  <td><strong>0 B</strong></td>
+                  <td>Short-circuits immediately upon the first intersecting leaf without reading item values or allocating.</td>
+                </tr>
+                <tr>
+                  <th><code>int CountIntersections(bounds)</code></th>
+                  <td><strong>0 B</strong></td>
+                  <td>Counts matches without touching value arrays; counts fully contained subtrees via SIMD popcount or O(1) span math.</td>
+                </tr>
+                <tr>
+                  <th><code>int Search&lt;TVisitor&gt;(bounds, ref TVisitor visitor)</code></th>
+                  <td><strong>0 B</strong></td>
+                  <td>Streams matches into a <code>struct : ISpatialVisitor&lt;T&gt;</code> callback inlined by RyuJIT; returns count visited and stops immediately if <code>Visit</code> returns <code>false</code>.</td>
+                </tr>
+                <tr>
+                  <th><code>long SearchBatch(queries, results, counts)</code></th>
+                  <td><strong>0 B</strong> steady state</td>
+                  <td>Executes many queries in one call, writing per-query appended counts to <code>counts</code> and returning total matches as <code>long</code>. Auto-parallelizes large batches with distinct lists.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-tabs">
+            <div class="code-tab-list" role="tablist" aria-label="Query pattern examples">
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="true">Zero-Alloc Visitor</button>
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="false">Any / Count</button>
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="false">Parallel SearchBatch</button>
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="false">Shared Interfaces</button>
+            </div>
+
+            <div class="code-tab-panel active" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">Struct ISpatialVisitor&lt;T&gt; with early termination (0 B)</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="kw">struct</span> <span class="type">FirstNHitsVisitor</span>(<span class="kw">int</span> limit) : <span class="type">ISpatialVisitor</span>&lt;<span class="kw">int</span>&gt;
+{
+    <span class="kw">public int</span> Sum;
+    <span class="kw">public int</span> Seen;
+
+    <span class="kw">public bool</span> Visit(<span class="kw">int</span> item)
+    {
+        Sum += item;
+        Seen++;
+        <span class="kw">return</span> Seen &lt; limit; <span class="cmt">// return false to stop traversal immediately</span>
+    }
+}
+
+<span class="kw">var</span> visitor = <span class="kw">new</span> <span class="type">FirstNHitsVisitor</span>(limit: <span class="num">8</span>);
+<span class="kw">int</span> visited = tree.Search(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">100</span>, <span class="num">100</span>), <span class="kw">ref</span> visitor);
+<span class="cmt">// RyuJIT devirtualizes &amp; inlines Visit directly inside the SIMD leaf loop.</span></code></pre>
+              </div>
+            </div>
+
+            <div class="code-tab-panel" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">Allocation-free existence checks &amp; counts</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">var</span> probe = <span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">10</span>, <span class="num">10</span>, <span class="num">50</span>, <span class="num">50</span>);
+
+<span class="cmt">// Stops at the first intersecting entry without reading _values[]:</span>
+<span class="kw">bool</span> hasCollision = tree.AnyIntersects(probe);
+
+<span class="cmt">// Counts all hits; uses popcount &amp; branch containment hoisting:</span>
+<span class="kw">int</span> overlapCount = tree.CountIntersections(probe);</code></pre>
+              </div>
+            </div>
+
+            <div class="code-tab-panel" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">Batched queries with automatic L3-aware parallelism</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="type">Rectangle</span>[] queries = BuildCameraFrustums(<span class="num">1024</span>);
+<span class="type">List</span>&lt;<span class="kw">int</span>&gt;[] results = <span class="type">Enumerable</span>.Range(<span class="num">0</span>, queries.Length)
+    .Select(_ =&gt; <span class="kw">new</span> <span class="type">List</span>&lt;<span class="kw">int</span>&gt;(<span class="num">32</span>))
+    .ToArray();
+<span class="kw">int</span>[] counts = <span class="kw">new int</span>[queries.Length];
+
+<span class="cmt">// Clear reused lists before each frame if only current matches are wanted:</span>
+<span class="kw">foreach</span> (<span class="kw">var</span> list <span class="kw">in</span> results) list.Clear();
+
+<span class="cmt">// Distinct result lists + &gt;= 32 queries automatically parallelize across L3-aware workers (0 B steady state):</span>
+<span class="kw">long</span> totalHits = index.SearchBatch(queries, results, counts);</code></pre>
+              </div>
+            </div>
+
+            <div class="code-tab-panel" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">Polymorphic algorithms over IReadOnlySpatialIndex &amp; IMutableSpatialIndex</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">static long</span> RunQueries&lt;<span class="type">TBounds</span>, <span class="type">T</span>&gt;(
+    <span class="type">IReadOnlySpatialIndex</span>&lt;<span class="type">TBounds</span>, <span class="type">T</span>&gt; index,
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">TBounds</span>&gt; queries,
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">List</span>&lt;<span class="type">T</span>&gt;&gt; outputs,
+    <span class="type">Span</span>&lt;<span class="kw">int</span>&gt; counts)
+    <span class="kw">where</span> <span class="type">TBounds</span> : <span class="kw">struct</span>
+    =&gt; index.SearchBatch(queries, outputs, counts);
+
+<span class="cmt">// Works identically with RTree, RTree2D, RTree3D, PackedRTree, SnapshotRTree*, and ConcurrentRTree*.</span></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <h3><code>SearchBatch</code> execution &amp; aliasing rules</h3>
+          <ul>
+            <li>
+              <strong>Strict pre-validation:</strong>
+              <code>results.Length</code> must equal <code>queries.Length</code>,
+              <code>counts.Length</code> must be at least
+              <code>queries.Length</code>, and no element of
+              <code>results</code> may be <code>null</code>. Any violation
+              throws <code>ArgumentException</code> <em>before</em> modifying
+              any list or count slot.
+            </li>
+            <li>
+              <strong>Safe parallelization with aliasing fallback:</strong> For
+              large batches (<code>&gt;= 32</code> queries; scaling across all
+              L3 domains at <code>&gt;= 128</code> queries),
+              <code>SearchBatchExecutor</code> checks whether all
+              <code>List&lt;T&gt;</code> references in <code>results</code> are
+              distinct using a stack-allocated open-addressed hash table. If any
+              two slots alias the same <code>List&lt;T&gt;</code> instance, it
+              falls back transparently to sequential execution so lists are
+              never mutated concurrently.
+            </li>
+            <li>
+              <strong>Zero-copy pinning:</strong> For unmanaged bound structs
+              (<code>Rectangle</code>, <code>Rectangle2D&lt;T&gt;</code>,
+              <code>Box&lt;T&gt;</code> over primitive numeric types), the query
+              <code>ReadOnlySpan&lt;TBounds&gt;</code> is pinned directly
+              without copying to a rented array, and work-stealing chunks of 16
+              queries align <code>counts[]</code> writes to 64-byte cache lines.
+            </li>
+            <li>
+              <strong>Interface scope note:</strong>
+              <code>IReadOnlySpatialIndex&lt;TBounds, T&gt;</code> defines
+              <code>Count</code>, <code>Search(TBounds, List&lt;T&gt;)</code>,
+              <code>Search(TBounds)</code>, and <code>SearchBatch</code>.
+              <code>AnyIntersects</code>, <code>CountIntersections</code>, and
+              <code>Search&lt;TVisitor&gt;</code> are concrete public methods
+              available on all ten index classes (avoiding generic-virtual
+              overhead on <code>TVisitor</code>).
+            </li>
+          </ul>
+        </section>
+
+        <!-- 7. CONCURRENCY MODELS -->
+        <section class="docs-section" id="concurrency">
+          <p class="eyebrow">Thread Safety</p>
+          <h2>
+            Concurrency Models: <code>SnapshotRTree</code> vs <code>ConcurrentRTree</code>
+            <a
+              class="heading-anchor"
+              href="#concurrency"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            Tedd.RTree separates concurrency into two purpose-built index
+            families with distinct visibility and key-identity contracts.
+            Plain <code>RTree*</code> trees never acquire locks; they support
+            concurrent read-only searches only while no thread mutates them.
+          </p>
+
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Aspect</th>
+                  <th><code>SnapshotRTree</code> / <code>2D</code> / <code>3D</code></th>
+                  <th><code>ConcurrentRTree</code> / <code>2D</code> / <code>3D</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Visibility contract</th>
+                  <td>Atomic whole-frame batches via <code>ReplaceAll(items)</code>; in-flight searches finish on the previous snapshot.</td>
+                  <td>Every completed <code>Add</code>, <code>Move</code>, or <code>Remove</code> is visible immediately to subsequent searches.</td>
+                </tr>
+                <tr>
+                  <th>Item identity</th>
+                  <td>Any <code>T</code>; duplicates and duplicate bounds allowed.</td>
+                  <td><code>where T : notnull</code>. Values are <strong>unique, stable keys</strong> whose equality &amp; hash code must not mutate while indexed.</td>
+                </tr>
+                <tr>
+                  <th>Reader synchronization</th>
+                  <td><strong>Wait-free</strong> single <code>Volatile.Read</code> of the current published tree; zero locks, zero retries.</td>
+                  <td><code>Search(bounds, list)</code> uses zero-write optimistic SeqLock (<code>ScalableRwLock</code>) direct-to-<code>List&lt;T&gt;</code> with automatic rollback &amp; retry, falling back to shared read lock only under sustained race or non-16 capacity.</td>
+                </tr>
+                <tr>
+                  <th>Writer synchronization</th>
+                  <td>Writers serialize on an internal <code>Lock</code>, reusing an internal <code>BulkLoadWorkspace</code> to build the next packed tree, then publish via <code>Volatile.Write</code>.</td>
+                  <td>Hash-striped location maps (4–32 <code>Lock</code> stripes) + per-shard write locks across 1–16 spatial shards. Independent moves on different shards run in parallel.</td>
+                </tr>
+                <tr>
+                  <th><code>SearchBatch</code> consistency</th>
+                  <td>Captures one published tree reference once; every query in the batch sees the exact same snapshot even during concurrent <code>ReplaceAll</code>.</td>
+                  <td>Acquires shared read locks across all active shards for the duration of the batch so writers wait until the batch finishes.</td>
+                </tr>
+                <tr>
+                  <th><code>AnyIntersects</code> / <code>CountIntersections</code> / <code>Search&lt;TVisitor&gt;</code></th>
+                  <td>Wait-free on one published snapshot.</td>
+                  <td>Prunes shards via the L1D-resident AVX2 shard-bounds snapshot, then acquires a shared read lock only on intersecting shards.</td>
+                </tr>
+                <tr>
+                  <th>Backed by</th>
+                  <td><code>PackedRTree&lt;T&gt;</code> (2D <code>double</code>); bulk-loaded <code>RTree2D</code> / <code>RTree3D</code> (generic).</td>
+                  <td>1–16 sharded <code>RTree&lt;T&gt;</code> / <code>RTree2D</code> / <code>RTree3D</code> instances + immutable L1D shard-bounds snapshot.</td>
+                </tr>
+                <tr>
+                  <th>Lifecycle</th>
+                  <td>No <code>IDisposable</code> needed.</td>
+                  <td>Implements <code>IDisposable</code> (use <code>using</code> for lifecycle hygiene).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>How <code>ConcurrentRTree</code> eliminates cross-CCD read contention</h3>
+          <ul>
+            <li>
+              <strong>Hardware-adaptive spatial sharding:</strong> Starts
+              with 1 shard for small collections (zero extra overhead) and
+              lazily expands to a power-of-two shard count clamped to
+              <code>2..16</code> based on physical core count once
+              <code>Count &gt;= 256</code> (or immediately on
+              <code>BulkLoad</code> of <code>&gt;= 256</code> entries, which
+              Hilbert-partitions entries across shards and builds all shards in
+              parallel).
+            </li>
+            <li>
+              <strong>L1D-resident AVX2 shard pruning:</strong> Outer bounds of
+              all active shards are published as an immutable flat AoSoA/SoA
+              snapshot (256–768 bytes, fitting inside L1D). A single SIMD check
+              identifies the exact bitmask of shards intersecting a query before
+              touching any shard lock or tree.
+            </li>
+            <li>
+              <strong>Zero-write optimistic SeqLock reads:</strong>
+              <code>ScalableRwLock</code> isolates its 64-bit sequence counter
+              <code>_seq</code> on dedicated padded cache lines. Optimistic
+              readers read <code>_seq</code> (even = unlocked), traverse the
+              shard's 16-entry tree writing hits straight into the caller's
+              <code>List&lt;T&gt;</code>, and re-verify <code>_seq</code>
+              without issuing a single atomic write or <code>LOCK XADD</code>.
+              Cache lines stay in Shared (MESI-S) state across every core and
+              CCD. If a writer races during the read, the caller's list is
+              cleanly rolled back to its starting count and retried (up to 2
+              attempts before taking the blocking shared read lock).
+            </li>
+            <li>
+              <strong>Expand-before-mutate bounds publishing:</strong> On
+              <code>Add</code> or <code>Move</code>, if an entry expands its
+              shard's outer bounds, the expanded immutable shard-bounds snapshot
+              is published via <code>Volatile.Write</code> <em>before</em>
+              updating the shard tree so concurrent readers never falsely prune
+              a newly moved item.
+            </li>
+          </ul>
+
+          <div class="code-tabs">
+            <div class="code-tab-list" role="tablist" aria-label="Concurrent API examples">
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="true">SnapshotRTree (Published Batches)</button>
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="false">ConcurrentRTree (Live Moves)</button>
+            </div>
+            <div class="code-tab-panel active" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">SnapshotRTree&lt;T&gt; &amp; SnapshotRTree3D&lt;TCoordinate, T&gt;</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="kw">var</span> snapshot = <span class="kw">new</span> <span class="type">SnapshotRTree</span>&lt;<span class="kw">int</span>&gt;(maxEntries: <span class="num">16</span>);
+
+<span class="cmt">// Simulation thread publishes a complete frame atomically:</span>
+snapshot.ReplaceAll(currentFrameEntries);
+
+<span class="cmt">// Any number of reader threads search lock-free (each with its own List&lt;int&gt;):</span>
+<span class="kw">var</span> localHits = <span class="kw">new</span> <span class="type">List</span>&lt;<span class="kw">int</span>&gt;();
+<span class="kw">int</span> found = snapshot.Search(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">50</span>, <span class="num">50</span>), localHits);</code></pre>
+              </div>
+            </div>
+            <div class="code-tab-panel" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">ConcurrentRTree&lt;T&gt; immediate updates with unique keys</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="kw">using var</span> live = <span class="kw">new</span> <span class="type">ConcurrentRTree</span>&lt;<span class="kw">int</span>&gt;(maxEntries: <span class="num">16</span>);
+
+<span class="cmt">// Optional Hilbert-partitioned multi-shard initial load (values must be unique):</span>
+live.BulkLoad(initialEntries);
+
+<span class="cmt">// Concurrent writer threads mutate by unique item key (note Move parameter order):</span>
+<span class="kw">bool</span> added = live.Add(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">0</span>, <span class="num">0</span>, <span class="num">4</span>, <span class="num">4</span>), item: <span class="num">9001</span>);
+<span class="kw">bool</span> moved = live.Move(item: <span class="num">9001</span>, newBounds: <span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">20</span>, <span class="num">20</span>, <span class="num">24</span>, <span class="num">24</span>));
+<span class="kw">bool</span> removed = live.Remove(item: <span class="num">9001</span>);
+
+<span class="cmt">// Reader threads own their result list; reads scale linearly via optimistic SeqLock:</span>
+<span class="kw">var</span> hits = <span class="kw">new</span> <span class="type">List</span>&lt;<span class="kw">int</span>&gt;();
+live.Search(<span class="kw">new</span> <span class="type">Rectangle</span>(<span class="num">18</span>, <span class="num">18</span>, <span class="num">26</span>, <span class="num">26</span>), hits);</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <p class="callout-title">Always give each concurrent search its own output storage</p>
+            <p>
+              <code>List&lt;T&gt;</code> is not thread-safe. Even on immutable
+              <code>PackedRTree&lt;T&gt;</code>, <code>SnapshotRTree*</code>, or
+              <code>ConcurrentRTree*</code>, concurrent threads calling
+              <code>Search(bounds, results)</code> or <code>SearchBatch</code>
+              must pass separate caller-owned result lists and count buffers,
+              and must not mutate query spans while a batch is executing.
+            </p>
+          </div>
+        </section>
+
+        <!-- 8. ALGORITHMS & PERFORMANCE ARCHITECTURE -->
+        <section class="docs-section" id="architecture">
+          <p class="eyebrow">Performance Engineering</p>
+          <h2>
+            Algorithms &amp; Performance Architecture
+            <a
+              class="heading-anchor"
+              href="#architecture"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            Tedd.RTree achieves static-packed Rust-class build and query speeds
+            in managed .NET 10 without sacrificing full post-build mutability.
+            The bulk-loading pipeline fuses six phases into one cache-local
+            wave:
+          </p>
+
+          <div class="pipeline-steps">
+            <div class="pipeline-step">
+              <span>Stage 1 · Spatial Keys</span>
+              <strong>Vectorized 2D &amp; 3D Hilbert Curves</strong>
+              <p>
+                2D centers quantize to 16 bits/axis and encode 8-wide via AVX2
+                into 32-bit Hilbert indices. 3D centers quantize to 10
+                bits/axis and encode 8-wide via a branchless AVX2 Skilling
+                (2004) 30-bit 3D Hilbert curve, tightening branch MBRs over
+                Morton Z-order.
+              </p>
+            </div>
+            <div class="pipeline-step">
+              <span>Stage 2 · Adaptive Radix Sort</span>
+              <strong>L1-Resident LSD &amp; Parallel MSD-256</strong>
+              <p>
+                Small inputs (&lt; 2,048) use intro-sort; medium sequential
+                inputs (&le; 24,576) use 4-pass 8-bit LSD radix sort; larger
+                sequential inputs use 3-pass (11+11+10 bit) packed
+                <code>ulong</code> LSD; multi-core builds fuse top-byte
+                histograms, MSD-256 scatter, and work-stealing L1D bucket sorts.
+              </p>
+            </div>
+            <div class="pipeline-step">
+              <span>Stage 3 · SIMD Node Arenas</span>
+              <strong>Flat AoSoA/SoA &amp; Stream Compaction</strong>
+              <p>
+                Leaves pack into contiguous cache-line-aligned SIMD blocks
+                (<code>BoxBlock4</code> in <code>RTree</code> /
+                <code>PackedRTree</code>; 6- or 4-plane node-local SoA in
+                <code>RTree2D</code> / <code>RTree3D</code>) with PE
+                <code>.rdata</code> AVX2 <code>PermuteVar8x32</code> leaf
+                compaction for 4-byte unmanaged items.
+              </p>
+            </div>
+          </div>
+
+          <h3>Key architectural components</h3>
+          <ul>
+            <li>
+              <strong>Hot/cold node arena split:</strong> In mutable trees,
+              inner search traversal touches only <code>_nodePayloads</code>
+              (4 bytes/node, 16 nodes per cache line; sign bit encodes leaf vs
+              branch) and the SIMD coordinate arena (<code>_blocks</code> or
+              <code>_coords</code>). Cold arrays (<code>_nodeBounds</code>,
+              <code>_nodeCounts</code>) stay out of L1 during traversal.
+            </li>
+            <li>
+              <strong><code>BoxBlock4</code> &amp; <code>BranchBlock8</code> sentinels:</strong>
+              <code>BoxBlock4</code> packs 4 2D <code>double</code> rectangles
+              in 128 bytes (2 cache lines), filling unused tail lanes with
+              <code>(+Inf, -Inf, +Inf, -Inf)</code> — the exact identity for
+              min/max union that never intersects any finite query.
+              <code>PackedRTree</code> branch nodes use 128-byte
+              <code>BranchBlock8</code> (8 outward-rounded <code>float</code>
+              envelopes) with <code>float.NaN</code> sentinels so ordered AVX
+              comparisons and <code>VMINPS</code>/<code>VMAXPS</code> ignore
+              empty lanes branchlessly.
+            </li>
+            <li>
+              <strong>PE <code>.rdata</code> AVX2 leaf stream compaction:</strong>
+              When appending masked hits from a 16-item leaf of 4-byte
+              unmanaged values (e.g. <code>int</code>, <code>uint</code>,
+              <code>float</code>, entity handles) into a <code>List&lt;T&gt;</code>
+              with room for 16 elements, <code>LeafAppend.AppendMasked16</code>
+              loads packed permutation indices from a 256×8-byte static
+              <code>ReadOnlySpan&lt;byte&gt;</code> table in PE
+              <code>.rdata</code> and compacts 8 lanes at a time with
+              <code>Avx2.PermuteVar8x32</code>.
+            </li>
+            <li>
+              <strong>L3 cache topology &amp; 3-tier dynamic load adaptation:</strong>
+              <code>L3Topology</code> discovers L3 cache domains, physical core
+              masks, and hybrid P/E-core efficiency classes at startup.
+              <code>AdaptiveShardExecutor</code> confines barrier-heavy parallel
+              builds and moderate <code>SearchBatch</code> waves to the
+              <strong>last L3 domain</strong> (avoiding Core 0 OS DPC jitter and
+              cross-CCD Infinity Fabric bouncing) while spilling across all L3
+              domains only when dataset size exceeds last-L3 capacity or
+              <code>SearchBatch</code> has &ge; 128 queries. If OS preemption is
+              detected via start-latency or completion skew, a 3-tier hysteresis
+              controller widens affinity (Tier 1) and backs off barrier-heavy
+              waves to inline execution (Tier 2) with periodic recovery probes.
+            </li>
+          </ul>
+
+          <div class="callout tip">
+            <p class="callout-title">Published benchmark evidence</p>
+            <p>
+              Explore interactive single-core C#/Rust charts, generic 2D/3D
+              coordinate timings, and 1–32 thread concurrency &amp; L3 scaling
+              datasets on the
+              <a href="index.html#benchmarks">Benchmarks section</a> of the
+              overview page (<a href="index.html#generic-benchmarks">2D/3D coordinate timings</a>
+              · <a href="index.html#concurrency-benchmarks">multi-core &amp; concurrency scaling</a>).
+            </p>
+          </div>
+        </section>
+
+        <!-- 9. END-TO-END EXAMPLES -->
+        <section class="docs-section" id="examples">
+          <p class="eyebrow">Recipes</p>
+          <h2>
+            End-to-End Examples
+            <a
+              class="heading-anchor"
+              href="#examples"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            Complete, copy-ready C# snippets demonstrating the most common
+            production patterns across 2D games, 3D double-precision worlds and
+            voxels, zero-allocation visitors, and multi-threaded servers.
+          </p>
+
+          <div class="code-tabs">
+            <div class="code-tab-list" role="tablist" aria-label="End-to-end C# examples">
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="true">2D Game Culling</button>
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="false">3D World &amp; Voxels</button>
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="false">Zero-Alloc Visitor</button>
+              <button type="button" class="code-tab-btn" role="tab" aria-selected="false">Multi-Threaded Queries</button>
+            </div>
+
+            <div class="code-tab-panel active" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">2D viewport frustum culling with reused list &amp; local-move updates</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="kw">readonly record struct</span> <span class="type">EntityId</span>(<span class="kw">int</span> Value);
+
+<span class="kw">var</span> workspace = <span class="kw">new</span> <span class="type">BulkLoadWorkspace</span>(capacity: <span class="num">50_000</span>);
+<span class="kw">var</span> world = <span class="kw">new</span> <span class="type">RTree</span>&lt;<span class="type">EntityId</span>&gt;(maxEntries: <span class="num">16</span>);
+
+<span class="cmt">// Initial level load (array input enables fused L3-aware parallel build):</span>
+<span class="type">SpatialEntry</span>&lt;<span class="type">EntityId</span>&gt;[] initial = LoadSpriteBounds();
+world.BulkLoad(initial, workspace);
+
+<span class="cmt">// Reuse one List&lt;T&gt; across frames for 0 B steady-state query allocation:</span>
+<span class="kw">var</span> visible = <span class="kw">new</span> <span class="type">List</span>&lt;<span class="type">EntityId</span>&gt;(capacity: <span class="num">1024</span>);
+
+<span class="kw">void</span> RenderFrame(<span class="type">Rectangle</span> cameraViewport, <span class="type">EntityId</span> player, <span class="type">Rectangle</span> prevBounds, <span class="type">Rectangle</span> nextBounds)
+{
+    <span class="cmt">// Small moves inside the same leaf update in place without Remove + Insert:</span>
+    world.Update(prevBounds, player, nextBounds);
+
+    visible.Clear();
+    <span class="kw">int</span> count = world.Search(cameraViewport, visible);
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; count; i++)
+        DrawSprite(visible[i]);
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="code-tab-panel" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">3D double-precision world regions &amp; int voxel chunk queries</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="cmt">// 1. Double-precision planetary/scene bounding boxes:</span>
+<span class="kw">var</span> scene = <span class="kw">new</span> <span class="type">RTree3D</span>&lt;<span class="kw">double</span>, <span class="kw">string</span>&gt;(maxEntries: <span class="num">16</span>);
+<span class="type">SpatialEntry3D</span>&lt;<span class="kw">double</span>, <span class="kw">string</span>&gt;[] meshes =
+[
+    <span class="kw">new</span>(<span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">double</span>&gt;(-<span class="num">120.5</span>, <span class="num">0.0</span>, -<span class="num">40.0</span>, <span class="num">120.5</span>, <span class="num">45.0</span>, <span class="num">40.0</span>), <span class="str">"bridge-main"</span>),
+    <span class="kw">new</span>(<span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">double</span>&gt;(<span class="num">500.0</span>, -<span class="num">10.0</span>, <span class="num">200.0</span>, <span class="num">620.0</span>, <span class="num">80.0</span>, <span class="num">320.0</span>), <span class="str">"tower-east"</span>),
+];
+scene.BulkLoad(meshes);
+
+<span class="kw">var</span> regionHits = scene.Search(<span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">double</span>&gt;(-<span class="num">50</span>, -<span class="num">50</span>, -<span class="num">50</span>, <span class="num">50</span>, <span class="num">50</span>, <span class="num">50</span>));
+
+<span class="cmt">// 2. Exact integer chunk coordinates (inclusive cell coordinates prevent boundary overlap):</span>
+<span class="kw">var</span> chunks = <span class="kw">new</span> <span class="type">RTree3D</span>&lt;<span class="kw">int</span>, <span class="kw">long</span>&gt;(maxEntries: <span class="num">16</span>);
+<span class="kw">for</span> (<span class="kw">int</span> cx = -<span class="num">8</span>; cx &lt;= <span class="num">8</span>; cx++)
+    <span class="kw">for</span> (<span class="kw">int</span> cz = -<span class="num">8</span>; cz &lt;= <span class="num">8</span>; cz++)
+        chunks.Insert(<span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">int</span>&gt;(cx, <span class="num">0</span>, cz, cx, <span class="num">7</span>, cz), PackChunkKey(cx, cz));
+
+<span class="cmt">// Query a 3x3 column neighborhood around chunk (2, 3):</span>
+<span class="kw">var</span> activeChunks = <span class="kw">new</span> <span class="type">List</span>&lt;<span class="kw">long</span>&gt;(<span class="num">16</span>);
+chunks.Search(<span class="kw">new</span> <span class="type">Box</span>&lt;<span class="kw">int</span>&gt;(<span class="num">1</span>, <span class="num">0</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">7</span>, <span class="num">4</span>), activeChunks);</code></pre>
+              </div>
+            </div>
+
+            <div class="code-tab-panel" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">Zero-allocation nearest/filtered scan using ISpatialVisitor&lt;T&gt;</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="kw">struct</span> <span class="type">FilteredNearestVisitor</span>(<span class="kw">double</span>[] xs, <span class="kw">double</span>[] ys, <span class="kw">double</span> qx, <span class="kw">double</span> qy, <span class="kw">double</span> maxDistSq)
+    : <span class="type">ISpatialVisitor</span>&lt;<span class="kw">int</span>&gt;
+{
+    <span class="kw">public int</span> BestId = -<span class="num">1</span>;
+    <span class="kw">public double</span> BestDistSq = maxDistSq;
+
+    <span class="kw">public bool</span> Visit(<span class="kw">int</span> id)
+    {
+        <span class="kw">double</span> dx = xs[id] - qx;
+        <span class="kw">double</span> dy = ys[id] - qy;
+        <span class="kw">double</span> d2 = dx * dx + dy * dy;
+        <span class="kw">if</span> (d2 &lt; BestDistSq)
+        {
+            BestDistSq = d2;
+            BestId = id;
+            <span class="kw">if</span> (d2 == <span class="num">0.0</span>) <span class="kw">return false</span>; <span class="cmt">// exact hit: stop early</span>
+        }
+        <span class="kw">return true</span>;
+    }
+}
+
+<span class="kw">double</span> r = <span class="num">25.0</span>;
+<span class="kw">var</span> query = <span class="kw">new</span> <span class="type">Rectangle</span>(qx - r, qy - r, qx + r, qy + r);
+<span class="kw">var</span> v = <span class="kw">new</span> <span class="type">FilteredNearestVisitor</span>(entityX, entityY, qx, qy, r * r);
+<span class="kw">int</span> candidatesVisited = index.Search(query, <span class="kw">ref</span> v);</code></pre>
+              </div>
+            </div>
+
+            <div class="code-tab-panel" role="tabpanel">
+              <div class="docs-code">
+                <div class="docs-code-bar">
+                  <span class="code-title">Multi-threaded spatial queries with ConcurrentRTree3D &amp; SnapshotRTree</span>
+                  <span class="docs-code-actions">
+                    <span class="code-lang">C#</span>
+                    <button type="button" class="code-copy-btn">Copy</button>
+                  </span>
+                </div>
+                <pre><code><span class="kw">using</span> Tedd.RTree;
+
+<span class="cmt">// Pattern A: Immediate per-entity visibility across concurrent reader &amp; writer threads</span>
+<span class="kw">using var</span> liveWorld = <span class="kw">new</span> <span class="type">ConcurrentRTree3D</span>&lt;<span class="kw">float</span>, <span class="kw">int</span>&gt;(maxEntries: <span class="num">16</span>);
+liveWorld.BulkLoad(initialEntities3D);
+
+<span class="type">Parallel</span>.For(<span class="num">0</span>, workerCount, workerId =&gt;
+{
+    <span class="cmt">// Each thread owns its scratch List&lt;int&gt;:</span>
+    <span class="kw">var</span> hits = <span class="kw">new</span> <span class="type">List</span>&lt;<span class="kw">int</span>&gt;(<span class="num">64</span>);
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">10_000</span>; i++)
+    {
+        hits.Clear();
+        liveWorld.Search(NextSensorBox(workerId, i), hits);
+    }
+});
+
+<span class="cmt">// Pattern B: Whole-tick publication + parallel SearchBatch on one consistent snapshot</span>
+<span class="kw">var</span> tickIndex = <span class="kw">new</span> <span class="type">SnapshotRTree3D</span>&lt;<span class="kw">float</span>, <span class="kw">int</span>&gt;(maxEntries: <span class="num">16</span>);
+tickIndex.ReplaceAll(initialEntities3D);
+<span class="kw">long</span> total = tickIndex.SearchBatch(sensorQueries, perQueryLists, perQueryCounts);</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. COMPLETE PUBLIC API REFERENCE -->
+        <section class="docs-section" id="api-reference">
+          <p class="eyebrow">Reference</p>
+          <h2>
+            Complete Public API Reference
+            <a
+              class="heading-anchor"
+              href="#api-reference"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            Every public type, constructor, property, method, and generic
+            constraint in namespace <code>Tedd.RTree</code>.
+          </p>
+
+          <h3>Bounds, entries &amp; reusable workspace</h3>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Public Members</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th><code>readonly struct Rectangle</code></th>
+                  <td>
+                    <code>Rectangle(double minX, double minY, double maxX, double maxY)</code><br />
+                    <code>double MinX { get; }</code>, <code>MinY</code>, <code>MaxX</code>, <code>MaxY</code><br />
+                    <code>bool Intersects(in Rectangle other)</code> · <code>bool Contains(in Rectangle other)</code><br />
+                    <code>IEquatable&lt;Rectangle&gt;</code>, <code>==</code>, <code>!=</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell"><code>readonly struct Rectangle2D&lt;TCoordinate&gt;</code><br /><small><code>where TCoordinate : struct, INumber&lt;TCoordinate&gt;</code></small></th>
+                  <td>
+                    <code>Rectangle2D(TCoordinate minX, TCoordinate minY, TCoordinate maxX, TCoordinate maxY)</code><br />
+                    <code>TCoordinate MinX { get; }</code>, <code>MinY</code>, <code>MaxX</code>, <code>MaxY</code><br />
+                    <code>bool Intersects(in Rectangle2D&lt;TCoordinate&gt; other)</code> · <code>bool Contains(in Rectangle2D&lt;TCoordinate&gt; other)</code><br />
+                    <code>IEquatable&lt;Rectangle2D&lt;TCoordinate&gt;&gt;</code>, <code>==</code>, <code>!=</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell"><code>readonly struct Box&lt;TCoordinate&gt;</code><br /><small><code>where TCoordinate : struct, INumber&lt;TCoordinate&gt;</code></small></th>
+                  <td>
+                    <code>Box(TCoordinate minX, TCoordinate minY, TCoordinate minZ, TCoordinate maxX, TCoordinate maxY, TCoordinate maxZ)</code><br />
+                    <code>TCoordinate MinX { get; }</code>, <code>MinY</code>, <code>MinZ</code>, <code>MaxX</code>, <code>MaxY</code>, <code>MaxZ</code><br />
+                    <code>bool Intersects(in Box&lt;TCoordinate&gt; other)</code> · <code>bool Contains(in Box&lt;TCoordinate&gt; other)</code><br />
+                    <code>IEquatable&lt;Box&lt;TCoordinate&gt;&gt;</code>, <code>==</code>, <code>!=</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th><code>readonly record struct SpatialEntry&lt;T&gt;</code></th>
+                  <td><code>(Rectangle Bounds, T Item)</code></td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell"><code>readonly record struct SpatialEntry2D&lt;TCoordinate, TItem&gt;</code></th>
+                  <td><code>(Rectangle2D&lt;TCoordinate&gt; Bounds, TItem Item)</code> (<code>where TCoordinate : struct, INumber&lt;TCoordinate&gt;</code>)</td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell"><code>readonly record struct SpatialEntry3D&lt;TCoordinate, TItem&gt;</code></th>
+                  <td><code>(Box&lt;TCoordinate&gt; Bounds, TItem Item)</code> (<code>where TCoordinate : struct, INumber&lt;TCoordinate&gt;</code>)</td>
+                </tr>
+                <tr>
+                  <th><code>sealed class BulkLoadWorkspace</code></th>
+                  <td>
+                    <code>BulkLoadWorkspace(int capacity = 0)</code><br />
+                    <code>int Capacity { get; }</code> — capacity before growing internal scratch arrays (~12 B/entry)
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Interfaces</h3>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Interface</th>
+                  <th>Members</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th class="wrap-cell"><code>IReadOnlySpatialIndex&lt;TBounds, T&gt;</code><br /><small><code>where TBounds : struct</code></small></th>
+                  <td>
+                    <code>int Count { get; }</code><br />
+                    <code>int Search(TBounds bounds, List&lt;T&gt; results)</code><br />
+                    <code>List&lt;T&gt; Search(TBounds bounds)</code><br />
+                    <code>long SearchBatch(ReadOnlySpan&lt;TBounds&gt; queries, ReadOnlySpan&lt;List&lt;T&gt;&gt; results, Span&lt;int&gt; counts)</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell"><code>IMutableSpatialIndex&lt;TBounds, T&gt;</code><br /><small><code>: IReadOnlySpatialIndex&lt;TBounds, T&gt;</code></small></th>
+                  <td>
+                    <code>void Insert(TBounds bounds, T item)</code><br />
+                    <code>bool Remove(TBounds bounds, T item)</code><br />
+                    <code>bool Update(TBounds oldBounds, T item, TBounds newBounds)</code><br />
+                    <code>void Clear()</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th><code>ISpatialVisitor&lt;in T&gt;</code></th>
+                  <td>
+                    <code>bool Visit(T item)</code> — return <code>true</code> to continue, <code>false</code> to stop early
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Index classes</h3>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Class &amp; Constraints</th>
+                  <th>Bounds / Entry Types</th>
+                  <th>Constructors &amp; Public Methods</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th class="wrap-cell">
+                    <code>RTree&lt;T&gt;</code><br />
+                    <code>RTree2D&lt;TCoordinate, T&gt;</code><br />
+                    <code>RTree3D&lt;TCoordinate, T&gt;</code><br />
+                    <small><code>: IMutableSpatialIndex&lt;TBounds, T&gt;</code></small><br />
+                    <small><code>TCoordinate : struct, INumber&lt;TCoordinate&gt;</code></small>
+                  </th>
+                  <td>
+                    <code>Rectangle</code> / <code>SpatialEntry&lt;T&gt;</code><br />
+                    <code>Rectangle2D&lt;TCoordinate&gt;</code> / <code>SpatialEntry2D&lt;TCoordinate, T&gt;</code><br />
+                    <code>Box&lt;TCoordinate&gt;</code> / <code>SpatialEntry3D&lt;TCoordinate, T&gt;</code>
+                  </td>
+                  <td>
+                    <code>ctor(int maxEntries = 16)</code><br />
+                    <code>int Count { get; }</code><br />
+                    <code>void Insert(TBounds bounds, T item)</code><br />
+                    <code>bool Remove(TBounds bounds, T item)</code><br />
+                    <code>bool Update(TBounds oldBounds, T item, TBounds newBounds)</code><br />
+                    <code>void Clear()</code><br />
+                    <code>void BulkLoad(IReadOnlyList&lt;TEntry&gt; items)</code><br />
+                    <code>void BulkLoad(IReadOnlyList&lt;TEntry&gt; items, BulkLoadWorkspace workspace)</code><br />
+                    <code>int Search(TBounds bounds, List&lt;T&gt; results)</code> · <code>List&lt;T&gt; Search(TBounds bounds)</code><br />
+                    <code>long SearchBatch(ReadOnlySpan&lt;TBounds&gt;, ReadOnlySpan&lt;List&lt;T&gt;&gt;, Span&lt;int&gt;)</code><br />
+                    <code>bool AnyIntersects(TBounds bounds)</code> · <code>int CountIntersections(TBounds bounds)</code><br />
+                    <code>int Search&lt;TVisitor&gt;(TBounds bounds, ref TVisitor visitor) where TVisitor : struct, ISpatialVisitor&lt;T&gt;</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell">
+                    <code>PackedRTree&lt;T&gt;</code><br />
+                    <small><code>: IReadOnlySpatialIndex&lt;Rectangle, T&gt;</code></small>
+                  </th>
+                  <td>
+                    <code>Rectangle</code> / <code>SpatialEntry&lt;T&gt;</code>
+                  </td>
+                  <td>
+                    <code>PackedRTree(IReadOnlyList&lt;SpatialEntry&lt;T&gt;&gt; items, int maxEntries = 16, BulkLoadWorkspace? workspace = null)</code><br />
+                    <code>int Count { get; }</code><br />
+                    <code>int Search(Rectangle, List&lt;T&gt;)</code> · <code>List&lt;T&gt; Search(Rectangle)</code><br />
+                    <code>long SearchBatch(ReadOnlySpan&lt;Rectangle&gt;, ReadOnlySpan&lt;List&lt;T&gt;&gt;, Span&lt;int&gt;)</code><br />
+                    <code>bool AnyIntersects(Rectangle)</code> · <code>int CountIntersections(Rectangle)</code><br />
+                    <code>int Search&lt;TVisitor&gt;(Rectangle, ref TVisitor) where TVisitor : struct, ISpatialVisitor&lt;T&gt;</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell">
+                    <code>SnapshotRTree&lt;T&gt;</code><br />
+                    <code>SnapshotRTree2D&lt;TCoordinate, T&gt;</code><br />
+                    <code>SnapshotRTree3D&lt;TCoordinate, T&gt;</code><br />
+                    <small><code>: IReadOnlySpatialIndex&lt;TBounds, T&gt;</code></small><br />
+                    <small><code>TCoordinate : struct, INumber&lt;TCoordinate&gt;</code></small>
+                  </th>
+                  <td>
+                    Same 2D / 2D generic / 3D generic bounds &amp; entries
+                  </td>
+                  <td>
+                    <code>ctor(int maxEntries = 16)</code><br />
+                    <code>int Count { get; }</code><br />
+                    <code>void ReplaceAll(IReadOnlyList&lt;TEntry&gt; items)</code><br />
+                    <code>int Search(TBounds, List&lt;T&gt;)</code> · <code>List&lt;T&gt; Search(TBounds)</code><br />
+                    <code>long SearchBatch(ReadOnlySpan&lt;TBounds&gt;, ReadOnlySpan&lt;List&lt;T&gt;&gt;, Span&lt;int&gt;)</code><br />
+                    <code>bool AnyIntersects(TBounds)</code> · <code>int CountIntersections(TBounds)</code><br />
+                    <code>int Search&lt;TVisitor&gt;(TBounds, ref TVisitor) where TVisitor : struct, ISpatialVisitor&lt;T&gt;</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="wrap-cell">
+                    <code>ConcurrentRTree&lt;T&gt;</code><br />
+                    <code>ConcurrentRTree2D&lt;TCoordinate, T&gt;</code><br />
+                    <code>ConcurrentRTree3D&lt;TCoordinate, T&gt;</code><br />
+                    <small><code>: IDisposable, IReadOnlySpatialIndex&lt;TBounds, T&gt;</code></small><br />
+                    <small><code>where T : notnull</code></small>
+                  </th>
+                  <td>
+                    Same 2D / 2D generic / 3D generic bounds &amp; entries
+                  </td>
+                  <td>
+                    <code>ctor(int maxEntries = 16)</code><br />
+                    <code>int Count { get; }</code><br />
+                    <code>void BulkLoad(IReadOnlyList&lt;TEntry&gt; items)</code><br />
+                    <code>bool Add(TBounds bounds, T item)</code><br />
+                    <code>bool Move(T item, TBounds newBounds)</code><br />
+                    <code>bool Remove(T item)</code><br />
+                    <code>void Clear()</code> · <code>void Dispose()</code><br />
+                    <code>int Search(TBounds, List&lt;T&gt;)</code> · <code>List&lt;T&gt; Search(TBounds)</code><br />
+                    <code>long SearchBatch(ReadOnlySpan&lt;TBounds&gt;, ReadOnlySpan&lt;List&lt;T&gt;&gt;, Span&lt;int&gt;)</code><br />
+                    <code>bool AnyIntersects(TBounds)</code> · <code>int CountIntersections(TBounds)</code><br />
+                    <code>int Search&lt;TVisitor&gt;(TBounds, ref TVisitor) where TVisitor : struct, ISpatialVisitor&lt;T&gt;</code>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 11. VALIDATION, ERRORS & LIMITS -->
+        <section class="docs-section" id="validation">
+          <p class="eyebrow">Contracts</p>
+          <h2>
+            Validation, Error Contracts &amp; Limits
+            <a
+              class="heading-anchor"
+              href="#validation"
+              aria-label="Permalink"
+              >#</a
+            >
+          </h2>
+          <p>
+            All public preconditions fail fast with standard .NET exceptions
+            before mutating index or caller output state.
+          </p>
+
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Condition</th>
+                  <th>Exception / Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Non-finite (<code>NaN</code>, <code>±Infinity</code>) or inverted (<code>min &gt; max</code>) coordinates</th>
+                  <td><code>ArgumentOutOfRangeException</code> thrown by <code>Rectangle</code>, <code>Rectangle2D&lt;TCoordinate&gt;</code>, and <code>Box&lt;TCoordinate&gt;</code> constructors.</td>
+                </tr>
+                <tr>
+                  <th><code>maxEntries</code> outside <code>4..128</code></th>
+                  <td><code>ArgumentOutOfRangeException</code> thrown by all tree constructors.</td>
+                </tr>
+                <tr>
+                  <th>Negative <code>BulkLoadWorkspace(capacity)</code></th>
+                  <td><code>ArgumentOutOfRangeException</code>.</td>
+                </tr>
+                <tr>
+                  <th><code>BulkLoad</code> on a non-empty tree or concurrent index</th>
+                  <td><code>InvalidOperationException</code> (<code>"Bulk loading requires an empty tree."</code> / <code>"Bulk loading requires an empty index."</code>). Call <code>Clear()</code> first if reloading.</td>
+                </tr>
+                <tr>
+                  <th>Null <code>items</code>, <code>workspace</code>, <code>results</code> list, or null <code>item</code> in <code>ConcurrentRTree*</code></th>
+                  <td><code>ArgumentNullException</code>.</td>
+                </tr>
+                <tr>
+                  <th>Duplicate key in <code>ConcurrentRTree*.BulkLoad</code></th>
+                  <td><code>ArgumentException</code> (<code>"Bulk loading requires unique values."</code>); index remains empty and unchanged.</td>
+                </tr>
+                <tr>
+                  <th>Duplicate key in <code>ConcurrentRTree*.Add</code> or missing key in <code>Move</code> / <code>Remove</code></th>
+                  <td>Returns <code>false</code> without throwing.</td>
+                </tr>
+                <tr>
+                  <th><code>SearchBatch</code> length mismatch or null list slot</th>
+                  <td><code>ArgumentException</code> thrown before any result list or <code>counts</code> slot is written. Empty query spans return <code>0</code>.</td>
+                </tr>
+                <tr>
+                  <th>Mutating key equality / hash code in <code>ConcurrentRTree*</code></th>
+                  <td><strong>Unsupported:</strong> keys must remain immutable while indexed so the internal location map stays consistent with shard trees.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Further reading &amp; benchmark records</h3>
+          <ul>
+            <li>
+              <a href="index.html#benchmarks">Published C# &amp; Rust benchmark comparison</a>
+              — interactive 2D <code>double</code> charts across six fixtures (1k, 10k, 100k uniform &amp; clustered).
+            </li>
+            <li>
+              <a href="index.html#generic-benchmarks">Generic 2D/3D coordinate benchmarks</a>
+              — timings for <code>int</code>, <code>long</code>, <code>float</code>, and <code>double</code> across plain, snapshot, and concurrent APIs.
+            </li>
+            <li>
+              <a href="index.html#concurrency-benchmarks">Multi-core L3 &amp; concurrency scaling</a>
+              — parallel <code>BulkLoad</code>, 0 B parallel <code>SearchBatch</code>, 1–32 thread read scaling, and 4R+1W / 12R+4W contention p99 latencies.
+            </li>
+            <li>
+              <a href="https://github.com/tedd/Tedd.RTree">GitHub repository</a>
+              — source code, differential test suite, and raw benchmark exports.
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <a class="brand" href="index.html"
+        ><img
+          src="assets/rtree-icon.svg"
+          width="28"
+          height="28"
+          alt=""
+        /><span>TEDD<span class="brand-slash">/</span>RTREE</span></a
+      >
+      <p>2D and 3D R-trees for .NET 10.</p>
+      <div>
+        <a href="index.html">Overview</a>
+        <a href="index.html#benchmarks">Benchmarks</a>
+        <a href="https://www.nuget.org/packages/Tedd.RTree">NuGet</a>
+        <a href="https://github.com/tedd/Tedd.RTree">Source</a>
+        <a href="https://github.com/tedd/Tedd.RTree/blob/main/LICENSE"
+          >Apache-2.0</a
+        >
+      </div>
+    </footer>
+  </body>
+</html>
